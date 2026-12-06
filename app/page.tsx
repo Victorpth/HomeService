@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { CookShowcase, type BookingViewer } from "@/components/home/cook-showcase";
@@ -5,6 +6,7 @@ import { Stars } from "@/components/rating";
 import { surfaceClassName } from "@/components/styles";
 import { getAccountLinks } from "@/lib/account-nav";
 import { getProfile } from "@/lib/auth";
+import { dateKeyInParis } from "@/lib/calendar";
 import { sampleCooks, sampleReviews } from "@/lib/sample-cooks";
 
 const steps = [
@@ -46,20 +48,23 @@ function HomeFallback() {
 }
 
 async function Home() {
+  await connection();
   const [links, profile] = await Promise.all([getAccountLinks(), getProfile()]);
   const viewer: BookingViewer = !profile
     ? "anonymous"
     : profile.role === "host"
       ? "host"
       : "member";
-  const highlights = sampleCooks.flatMap((cook) => {
-    const review = sampleReviews.find((item) => item.cookId === cook.id);
-    return review ? [{ review, cook }] : [];
-  });
+  const highlights = sampleCooks
+    .flatMap((cook) => {
+      const review = sampleReviews.find((item) => item.cookId === cook.id);
+      return review ? [{ review, cook }] : [];
+    })
+    .slice(0, 4);
 
   return (
     <>
-      <CookShowcase viewer={viewer} links={links} />
+      <CookShowcase today={dateKeyInParis()} viewer={viewer} links={links} />
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-16">
         <div className="flex max-w-xl flex-col gap-2">

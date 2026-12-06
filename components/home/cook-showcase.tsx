@@ -4,6 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type FormEvent, type RefObject } from "react";
 
+import { MonthCalendar } from "@/components/home/month-calendar";
+import {
+  CookSearch,
+  defaultCookFilters,
+  type CookFilters,
+} from "@/components/home/cook-search";
 import { Stars } from "@/components/rating";
 import {
   alertClassName,
@@ -13,18 +19,29 @@ import {
   secondaryButtonClassName,
   textareaClassName,
 } from "@/components/styles";
-import { reviewsForCook, sampleCooks, type SampleCook } from "@/lib/sample-cooks";
+import { formatDateKey } from "@/lib/calendar";
+import {
+  cookHasDishInRange,
+  isCookFreeOn,
+  lowestPrice,
+  reviewsForCook,
+  sampleCooks,
+  unavailableDateKeys,
+  type SampleCook,
+} from "@/lib/sample-cooks";
 
 export type BookingViewer = "anonymous" | "host" | "member";
 
 type RequestNote = {
   cookId: string;
+  dish: string;
   date: string;
   guests: number;
   message: string;
 };
 
 type FieldErrors = {
+  dish?: string;
   date?: string;
   guests?: string;
   message?: string;
@@ -33,18 +50,31 @@ type FieldErrors = {
 const guestOptions = Array.from({ length: 12 }, (_, index) => index + 1);
 
 export function CookShowcase({
+  today,
   viewer,
   links,
 }: {
+  today: string;
   viewer: BookingViewer;
   links: { href: string; label: string }[];
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [note, setNote] = useState<RequestNote | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [filters, setFilters] = useState<CookFilters>(defaultCookFilters);
   const panelRef = useRef<HTMLElement>(null);
-  const [featured, ...others] = sampleCooks;
-  const selected = sampleCooks.find((cook) => cook.id === selectedId) ?? null;
+  const pool = sampleCooks.filter((cook) => cookMatches(cook, { ...filters, date: null }, today));
+  const unavailable = datesFullyBooked(
+    pool.map((cook) => cook.id),
+    today,
+  );
+  const activeFilters =
+    filters.date && unavailable.includes(filters.date) ? { ...filters, date: null } : filters;
+  const matches = activeFilters.date
+    ? pool.filter((cook) => isCookFreeOn(cook.id, activeFilters.date ?? "", today))
+    : pool;
+  const [featured, ...others] = matches;
+  const selected = matches.find((cook) => cook.id === selectedId) ?? null;
 
   function choose(cook: SampleCook) {
     setSelectedId(cook.id);
@@ -55,69 +85,99 @@ export function CookShowcase({
     });
   }
 
-  if (!featured) {
-    return null;
+  function changeFilters(next: CookFilters) {
+    const nextPool = sampleCooks.filter((cook) => cookMatches(cook, { ...next, date: null }, today));
+    const blocked = datesFullyBooked(
+      nextPool.map((cook) => cook.id),
+      today,
+    );
+    setFilters(next.date && blocked.includes(next.date) ? { ...next, date: null } : next);
+    setNote(null);
+    setErrors({});
   }
 
   return (
     <>
       <section className="bg-navy text-paper">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-6 py-14 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="flex max-w-xl flex-col gap-8">
-            <div className="flex flex-col gap-4">
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-                Homemade meals, served at your table
-              </h1>
-              <p className="text-lg text-paper/80">
-                A cook comes to your home. You stay with your guests.
-              </p>
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-14">
+          <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="flex max-w-xl flex-col gap-8">
+              <div className="flex flex-col gap-4">
+                <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+                  Homemade meals, served at your table
+                </h1>
+                <p className="text-lg text-paper/80">
+                  A cook comes to your home. You stay with your guests.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {links.map((link, index) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={
+                      index === 0
+                        ? "inline-flex h-11 items-center justify-center rounded-full bg-paper px-5 text-sm font-medium text-navy"
+                        : "inline-flex h-11 items-center justify-center rounded-full border border-paper/40 px-5 text-sm font-medium text-paper"
+                    }
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+              <div className="flex flex-col gap-2">
+                <h2 className="text-2xl font-semibold tracking-tight">Cooks for your table</h2>
+                <p className="text-sm leading-6 text-paper/75">
+                  Example cooks, dishes, and reviews, so you can see how a booking looks.
+                </p>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-3">
-              {links.map((link, index) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={
-                    index === 0
-                      ? "inline-flex h-11 items-center justify-center rounded-full bg-paper px-5 text-sm font-medium text-navy"
-                      : "inline-flex h-11 items-center justify-center rounded-full border border-paper/40 px-5 text-sm font-medium text-paper"
-                  }
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-            <div className="flex flex-col gap-2">
-              <h2 className="text-2xl font-semibold tracking-tight">Cooks for your table</h2>
-              <p className="text-sm leading-6 text-paper/75">
-                Example cooks, dishes, and reviews, so you can see how a booking looks.
-              </p>
-            </div>
+            {featured ? (
+              <CookCard
+                cook={featured}
+                viewer={viewer}
+                selected={featured.id === selectedId}
+                priority
+                onChoose={() => choose(featured)}
+              />
+            ) : (
+              <div className={`${raisedCardClassName} flex flex-col gap-3 p-6`}>
+                <h3 className="text-lg font-semibold text-navy">No cook matches</h3>
+                <p className="text-sm leading-6 text-muted">
+                  Widen the price, change the area, or pick another date.
+                </p>
+              </div>
+            )}
           </div>
-          <CookCard
-            cook={featured}
-            viewer={viewer}
-            selected={featured.id === selectedId}
-            priority
-            onChoose={() => choose(featured)}
+          <CookSearch
+            today={today}
+            filters={activeFilters}
+            unavailable={unavailable}
+            matchCount={matches.length}
+            onChange={changeFilters}
+            onClear={() => changeFilters(defaultCookFilters)}
           />
         </div>
       </section>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 pt-8">
-        <ul className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
-          {others.map((cook) => (
-            <li key={cook.id} className="w-[82%] shrink-0 snap-start sm:w-auto">
-              <CookCard
-                cook={cook}
-                viewer={viewer}
-                selected={cook.id === selectedId}
-                onChoose={() => choose(cook)}
-              />
-            </li>
-          ))}
-        </ul>
+        {others.length > 0 ? (
+          <ul className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
+            {others.map((cook) => (
+              <li key={cook.id} className="w-[82%] shrink-0 snap-start sm:w-auto">
+                <CookCard
+                  cook={cook}
+                  viewer={viewer}
+                  selected={cook.id === selectedId}
+                  onChoose={() => choose(cook)}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {selected ? (
           <BookingPanel
+            key={selected.id}
+            today={today}
             panelRef={panelRef}
             cook={selected}
             viewer={viewer}
@@ -159,7 +219,7 @@ function CookCard({
       <div className="relative aspect-[4/3]">
         <Image
           src={cook.photo}
-          alt={`${cook.dish}, prepared by ${cook.name}`}
+          alt={`${cook.dishes[0]?.name ?? cook.specialty}, prepared by ${cook.name}`}
           fill
           priority={priority}
           sizes="(min-width: 1024px) 340px, 100vw"
@@ -174,12 +234,19 @@ function CookCard({
         <p className="text-sm text-muted">
           {cook.cuisine} · {cook.zone}
         </p>
+        <p className="text-sm text-ink">
+          {cook.rating.toFixed(1)} average · {cook.completedOrders} meals cooked
+        </p>
         <p className="text-sm text-ink">{cook.specialty}</p>
-        <div className="flex flex-col gap-1">
-          <p className="text-xs text-muted">Signature dish</p>
-          <p className="text-sm font-medium text-navy">{cook.dish}</p>
-        </div>
-        <p className="mt-auto text-sm font-medium text-copper">From {cook.priceEur} EUR</p>
+        <ul className="flex flex-col gap-1">
+          {cook.dishes.map((dish) => (
+            <li key={dish.name} className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-navy">{dish.name}</span>
+              <span className="shrink-0 font-medium text-copper">{dish.priceEur} EUR</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-auto text-sm font-medium text-copper">From {lowestPrice(cook)} EUR</p>
         <BookControl viewer={viewer} onChoose={onChoose} />
       </div>
     </article>
@@ -203,6 +270,7 @@ function BookControl({ viewer, onChoose }: { viewer: BookingViewer; onChoose: ()
 }
 
 function BookingPanel({
+  today,
   panelRef,
   cook,
   viewer,
@@ -212,6 +280,7 @@ function BookingPanel({
   onInvalid,
   onReset,
 }: {
+  today: string;
   panelRef: RefObject<HTMLElement | null>;
   cook: SampleCook;
   viewer: BookingViewer;
@@ -222,18 +291,23 @@ function BookingPanel({
   onReset: () => void;
 }) {
   const reviews = reviewsForCook(cook.id);
-  const minDate = todayInputValue();
+  const unavailable = unavailableDateKeys(cook.id, today);
+  const [date, setDate] = useState<string | null>(null);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const date = String(formData.get("date") ?? "");
+    const dish = String(formData.get("dish") ?? "");
     const guests = Number(formData.get("guests"));
     const message = String(formData.get("message") ?? "").trim();
     const nextErrors: FieldErrors = {};
 
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < minDate) {
-      nextErrors.date = "Choose a date from today onward.";
+    if (!cook.dishes.some((item) => item.name === dish)) {
+      nextErrors.dish = "Choose a dish.";
+    }
+
+    if (!date || !isCookFreeOn(cook.id, date, today)) {
+      nextErrors.date = "Choose a date that is not crossed out.";
     }
 
     if (!guestOptions.includes(guests)) {
@@ -244,12 +318,16 @@ function BookingPanel({
       nextErrors.message = "Keep the note under 400 characters.";
     }
 
-    if (nextErrors.date || nextErrors.guests || nextErrors.message) {
+    if (nextErrors.dish || nextErrors.date || nextErrors.guests || nextErrors.message) {
       onInvalid(nextErrors);
       return;
     }
 
-    onSubmit({ cookId: cook.id, date, guests, message });
+    if (!date) {
+      return;
+    }
+
+    onSubmit({ cookId: cook.id, dish, date, guests, message });
   }
 
   return (
@@ -270,11 +348,23 @@ function BookingPanel({
           />
         </div>
         <div className="flex flex-col gap-5">
-          <div className="flex flex-col gap-1">
-            <h3 className="text-2xl font-semibold tracking-tight text-navy">{cook.name}</h3>
-            <p className="text-sm text-muted">
-              {cook.specialty} · From {cook.priceEur} EUR
-            </p>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <h3 className="text-2xl font-semibold tracking-tight text-navy">{cook.name}</h3>
+              <p className="text-sm text-muted">
+                {cook.specialty} · From {lowestPrice(cook)} EUR
+              </p>
+            </div>
+            <dl className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1">
+                <dt className="text-xs text-muted">Average</dt>
+                <dd className="text-lg font-semibold text-navy">{cook.rating.toFixed(1)}</dd>
+              </div>
+              <div className="flex flex-col gap-1">
+                <dt className="text-xs text-muted">Meals cooked</dt>
+                <dd className="text-lg font-semibold text-navy">{cook.completedOrders}</dd>
+              </div>
+            </dl>
           </div>
           <ul className="grid gap-3">
             {reviews.map((review) => (
@@ -291,7 +381,7 @@ function BookingPanel({
             <div className="flex flex-col gap-3" role="status">
               <h4 className="text-lg font-semibold text-navy">Request noted</h4>
               <p className="text-sm text-ink">
-                {cook.name} · {formatDate(note.date)} · {note.guests}{" "}
+                {cook.name} · {note.dish} · {formatDateKey(note.date)} · {note.guests}{" "}
                 {note.guests === 1 ? "guest" : "guests"}
               </p>
               {note.message ? <p className="text-sm text-muted">{note.message}</p> : null}
@@ -304,34 +394,51 @@ function BookingPanel({
             </div>
           ) : (
             <form onSubmit={submit} className="flex flex-col gap-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="booking-date">
-                  Date
-                  <input
-                    id="booking-date"
-                    name="date"
-                    type="date"
-                    min={minDate}
-                    required
-                    className={fieldClassName}
-                  />
-                </label>
-                <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="booking-guests">
-                  Guests
-                  <select
-                    id="booking-guests"
-                    name="guests"
-                    defaultValue="4"
-                    className={fieldClassName}
-                  >
-                    {guestOptions.map((count) => (
-                      <option key={count} value={count}>
-                        {count}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+              <div className="flex w-full max-w-md flex-col gap-2">
+                <p className="text-sm text-ink">Date{date ? ` · ${formatDateKey(date)}` : ""}</p>
+                <MonthCalendar
+                  today={today}
+                  value={date}
+                  unavailable={unavailable}
+                  onChange={setDate}
+                  legend="Red dates are already booked."
+                />
               </div>
+              <label className="flex max-w-sm flex-col gap-2 text-sm text-ink" htmlFor="booking-dish">
+                Dish
+                <select
+                  id="booking-dish"
+                  name="dish"
+                  defaultValue={cook.dishes[0]?.name}
+                  className={fieldClassName}
+                >
+                  {cook.dishes.map((dish) => (
+                    <option key={dish.name} value={dish.name}>
+                      {dish.name} · {dish.priceEur} EUR
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {errors.dish ? (
+                <p className={alertClassName} role="alert">
+                  {errors.dish}
+                </p>
+              ) : null}
+              <label className="flex max-w-xs flex-col gap-2 text-sm text-ink" htmlFor="booking-guests">
+                Guests
+                <select
+                  id="booking-guests"
+                  name="guests"
+                  defaultValue="4"
+                  className={fieldClassName}
+                >
+                  {guestOptions.map((count) => (
+                    <option key={count} value={count}>
+                      {count}
+                    </option>
+                  ))}
+                </select>
+              </label>
               {errors.date ? (
                 <p className={alertClassName} role="alert">
                   {errors.date}
@@ -368,17 +475,33 @@ function BookingPanel({
   );
 }
 
-function todayInputValue() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
+function cookMatches(cook: SampleCook, filters: CookFilters, today: string) {
+  const cuisine = filters.cuisine.trim().toLowerCase();
+  if (cuisine !== "any" && !cook.cuisine.toLowerCase().includes(cuisine)) {
+    return false;
+  }
+
+  if (filters.zone !== "any" && cook.zone !== filters.zone) {
+    return false;
+  }
+
+  if (!cookHasDishInRange(cook, filters.minPrice, filters.maxPrice)) {
+    return false;
+  }
+
+  if (filters.date && !isCookFreeOn(cook.id, filters.date, today)) {
+    return false;
+  }
+
+  return true;
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(`${value}T00:00:00`));
+function datesFullyBooked(cookIds: string[], today: string) {
+  const [first, ...rest] = cookIds.map((cookId) => new Set(unavailableDateKeys(cookId, today)));
+
+  if (!first) {
+    return [];
+  }
+
+  return [...first].filter((date) => date >= today && rest.every((dates) => dates.has(date)));
 }
