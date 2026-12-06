@@ -1,36 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { MonthCalendar } from "@/components/home/month-calendar";
 import { PriceRange } from "@/components/home/price-range";
 import { fieldClassName, secondaryButtonClassName } from "@/components/styles";
 import { formatDateKey } from "@/lib/calendar";
-import { priceBounds, sampleCuisines, sampleZones } from "@/lib/sample-cooks";
-
-export type CookFilters = {
-  cuisine: string;
-  zone: string;
-  minPrice: number;
-  maxPrice: number;
-  date: string | null;
-};
-
-export const defaultCookFilters: CookFilters = {
-  cuisine: "any",
-  zone: "any",
-  minPrice: priceBounds.min,
-  maxPrice: priceBounds.max,
-  date: null,
-};
-
-export function filtersAreDefault(filters: CookFilters) {
-  return (
-    filters.cuisine === "any" &&
-    filters.zone === "any" &&
-    filters.minPrice === priceBounds.min &&
-    filters.maxPrice === priceBounds.max &&
-    filters.date === null
-  );
-}
+import { filtersAreDefault, type CookFilters } from "@/lib/cook-filters";
+import { sampleCuisines, sampleZones } from "@/lib/sample-cooks";
 
 export function CookSearch({
   today,
@@ -39,6 +16,8 @@ export function CookSearch({
   matchCount,
   onChange,
   onClear,
+  description = "Cuisine, area, price, and a date.",
+  cta,
 }: {
   today: string;
   filters: CookFilters;
@@ -46,13 +25,15 @@ export function CookSearch({
   matchCount: number;
   onChange: (filters: CookFilters) => void;
   onClear: () => void;
+  description?: string;
+  cta?: ReactNode;
 }) {
   return (
     <section aria-label="Search cooks" className="rounded-3xl bg-white p-5 text-ink shadow-[0_24px_60px_-28px_rgba(30,42,58,0.55)] sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-xl font-semibold tracking-tight text-navy">Search cooks</h2>
-          <p className="text-sm text-muted">Cuisine, area, price, and a date.</p>
+          <p className="text-sm text-muted">{description}</p>
         </div>
         <p className="text-sm font-medium text-navy" aria-live="polite">
           {matchCount} {matchCount === 1 ? "cook" : "cooks"}
@@ -119,6 +100,7 @@ export function CookSearch({
               Clear filters
             </button>
           )}
+          {cta}
         </div>
         <div className="flex flex-col gap-2">
           <p className="text-sm text-ink">
