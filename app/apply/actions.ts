@@ -53,7 +53,23 @@ export async function applyToCook(
     return { message: "We could not find your profile." };
   }
 
-  if (account.profile.role !== "host") {
+  if (account.profile.role === "admin") {
+    redirect(roleHome("admin"));
+  }
+
+  const supabase = await createClient();
+
+  if (account.profile.role === "cook") {
+    const { data: cookProfile } = await supabase
+      .from("cooks")
+      .select("id")
+      .eq("id", account.profile.id)
+      .maybeSingle();
+
+    if (cookProfile) {
+      redirect("/cook");
+    }
+  } else if (account.profile.role !== "host") {
     redirect(roleHome(account.profile.role));
   }
 
@@ -62,7 +78,6 @@ export async function applyToCook(
     return { fieldErrors: validated.fieldErrors };
   }
 
-  const supabase = await createClient();
   const { data: pending, error: pendingError } = await supabase
     .from("cook_applications")
     .select("id")

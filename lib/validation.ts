@@ -4,6 +4,7 @@ export type FieldErrors = {
   fullName?: string;
   email?: string;
   password?: string;
+  accountRole?: string;
 };
 
 export type ApplicationFieldErrors = {

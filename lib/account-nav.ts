@@ -16,7 +16,8 @@ export const getAccountLinks = cache(async (): Promise<AccountLink[]> => {
 
   if (!profile) {
     return [
-      { href: "/signup", label: "Sign up" },
+      { href: "/signup?as=host", label: "Join as a host" },
+      { href: "/signup?as=cook", label: "Join as a cook" },
       { href: "/login", label: "Log in" },
     ];
   }
@@ -29,6 +30,20 @@ export const getAccountLinks = cache(async (): Promise<AccountLink[]> => {
   }
 
   if (profile.role === "cook") {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("cooks")
+      .select("id")
+      .eq("id", profile.id)
+      .maybeSingle();
+
+    if (!data) {
+      return [
+        { href: "/cook", label: "My page" },
+        { href: "/apply", label: "Application" },
+      ];
+    }
+
     return [{ href: "/cook", label: "My page" }];
   }
 

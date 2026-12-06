@@ -3,7 +3,7 @@ import Link from "next/link";
 import { deleteDish } from "@/app/cook/actions";
 import { AddDishForm, EditDishForm } from "@/app/cook/dish-forms";
 import { ProfileForm } from "@/app/cook/profile-form";
-import { secondaryButtonClassName, surfaceClassName, textLinkClassName } from "@/components/styles";
+import { secondaryButtonClassName, surfaceClassName, textLinkClassName, primaryButtonClassName } from "@/components/styles";
 import { requireRole } from "@/lib/auth";
 import { storagePublicUrl } from "@/lib/cook-application";
 import { dishPageSize, readCookProfile, readDish, readPage } from "@/lib/cook-profile";
@@ -45,6 +45,9 @@ export async function CookStudio({
           Your cook profile is created when an admin approves your application. Until
           then, it is not shown publicly.
         </p>
+        <Link href="/apply" className={`${primaryButtonClassName} w-fit`}>
+          Complete your application
+        </Link>
       </section>
     );
   }

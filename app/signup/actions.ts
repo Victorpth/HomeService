@@ -3,8 +3,13 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { roleHome, type Role } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { readText, validateCredentials, type FieldErrors } from "@/lib/validation";
+
+function signupRole(value: string): Extract<Role, "host" | "cook"> | null {
+  return value === "host" || value === "cook" ? value : null;
+}
 
 export type SignupState = {
   message?: string;
@@ -21,6 +26,12 @@ export async function signup(
     password: readText(formData, "password"),
   });
 
+  const accountRole = signupRole(readText(formData, "accountRole"));
+
+  if (!accountRole) {
+    validated.fieldErrors.accountRole = "Choose a host account or a cook account.";
+  }
+
   if (Object.keys(validated.fieldErrors).length > 0) {
     return { fieldErrors: validated.fieldErrors };
   }
@@ -32,7 +43,7 @@ export async function signup(
     email: validated.email,
     password: validated.password,
     options: {
-      data: { full_name: validated.fullName },
+      data: { full_name: validated.fullName, account_role: accountRole },
       emailRedirectTo: `${origin}/auth/confirm`,
     },
   });
@@ -58,7 +69,7 @@ export async function signup(
   }
 
   if (data.session) {
-    redirect("/host");
+    redirect(accountRole === "cook" ? "/apply" : roleHome("host"));
   }
 
   return {

@@ -1,6 +1,7 @@
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { roleHome } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 const otpTypes: EmailOtpType[] = [
@@ -46,6 +47,15 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  redirectUrl.pathname = "/host";
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: profile } = user
+    ? await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle()
+    : { data: null };
+  const role = profile?.role;
+
+  redirectUrl.pathname =
+    role === "cook" ? "/apply" : role === "admin" ? "/admin" : roleHome("host");
   return NextResponse.redirect(redirectUrl);
 }

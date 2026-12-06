@@ -10,7 +10,7 @@ import {
   surfaceClassName,
 } from "@/components/styles";
 
-export function SignupForm() {
+export function SignupForm({ initialRole }: { initialRole?: "host" | "cook" }) {
   const [state, formAction, pending] = useActionState<SignupState | null, FormData>(
     signup,
     null,
@@ -18,6 +18,26 @@ export function SignupForm() {
 
   return (
     <form action={formAction} className={`flex flex-col gap-6 ${surfaceClassName} p-6`}>
+      <fieldset className="flex flex-col gap-3">
+        <legend className="text-sm text-ink">How do you want to join?</legend>
+        <RoleChoice
+          value="host"
+          title="Connect as a host"
+          detail="Book a cook for a meal at home."
+          defaultChecked={initialRole === "host"}
+        />
+        <RoleChoice
+          value="cook"
+          title="Connect as a cook"
+          detail="Apply to cook at someone's home."
+          defaultChecked={initialRole === "cook"}
+        />
+      </fieldset>
+      {state?.fieldErrors?.accountRole ? (
+        <p className={alertClassName} role="alert">
+          {state.fieldErrors.accountRole}
+        </p>
+      ) : null}
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="fullName">
         Full name
         <input
@@ -77,8 +97,37 @@ export function SignupForm() {
       ) : null}
 
       <button type="submit" disabled={pending} className={primaryButtonClassName}>
-        {pending ? "Creating account…" : "Sign up"}
+        {pending ? "Creating account…" : "Create account"}
       </button>
     </form>
+  );
+}
+
+function RoleChoice({
+  value,
+  title,
+  detail,
+  defaultChecked,
+}: {
+  value: "host" | "cook";
+  title: string;
+  detail: string;
+  defaultChecked: boolean;
+}) {
+  return (
+    <label className="flex cursor-pointer flex-col gap-1 rounded-xl border border-navy/15 px-4 py-3 has-[:checked]:border-navy has-[:checked]:bg-paper">
+      <span className="flex items-center gap-3 text-sm font-medium text-navy">
+        <input
+          type="radio"
+          name="accountRole"
+          value={value}
+          defaultChecked={defaultChecked}
+          required
+          className="accent-navy"
+        />
+        {title}
+      </span>
+      <span className="pl-7 text-sm text-muted">{detail}</span>
+    </label>
   );
 }

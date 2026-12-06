@@ -48,11 +48,16 @@ async function LoginBody({
         </p>
       ) : null}
       <LoginForm />
-      <p className="text-sm text-ink">
-        No account yet?{" "}
-        <Link href="/signup" className={textLinkClassName}>
-          Sign up
-        </Link>
+      <p className="flex flex-col gap-2 text-sm text-ink">
+        <span>No account yet?</span>
+        <span className="flex flex-wrap gap-x-4 gap-y-2">
+          <Link href="/signup?as=host" className={textLinkClassName}>
+            Connect as a host
+          </Link>
+          <Link href="/signup?as=cook" className={textLinkClassName}>
+            Connect as a cook
+          </Link>
+        </span>
       </p>
     </>
   );
