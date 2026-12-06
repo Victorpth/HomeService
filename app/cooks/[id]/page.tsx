@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { RequestForm } from "@/components/bookings/request-form";
 import { PageHeader, PageMain } from "@/components/page-header";
 import { surfaceClassName, textLinkClassName } from "@/components/styles";
+import { getLiveAccount } from "@/lib/auth";
+import { dateKeyInParis } from "@/lib/calendar";
 import { cuisineLabel, storagePublicUrl } from "@/lib/cook-application";
 import { dishPageSize, isUuid, readCookProfile, readDish, readPage } from "@/lib/cook-profile";
 import { createClient } from "@/lib/supabase/server";
@@ -36,6 +40,10 @@ async function PublicCook({
   if (!isUuid(id)) {
     notFound();
   }
+
+  await connection();
+  const today = dateKeyInParis();
+  const account = await getLiveAccount();
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -78,6 +86,19 @@ async function PublicCook({
     const url = storagePublicUrl("cook-photos", path);
     return url ? [url] : [];
   });
+  const { data: menuRows } = await supabase
+    .from("dishes")
+    .select("id, name, price_eur")
+    .eq("cook_id", profile.id)
+    .order("created_at", { ascending: false })
+    .limit(40);
+  const menu = (menuRows ?? []).flatMap((row) => {
+    if (typeof row.id !== "string" || typeof row.name !== "string" || typeof row.price_eur !== "number") {
+      return [];
+    }
+
+    return [{ id: row.id, name: row.name, priceEur: row.price_eur }];
+  });
   const total = count ?? dishes.length;
   const hasNext = from + dishes.length < total;
 
@@ -88,6 +109,20 @@ async function PublicCook({
       <p className="text-sm font-medium text-copper">From {profile.basePriceEur} EUR</p>
       <p className="whitespace-pre-wrap">{profile.bio}</p>
       <p>{profile.specialties}</p>
+      {account.status === "ok" && account.profile.role === "host" ? (
+        <RequestForm cookId={profile.id} today={today} dishes={menu} />
+      ) : account.status === "anonymous" ? (
+        <section className={`flex flex-col gap-3 ${surfaceClassName} p-6`}>
+          <h2 className="text-xl font-semibold text-navy">Request this cook</h2>
+          <Link href="/login" className={`text-sm ${textLinkClassName}`}>
+            Log in as a host to request this cook.
+          </Link>
+        </section>
+      ) : account.status === "ok" && account.profile.id === profile.id ? (
+        <p className="text-sm text-muted">Hosts request you from this page.</p>
+      ) : (
+        <p className="text-sm text-muted">Only a host can request a cook.</p>
+      )}
       {photos.length > 0 ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {photos.map((url, index) => (
