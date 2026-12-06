@@ -38,7 +38,7 @@ export function CookCard({
             <Stars value={cook.rating} />
           </div>
           <p className="text-sm text-muted">
-            {cook.cuisine} · {cook.zone}
+            {cook.cuisine} · Comes to homes in {cook.zone}
           </p>
           <p className="text-sm text-ink">
             {cook.rating.toFixed(1)} average · {cook.completedOrders} meals cooked

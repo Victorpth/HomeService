@@ -6,7 +6,7 @@ import { Stars } from "@/components/rating";
 import { surfaceClassName } from "@/components/styles";
 import { getAccountLinks } from "@/lib/account-nav";
 import { dateKeyInParis } from "@/lib/calendar";
-import { sampleCooks, sampleReviews } from "@/lib/sample-cooks";
+import { sampleCooks, sampleReviews, sampleZones } from "@/lib/sample-cooks";
 
 const steps = [
   {
@@ -23,11 +23,15 @@ const steps = [
   },
 ];
 
-export default function HomePage() {
+export default function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   return (
     <main className="flex flex-1 flex-col">
       <Suspense fallback={<HomeFallback />}>
-        <Home />
+        <Home searchParams={searchParams} />
       </Suspense>
     </main>
   );
@@ -46,8 +50,14 @@ function HomeFallback() {
   );
 }
 
-async function Home() {
+async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await connection();
+  const requested = readQuery((await searchParams).city);
+  const city = (sampleZones as readonly string[]).includes(requested) ? requested : (sampleZones[0] ?? "Paris");
   const links = await getAccountLinks();
   const highlights = sampleCooks
     .flatMap((cook) => {
@@ -58,7 +68,7 @@ async function Home() {
 
   return (
     <>
-      <CookShowcase today={dateKeyInParis()} links={links} />
+      <CookShowcase key={city} today={dateKeyInParis()} links={links} city={city} />
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-16">
         <div className="flex max-w-xl flex-col gap-2">
@@ -96,4 +106,9 @@ async function Home() {
       </section>
     </>
   );
+}
+
+function readQuery(value: string | string[] | undefined) {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return raw?.trim() ?? "";
 }

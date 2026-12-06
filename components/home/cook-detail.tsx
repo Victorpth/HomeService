@@ -35,12 +35,16 @@ export function CookDetail({
           <div className="flex flex-col gap-2">
             <h1 className="text-4xl font-semibold tracking-tight text-navy">{cook.name}</h1>
             <p className="text-sm text-muted">
-              {cook.cuisine} · {cook.zone}
+              {cook.cuisine} · Comes to homes in {cook.zone}
             </p>
             <p className="text-sm text-ink">
               {cook.rating.toFixed(1)} average · {cook.completedOrders} meals cooked
             </p>
             <p className="text-base text-ink">{cook.specialty}</p>
+            <div className="flex flex-col gap-2">
+              <h2 className="text-sm font-medium text-navy">About</h2>
+              <p className="text-base leading-7 text-ink">{cook.bio}</p>
+            </div>
           </div>
           <DishGallery
             dishes={cook.dishes}

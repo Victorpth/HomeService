@@ -57,7 +57,7 @@ export function AvailableResults({ today, initialFilters }: { today: string; ini
       ) : (
         <div className={`${raisedCardClassName} flex flex-col gap-3 p-6`}>
           <h2 className="text-lg font-semibold text-navy">No cook is free</h2>
-          <p className="text-sm leading-6 text-muted">Widen the price, change the area, or pick another date.</p>
+          <p className="text-sm leading-6 text-muted">Widen the price, change the city, or pick another date.</p>
         </div>
       )}
     </div>

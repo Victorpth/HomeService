@@ -16,7 +16,7 @@ export function CookSearch({
   matchCount,
   onChange,
   onClear,
-  description = "Cuisine, area, price, and a date.",
+  description = "Cuisine, city, price, and a date.",
   cta,
 }: {
   today: string;
@@ -74,15 +74,15 @@ export function CookSearch({
               />
             </label>
           </fieldset>
-          <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="search-area">
-            Area
+          <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="search-city">
+            City
             <select
-              id="search-area"
+              id="search-city"
               className={fieldClassName}
               value={filters.zone}
               onChange={(event) => onChange({ ...filters, zone: event.target.value })}
             >
-              <option value="any">Any area</option>
+              <option value="any">Any city</option>
               {sampleZones.map((zone) => (
                 <option key={zone} value={zone}>
                   {zone}

@@ -7,20 +7,21 @@ import { CookCard } from "@/components/home/cook-card";
 import { CookSearch } from "@/components/home/cook-search";
 import { primaryButtonClassName } from "@/components/styles";
 import { availablePath, defaultCookFilters, resolveFilters, type CookFilters } from "@/lib/cook-filters";
-import { sampleCooks } from "@/lib/sample-cooks";
-
-const examples = sampleCooks.slice(0, 4);
+import { sampleZones, topCooksInCity } from "@/lib/sample-cooks";
 
 export function CookShowcase({
   today,
   links,
+  city,
 }: {
   today: string;
   links: { href: string; label: string }[];
+  city: string;
 }) {
-  const [filters, setFilters] = useState<CookFilters>(defaultCookFilters);
+  const [filters, setFilters] = useState<CookFilters>({ ...defaultCookFilters, zone: city });
   const { active, unavailable, matches } = resolveFilters(filters, today);
-  const [featured, ...others] = examples;
+  const weekly = topCooksInCity(city, 4);
+  const featured = weekly[0];
   const resultLabel =
     matches.length === 1 ? "See 1 available cook" : `See ${matches.length} available cooks`;
 
@@ -71,7 +72,7 @@ export function CookShowcase({
             matchCount={matches.length}
             onChange={changeFilters}
             onClear={() => changeFilters(defaultCookFilters)}
-            description="Cuisine, area, price, and a date. Then open the list."
+            description="Cuisine, city, price, and a date. Then open the list."
             cta={
               <Link href={availablePath(active)} className={`${primaryButtonClassName} w-full sm:w-fit`}>
                 {resultLabel}
@@ -80,18 +81,41 @@ export function CookShowcase({
           />
         </div>
       </section>
-      {others.length > 0 ? (
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 pt-8">
-          <h2 className="text-2xl font-semibold tracking-tight text-navy">A few examples</h2>
-          <ul className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
-            {others.map((cook) => (
-              <li key={cook.id} className="w-[82%] shrink-0 snap-start sm:w-auto">
-                <CookCard cook={cook} />
-              </li>
-            ))}
-          </ul>
+      <div id="top-cooks" className="mx-auto flex w-full max-w-6xl scroll-mt-6 flex-col gap-4 px-6 pt-8">
+        <div className="flex flex-col gap-4">
+          <div className="flex max-w-xl flex-col gap-2">
+            <h2 className="text-2xl font-semibold tracking-tight text-navy">Top cooks this week</h2>
+            <p className="text-sm leading-6 text-muted">
+              The four highest rated cooks in {city}. They come to your home anywhere in the city.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="City">
+            {sampleZones.map((zone) => {
+              const selected = zone === city;
+              return (
+                <Link
+                  key={zone}
+                  href={`/?city=${encodeURIComponent(zone)}#top-cooks`}
+                  scroll={false}
+                  aria-current={selected ? "true" : undefined}
+                  className={`inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-medium ${
+                    selected ? "bg-navy text-paper" : "border border-navy/15 bg-white text-navy"
+                  }`}
+                >
+                  {zone}
+                </Link>
+              );
+            })}
+          </div>
         </div>
-      ) : null}
+        <ul className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 xl:grid-cols-4">
+          {weekly.map((cook) => (
+            <li key={cook.id} className="w-[82%] shrink-0 snap-start sm:w-auto">
+              <CookCard cook={cook} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </>
   );
 }

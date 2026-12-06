@@ -11,6 +11,7 @@ export type SampleCook = {
   name: string;
   cuisine: string;
   specialty: string;
+  bio: string;
   zone: string;
   rating: number;
   completedOrders: number;
@@ -31,8 +32,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Camille Laurent",
     cuisine: "French",
     specialty: "Seasonal French cooking",
-    zone: "Paris 11th",
-    rating: 5,
+    bio: "I taught history for thirty years and retired last spring. I have cooked for my family since I was twelve, and I like having a full table again.",
+    zone: "Paris",
+    rating: 4.8,
     completedOrders: 62,
     dishes: [
       { name: "Herb roast chicken", priceEur: 85, photo: "/samples/camille-chicken.jpg" },
@@ -45,8 +47,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Marco Bellini",
     cuisine: "Italian",
     specialty: "Handmade pasta",
-    zone: "Paris 6th",
-    rating: 4.5,
+    bio: "I am a student in architecture. I grew up making pasta on Sundays, and I cook for hosts on the evenings I am not in the studio.",
+    zone: "Paris",
+    rating: 4.6,
     completedOrders: 51,
     dishes: [
       { name: "Tagliatelle al ragù", priceEur: 72, photo: "/samples/marco-pasta.jpg" },
@@ -59,8 +62,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Aiko Tanaka",
     cuisine: "Japanese",
     specialty: "Home-style Japanese",
-    zone: "Paris 3rd",
-    rating: 5,
+    bio: "I work in a bookshop during the day. I have cooked Japanese food at home since I left Tokyo eight years ago, mostly for friends who ask to stay for dinner.",
+    zone: "Paris",
+    rating: 4.7,
     completedOrders: 34,
     dishes: [
       { name: "Miso glazed salmon", priceEur: 90, photo: "/samples/aiko-salmon.jpg" },
@@ -73,8 +77,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Sofia Reyes",
     cuisine: "Mexican",
     specialty: "Family Mexican cooking",
-    zone: "Paris 18th",
-    rating: 4.5,
+    bio: "I am a nurse, and I cook on my days off. My grandmother taught me in Mexico City, and I still follow her recipes.",
+    zone: "Paris",
+    rating: 4.4,
     completedOrders: 44,
     dishes: [
       { name: "Slow-cooked pork tacos", priceEur: 68, photo: "/samples/sofia-tacos.jpg" },
@@ -87,8 +92,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Rami Haddad",
     cuisine: "Lebanese",
     specialty: "Family Lebanese cooking",
-    zone: "Paris 15th",
-    rating: 4.5,
+    bio: "I am an engineering student. My parents cooked every Sunday, and I started helping as soon as I could reach the counter. I cook between classes.",
+    zone: "Lyon",
+    rating: 4.6,
     completedOrders: 41,
     dishes: [
       { name: "Grilled lamb kofta", priceEur: 78, photo: "/samples/rami-lamb.jpg" },
@@ -101,8 +107,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Linh Pham",
     cuisine: "Vietnamese",
     specialty: "Home-style Vietnamese",
-    zone: "Paris 13th",
-    rating: 5,
+    bio: "I study graphic design. I have been serious about cooking since I was sixteen, when I started making dinner for my brother after school.",
+    zone: "Lyon",
+    rating: 4.8,
     completedOrders: 27,
     dishes: [
       { name: "Caramel pork", priceEur: 70, photo: "/samples/linh-pork.jpg" },
@@ -115,8 +122,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Priya Shah",
     cuisine: "Indian",
     specialty: "North Indian home cooking",
-    zone: "Paris 10th",
-    rating: 4.5,
+    bio: "I retired from the pharmacy two years ago. I have cooked every day for most of my life, and I missed having people to feed.",
+    zone: "Lyon",
+    rating: 4.2,
     completedOrders: 39,
     dishes: [
       { name: "Butter chicken", priceEur: 76, photo: "/samples/priya-chicken.jpg" },
@@ -129,8 +137,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Niran Somsak",
     cuisine: "Thai",
     specialty: "Bangkok home cooking",
-    zone: "Paris 2nd",
-    rating: 5,
+    bio: "I wait tables four nights a week. On the other days I cook at home for hosts. I learned in my mother's kitchen in Bangkok and never really stopped.",
+    zone: "Lyon",
+    rating: 4.7,
     completedOrders: 23,
     dishes: [
       { name: "Green curry", priceEur: 74, photo: "/samples/niran-curry.jpg" },
@@ -143,8 +152,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Hélène Moreau",
     cuisine: "French",
     specialty: "Classic bistro cooking",
-    zone: "Paris 7th",
-    rating: 4.5,
+    bio: "I spent fifteen years in restaurant kitchens and left to cook in people's homes. I like the quieter pace, and the fact that I meet the people who eat.",
+    zone: "Paris",
+    rating: 4.9,
     completedOrders: 48,
     dishes: [
       { name: "Duck confit", priceEur: 110, photo: "/samples/helene-duck.jpg" },
@@ -157,8 +167,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Giulia Romano",
     cuisine: "Italian",
     specialty: "Roman home cooking",
-    zone: "Paris 5th",
-    rating: 5,
+    bio: "I am studying literature. Cooking is how I paid attention as a child in Rome, and it is still how I spend a free evening.",
+    zone: "Paris",
+    rating: 4.3,
     completedOrders: 36,
     dishes: [
       { name: "Cacio e pepe", priceEur: 68, photo: "/samples/giulia-cacio.jpg" },
@@ -171,8 +182,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Yuna Park",
     cuisine: "Korean",
     specialty: "Seoul home cooking",
-    zone: "Paris 4th",
-    rating: 5,
+    bio: "I am a music student. I started cooking for myself when I arrived here, and it turned into the part of the week I look forward to.",
+    zone: "Bordeaux",
+    rating: 4.5,
     completedOrders: 29,
     dishes: [
       { name: "Bibimbap", priceEur: 64, photo: "/samples/yuna-bibimbap.jpg" },
@@ -185,8 +197,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Elena Papadakis",
     cuisine: "Greek",
     specialty: "Island Greek cooking",
-    zone: "Paris 14th",
-    rating: 4.5,
+    bio: "I used to run a small café. I closed it, and I now cook for families at home. Greek food is what I know by heart.",
+    zone: "Bordeaux",
+    rating: 4.8,
     completedOrders: 33,
     dishes: [
       { name: "Moussaka", priceEur: 74, photo: "/samples/elena-moussaka.jpg" },
@@ -199,8 +212,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Diego Navarro",
     cuisine: "Spanish",
     specialty: "Spanish family cooking",
-    zone: "Paris 8th",
-    rating: 4.5,
+    bio: "I work in a wine shop. I have cooked Spanish food since I was a teenager helping my father on Sundays, and I still do it the same way.",
+    zone: "Bordeaux",
+    rating: 4.4,
     completedOrders: 31,
     dishes: [
       { name: "Seafood paella", priceEur: 112, photo: "/samples/diego-paella.jpg" },
@@ -213,8 +227,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Amira Benali",
     cuisine: "Moroccan",
     specialty: "Moroccan home cooking",
-    zone: "Paris 20th",
-    rating: 5,
+    bio: "I am finishing a degree in biology. I have cooked with my mother since I was small, and I take bookings around my classes.",
+    zone: "Bordeaux",
+    rating: 4.6,
     completedOrders: 26,
     dishes: [
       { name: "Chicken tagine", priceEur: 76, photo: "/samples/amira-tagine.jpg" },
@@ -227,8 +242,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Mei Chen",
     cuisine: "Chinese",
     specialty: "Sichuan home cooking",
-    zone: "Paris 12th",
-    rating: 4.5,
+    bio: "I am a translator, and I work from home. Cooking is what I do when the day is done. I learned from my father and have kept going for twenty years.",
+    zone: "Lille",
+    rating: 4.7,
     completedOrders: 38,
     dishes: [
       { name: "Mapo tofu", priceEur: 60, photo: "/samples/mei-mapo.jpg" },
@@ -241,8 +257,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Emre Yilmaz",
     cuisine: "Turkish",
     specialty: "Anatolian cooking",
-    zone: "Paris 17th",
-    rating: 5,
+    bio: "I drive a delivery van in the morning. In the evening I cook. I grew up around a grill and started cooking for other people about five years ago.",
+    zone: "Lille",
+    rating: 4.3,
     completedOrders: 22,
     dishes: [
       { name: "Adana kebab", priceEur: 74, photo: "/samples/emre-adana.jpg" },
@@ -255,8 +272,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Inés Quispe",
     cuisine: "Peruvian",
     specialty: "Peruvian home cooking",
-    zone: "Paris 9th",
-    rating: 5,
+    bio: "I am a student in hospitality. I have cooked since I could stand on a chair in my aunt's kitchen, and I want to keep doing it in people's homes.",
+    zone: "Lille",
+    rating: 4.9,
     completedOrders: 19,
     dishes: [
       { name: "Lomo saltado", priceEur: 84, photo: "/samples/ines-lomo.jpg" },
@@ -269,8 +287,9 @@ export const sampleCooks: SampleCook[] = [
     name: "Sara Bekele",
     cuisine: "Ethiopian",
     specialty: "Ethiopian home cooking",
-    zone: "Paris 19th",
-    rating: 4.5,
+    bio: "I am retired from teaching primary school. I have cooked Ethiopian food for friends for years, and I finally have the time to do it properly.",
+    zone: "Lille",
+    rating: 4.2,
     completedOrders: 17,
     dishes: [
       { name: "Doro wat", priceEur: 70, photo: "/samples/sara-doro.jpg" },
@@ -467,6 +486,13 @@ const blockedDayOffsets: Record<string, number[]> = {
 
 export function sampleCookById(id: string) {
   return sampleCooks.find((cook) => cook.id === id) ?? null;
+}
+
+export function topCooksInCity(city: string, limit = 4) {
+  return sampleCooks
+    .filter((cook) => cook.zone === city)
+    .sort((left, right) => right.rating - left.rating || right.completedOrders - left.completedOrders)
+    .slice(0, limit);
 }
 
 export function lowestPrice(cook: SampleCook) {
