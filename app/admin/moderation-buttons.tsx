@@ -11,10 +11,12 @@ import {
 
 export function SuspendForm({
   targetId,
+  catalogKey,
   suspended,
   suggestedReason,
 }: {
-  targetId: string;
+  targetId?: string | null;
+  catalogKey?: string | null;
   suspended: boolean;
   suggestedReason?: string;
 }) {
@@ -25,7 +27,11 @@ export function SuspendForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
-      <input type="hidden" name="targetId" value={targetId} />
+      {catalogKey ? (
+        <input type="hidden" name="catalogKey" value={catalogKey} />
+      ) : (
+        <input type="hidden" name="targetId" value={targetId ?? ""} />
+      )}
       {suspended ? (
         <button
           type="submit"

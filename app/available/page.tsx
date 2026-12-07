@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { AvailableResults } from "@/components/home/available-results";
 import { dateKeyInParis } from "@/lib/calendar";
+import { suspendedCatalogKeys } from "@/lib/catalog";
 import { filtersFromSearchParams } from "@/lib/cook-filters";
 
 export const metadata = {
@@ -30,5 +31,11 @@ async function Available({
 }) {
   await connection();
 
-  return <AvailableResults today={dateKeyInParis()} initialFilters={filtersFromSearchParams(await searchParams)} />;
+  return (
+    <AvailableResults
+      today={dateKeyInParis()}
+      initialFilters={filtersFromSearchParams(await searchParams)}
+      hiddenIds={await suspendedCatalogKeys()}
+    />
+  );
 }

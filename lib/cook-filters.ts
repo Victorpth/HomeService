@@ -68,8 +68,15 @@ export function datesFullyBooked(cookIds: string[], today: string) {
   return [...first].filter((date) => date >= today && rest.every((dates) => dates.has(date)));
 }
 
-export function resolveFilters(filters: CookFilters, today: string) {
-  const pool = sampleCooks.filter((cook) => cookMatches(cook, { ...filters, date: null }, today));
+export function resolveFilters(
+  filters: CookFilters,
+  today: string,
+  hiddenIds: readonly string[] = [],
+) {
+  const hidden = new Set(hiddenIds);
+  const pool = sampleCooks.filter(
+    (cook) => !hidden.has(cook.id) && cookMatches(cook, { ...filters, date: null }, today),
+  );
   const unavailable = datesFullyBooked(
     pool.map((cook) => cook.id),
     today,

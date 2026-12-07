@@ -6,19 +6,12 @@ export type DeskReport = {
   id: string;
   reason: string;
   createdAt: string;
-  targetId: string;
+  targetId: string | null;
+  catalogKey: string | null;
   reporterName: string;
   targetName: string;
   targetRole: "host" | "cook";
   suspended: boolean;
-};
-
-export type DeskAccount = {
-  id: string;
-  fullName: string;
-  role: "host" | "cook";
-  suspended: boolean;
-  reportCount: number;
 };
 
 export type DeskReview = {
@@ -37,7 +30,6 @@ export type AdminDesk = {
   pending: number;
   commission: number;
   reports: DeskReport[];
-  accounts: DeskAccount[];
   reviews: DeskReview[];
 };
 
@@ -63,7 +55,6 @@ function parseDesk(value: unknown): AdminDesk | null {
   const pending = count(desk.pending);
   const commission = count(desk.commission);
   const reports = list(desk.reports, parseReport);
-  const accounts = list(desk.accounts, parseAccount);
   const reviews = list(desk.reviews, parseReview);
 
   if (
@@ -72,13 +63,12 @@ function parseDesk(value: unknown): AdminDesk | null {
     pending === null ||
     commission === null ||
     !reports ||
-    !accounts ||
     !reviews
   ) {
     return null;
   }
 
-  return { hosts, cooks, pending, commission, reports, accounts, reviews };
+  return { hosts, cooks, pending, commission, reports, reviews };
 }
 
 function count(value: unknown) {
@@ -114,7 +104,21 @@ function parseReport(value: unknown): DeskReport | null {
   }
 
   const role = value.target_role;
+  const targetId = value.target_id;
+  const catalogKey = value.catalog_key;
   if (role !== "host" && role !== "cook") {
+    return null;
+  }
+
+  if (targetId !== null && typeof targetId !== "string") {
+    return null;
+  }
+
+  if (catalogKey !== null && typeof catalogKey !== "string") {
+    return null;
+  }
+
+  if (typeof targetId !== "string" && typeof catalogKey !== "string") {
     return null;
   }
 
@@ -122,7 +126,6 @@ function parseReport(value: unknown): DeskReport | null {
     typeof value.id !== "string" ||
     typeof value.reason !== "string" ||
     typeof value.created_at !== "string" ||
-    typeof value.target_id !== "string" ||
     typeof value.reporter_name !== "string" ||
     typeof value.target_name !== "string" ||
     typeof value.suspended !== "boolean"
@@ -134,39 +137,12 @@ function parseReport(value: unknown): DeskReport | null {
     id: value.id,
     reason: value.reason,
     createdAt: value.created_at,
-    targetId: value.target_id,
+    targetId: typeof targetId === "string" ? targetId : null,
+    catalogKey: typeof catalogKey === "string" ? catalogKey : null,
     reporterName: value.reporter_name,
     targetName: value.target_name,
     targetRole: role,
     suspended: value.suspended,
-  };
-}
-
-function parseAccount(value: unknown): DeskAccount | null {
-  if (!record(value)) {
-    return null;
-  }
-
-  const role = value.role;
-  const reportCount = count(value.report_count);
-  if ((role !== "host" && role !== "cook") || reportCount === null) {
-    return null;
-  }
-
-  if (
-    typeof value.id !== "string" ||
-    typeof value.full_name !== "string" ||
-    typeof value.suspended !== "boolean"
-  ) {
-    return null;
-  }
-
-  return {
-    id: value.id,
-    fullName: value.full_name,
-    role,
-    suspended: value.suspended,
-    reportCount,
   };
 }
 

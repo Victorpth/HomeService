@@ -31,7 +31,7 @@ export async function AdminDesk() {
         <div className="flex flex-col gap-1">
           <h2 className="text-xl font-semibold text-navy">Reports</h2>
           <p className="text-sm text-muted">
-            A host or a cook can be suspended after a report of bad behavior.
+            These cooks are on the homepage. Suspending one removes them from search.
           </p>
         </div>
         {desk.reports.length === 0 ? (
@@ -57,6 +57,7 @@ export async function AdminDesk() {
                 <p className="text-sm leading-6 text-ink">{report.reason}</p>
                 <SuspendForm
                   targetId={report.targetId}
+                  catalogKey={report.catalogKey}
                   suspended={report.suspended}
                   suggestedReason={report.reason}
                 />
@@ -64,30 +65,6 @@ export async function AdminDesk() {
             ))}
           </ul>
         )}
-      </section>
-
-      <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold text-navy">Accounts</h2>
-        <ul className="grid gap-3 lg:grid-cols-2">
-          {desk.accounts.map((account) => (
-            <li key={account.id} className={`flex flex-col gap-3 ${surfaceClassName} p-5`}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex flex-col gap-1">
-                  <p className="font-semibold text-navy">{account.fullName}</p>
-                  <p className="text-sm text-muted">
-                    {account.role}
-                    {account.reportCount > 0
-                      ? ` · ${account.reportCount} ${account.reportCount === 1 ? "report" : "reports"}`
-                      : ""}
-                    {isDemo(account.fullName) ? " · Demo account" : ""}
-                  </p>
-                </div>
-                {account.suspended ? <Pill>Suspended</Pill> : null}
-              </div>
-              <SuspendForm targetId={account.id} suspended={account.suspended} />
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section className="flex flex-col gap-4">
@@ -151,6 +128,3 @@ function Pill({ children }: { children: string }) {
   );
 }
 
-function isDemo(name: string) {
-  return name.includes("Demo");
-}

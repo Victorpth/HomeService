@@ -21,9 +21,38 @@ export async function setAccountSuspended(
     return { message: account };
   }
 
+  const catalogKey = String(formData.get("catalogKey") ?? "").trim();
   const targetId = formData.get("targetId");
   const decision = formData.get("decision");
   const reason = String(formData.get("reason") ?? "").trim();
+
+  if (catalogKey) {
+    if (!/^[a-z0-9-]{2,40}$/.test(catalogKey)) {
+      return { message: "Could not update this account. Try again." };
+    }
+
+    if (decision !== "suspend" && decision !== "restore") {
+      return { message: "Could not update this account. Try again." };
+    }
+
+    if (decision === "suspend" && (reason.length < 2 || reason.length > 240)) {
+      return { message: "Say why you are suspending this account." };
+    }
+
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("set_catalog_suspended", {
+      sample_key: catalogKey,
+      should_suspend: decision === "suspend",
+      reason,
+    });
+
+    if (error) {
+      return { message: friendly(error.message) };
+    }
+
+    refresh();
+    return {};
+  }
 
   if (typeof targetId !== "string" || !uuidPattern.test(targetId)) {
     return { message: "Could not update this account. Try again." };
@@ -100,8 +129,8 @@ function friendly(message: string) {
     return "Say why you are suspending this account.";
   }
 
-  if (message.includes("host or a cook")) {
-    return "Choose a host or a cook.";
+  if (message.includes("host or a cook") || message.includes("homepage")) {
+    return "Choose a cook from the homepage.";
   }
 
   if (message.includes("no longer available")) {

@@ -15,13 +15,21 @@ import {
   type CookFilters,
 } from "@/lib/cook-filters";
 
-export function AvailableResults({ today, initialFilters }: { today: string; initialFilters: CookFilters }) {
+export function AvailableResults({
+  today,
+  initialFilters,
+  hiddenIds,
+}: {
+  today: string;
+  initialFilters: CookFilters;
+  hiddenIds: readonly string[];
+}) {
   const router = useRouter();
   const [filters, setFilters] = useState(initialFilters);
-  const { active, unavailable, matches } = resolveFilters(filters, today);
+  const { active, unavailable, matches } = resolveFilters(filters, today, hiddenIds);
 
   function changeFilters(next: CookFilters) {
-    const resolved = resolveFilters(next, today).active;
+    const resolved = resolveFilters(next, today, hiddenIds).active;
     setFilters(resolved);
     router.replace(availablePath(resolved), { scroll: false });
   }

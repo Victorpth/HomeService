@@ -646,9 +646,10 @@ export function sampleCookById(id: string) {
   return sampleCooks.find((cook) => cook.id === id) ?? null;
 }
 
-export function topCooksInCity(city: string, limit = 4) {
+export function topCooksInCity(city: string, limit = 4, hiddenIds: readonly string[] = []) {
+  const hidden = new Set(hiddenIds);
   return sampleCooks
-    .filter((cook) => cook.zone === city)
+    .filter((cook) => cook.zone === city && !hidden.has(cook.id))
     .sort((left, right) => right.rating - left.rating || right.completedOrders - left.completedOrders)
     .slice(0, limit);
 }

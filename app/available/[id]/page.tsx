@@ -7,6 +7,7 @@ import { CookDetail } from "@/components/home/cook-detail";
 import type { BookingViewer } from "@/components/home/booking-panel";
 import { getProfile } from "@/lib/auth";
 import { dateKeyInParis } from "@/lib/calendar";
+import { suspendedCatalogKeys } from "@/lib/catalog";
 import { sampleCookById } from "@/lib/sample-cooks";
 
 export async function generateMetadata({
@@ -14,8 +15,10 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const cook = sampleCookById((await params).id);
-  return { title: cook?.name ?? "Cook" };
+  const id = (await params).id;
+  const cook = sampleCookById(id);
+  const hidden = await suspendedCatalogKeys();
+  return { title: cook && !hidden.includes(id) ? cook.name : "Cook" };
 }
 
 export default function AvailableCookPage({ params }: { params: Promise<{ id: string }> }) {
@@ -30,9 +33,11 @@ export default function AvailableCookPage({ params }: { params: Promise<{ id: st
 
 async function Cook({ params }: { params: Promise<{ id: string }> }) {
   await connection();
-  const cook = sampleCookById((await params).id);
+  const id = (await params).id;
+  const cook = sampleCookById(id);
+  const hiddenIds = await suspendedCatalogKeys();
 
-  if (!cook) {
+  if (!cook || hiddenIds.includes(id)) {
     notFound();
   }
 

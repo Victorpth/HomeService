@@ -13,20 +13,22 @@ export function CookShowcase({
   today,
   links,
   city,
+  hiddenIds,
 }: {
   today: string;
   links: { href: string; label: string }[];
   city: string;
+  hiddenIds: readonly string[];
 }) {
   const [filters, setFilters] = useState<CookFilters>({ ...defaultCookFilters, zone: city });
-  const { active, unavailable, matches } = resolveFilters(filters, today);
-  const weekly = topCooksInCity(city, 4);
+  const { active, unavailable, matches } = resolveFilters(filters, today, hiddenIds);
+  const weekly = topCooksInCity(city, 4, hiddenIds);
   const featured = weekly[0];
   const resultLabel =
     matches.length === 1 ? "See 1 available cook" : `See ${matches.length} available cooks`;
 
   function changeFilters(next: CookFilters) {
-    setFilters(resolveFilters(next, today).active);
+    setFilters(resolveFilters(next, today, hiddenIds).active);
   }
 
   return (

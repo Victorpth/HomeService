@@ -5,6 +5,7 @@ import { CookShowcase } from "@/components/home/cook-showcase";
 import { Stars } from "@/components/rating";
 import { surfaceClassName } from "@/components/styles";
 import { getAccountLinks } from "@/lib/account-nav";
+import { suspendedCatalogKeys } from "@/lib/catalog";
 import { dateKeyInParis } from "@/lib/calendar";
 import { sampleCooks, sampleReviews, sampleZones } from "@/lib/sample-cooks";
 
@@ -59,7 +60,10 @@ async function Home({
   const requested = readQuery((await searchParams).city);
   const city = (sampleZones as readonly string[]).includes(requested) ? requested : (sampleZones[0] ?? "Paris");
   const links = await getAccountLinks();
+  const hiddenIds = await suspendedCatalogKeys();
+  const hidden = new Set(hiddenIds);
   const highlights = sampleCooks
+    .filter((cook) => !hidden.has(cook.id))
     .flatMap((cook) => {
       const review = sampleReviews.find((item) => item.cookId === cook.id);
       return review ? [{ review, cook }] : [];
@@ -68,7 +72,13 @@ async function Home({
 
   return (
     <>
-      <CookShowcase key={city} today={dateKeyInParis()} links={links} city={city} />
+      <CookShowcase
+        key={city}
+        today={dateKeyInParis()}
+        links={links}
+        city={city}
+        hiddenIds={hiddenIds}
+      />
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-16">
         <div className="flex max-w-xl flex-col gap-2">
