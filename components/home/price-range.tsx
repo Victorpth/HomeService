@@ -19,7 +19,7 @@ export function PriceRange({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-sm text-ink">Price per meal</span>
+        <span className="text-sm text-ink">Price for 4 people</span>
         <span className="text-sm font-medium text-navy">
           {fullRange ? "Any price" : `${minPrice}–${maxPrice} EUR`}
         </span>

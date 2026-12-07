@@ -14,8 +14,11 @@ export default function HostPage({
   searchParams: Promise<{ page?: string | string[] }>;
 }) {
   return (
-    <PageMain width="3xl">
-      <PageHeader title="Host" />
+    <PageMain width="5xl">
+      <PageHeader
+        title="My page"
+        description="Book a cook, follow the meal, then leave a review."
+      />
       <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
         <RolePanel role="host" />
       </Suspense>

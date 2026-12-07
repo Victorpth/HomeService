@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Stars } from "@/components/rating";
 import { primaryButtonClassName, raisedCardClassName } from "@/components/styles";
 import { formatDateKey } from "@/lib/calendar";
+import { forFourLabel } from "@/lib/pricing";
 import { lowestPrice, type SampleCook } from "@/lib/sample-cooks";
 
 export function CookCard({
@@ -19,7 +20,7 @@ export function CookCard({
 
   return (
     <article className={`flex h-full flex-col overflow-hidden ${raisedCardClassName}`}>
-      <Link href={`/available/${cook.id}`} className="flex h-full flex-col">
+      <Link href={cook.profileHref ?? `/available/${cook.id}`} className="flex h-full flex-col">
         <div className="relative aspect-[4/3]">
           {cover ? (
             <Image
@@ -34,7 +35,14 @@ export function CookCard({
         </div>
         <div className="flex flex-1 flex-col gap-3 p-5">
           <div className="flex items-start justify-between gap-3">
-            <h3 className="text-lg font-semibold text-navy">{cook.name}</h3>
+            <div className="flex flex-col gap-1">
+              {cook.profileHref ? (
+                <span className="w-fit rounded-full bg-copper/15 px-2 py-0.5 text-xs font-medium text-copper">
+                  Demo cook
+                </span>
+              ) : null}
+              <h3 className="text-lg font-semibold text-navy">{cook.name}</h3>
+            </div>
             <Stars value={cook.rating} />
           </div>
           <p className="text-sm text-muted">
@@ -49,11 +57,11 @@ export function CookCard({
             {cook.dishes.map((dish) => (
               <li key={dish.name} className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="text-navy">{dish.name}</span>
-                <span className="shrink-0 font-medium text-copper">{dish.priceEur} EUR</span>
+                <span className="shrink-0 font-medium text-copper">{forFourLabel(dish.priceEur)}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-auto text-sm font-medium text-copper">From {lowestPrice(cook)} EUR</p>
+          <p className="mt-auto text-sm font-medium text-copper">From {forFourLabel(lowestPrice(cook))}</p>
           <span className={`${primaryButtonClassName} w-full`}>View cook</span>
         </div>
       </Link>

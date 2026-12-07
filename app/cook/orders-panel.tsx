@@ -55,13 +55,15 @@ export async function OrdersPanel({
         <h2 className="text-xl font-semibold text-navy">Your orders</h2>
         <p className="text-sm text-muted">Finished meals, and what you keep after the 15% commission.</p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Stat label="All time" count={summary.allCount} net={summary.allNet} />
-        <Stat label="This month" count={summary.monthCount} net={summary.monthNet} />
-        <Stat label="This week" count={summary.weekCount} net={summary.weekNet} />
-      </div>
-      <div className={`${surfaceClassName} p-5 sm:p-6`}>
-        <EarningsChart weeks={summary.weeks} />
+      <div className="grid gap-4 lg:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-3 lg:col-span-2 lg:grid-cols-1">
+          <Stat label="All time" count={summary.allCount} net={summary.allNet} featured />
+          <Stat label="This month" count={summary.monthCount} net={summary.monthNet} />
+          <Stat label="This week" count={summary.weekCount} net={summary.weekNet} />
+        </div>
+        <div className={`${surfaceClassName} p-5 sm:p-6 lg:col-span-3`}>
+          <EarningsChart weeks={summary.weeks} />
+        </div>
       </div>
       <div className="flex flex-col gap-3">
         <h3 className="text-lg font-semibold text-navy">Bookings</h3>
@@ -77,12 +79,26 @@ export async function OrdersPanel({
   );
 }
 
-function Stat({ label, count, net }: { label: string; count: number; net: number }) {
+function Stat({
+  label,
+  count,
+  net,
+  featured = false,
+}: {
+  label: string;
+  count: number;
+  net: number;
+  featured?: boolean;
+}) {
   return (
-    <div className={`${surfaceClassName} flex flex-col gap-2 p-5`}>
-      <p className="text-sm text-muted">{label}</p>
-      <p className="text-3xl font-semibold tracking-tight text-navy">{mealCount(count)}</p>
-      <p className="text-sm font-medium text-copper">{net} EUR kept</p>
+    <div
+      className={`${featured ? "bg-navy text-paper" : surfaceClassName} flex flex-col gap-1 rounded-2xl p-5`}
+    >
+      <p className={`text-sm ${featured ? "text-paper/70" : "text-muted"}`}>{label}</p>
+      <p className={`text-3xl font-semibold tracking-tight ${featured ? "text-paper" : "text-navy"}`}>
+        {mealCount(count)}
+      </p>
+      <p className={`text-sm font-medium ${featured ? "text-copper" : "text-copper"}`}>{net} EUR kept</p>
     </div>
   );
 }

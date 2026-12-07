@@ -10,6 +10,7 @@ import { getLiveAccount } from "@/lib/auth";
 import { dateKeyInParis } from "@/lib/calendar";
 import { cuisineLabel, storagePublicUrl } from "@/lib/cook-application";
 import { dishPageSize, isUuid, readCookProfile, readDish, readPage } from "@/lib/cook-profile";
+import { forFourLabel } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
 
 export default function PublicCookPage({
@@ -106,7 +107,7 @@ async function PublicCook({
     <div className="flex flex-col gap-8">
       <PageHeader title={profile.fullName} description={cuisineLabel(profile.cuisineOrigin)} />
       <p className="text-sm text-muted">{profile.zone}</p>
-      <p className="text-sm font-medium text-copper">From {profile.basePriceEur} EUR</p>
+      <p className="text-sm font-medium text-copper">{forFourLabel(profile.basePriceEur)}</p>
       <p className="whitespace-pre-wrap">{profile.bio}</p>
       <p>{profile.specialties}</p>
       {account.status === "ok" && account.profile.role === "host" ? (
@@ -160,7 +161,7 @@ async function PublicCook({
                     />
                   ) : null}
                   <h3 className="text-lg font-semibold text-navy">{dish.name}</h3>
-                  <p className="text-sm font-medium text-copper">{dish.priceEur} EUR</p>
+                  <p className="text-sm font-medium text-copper">{forFourLabel(dish.priceEur)}</p>
                 </li>
               );
             })}

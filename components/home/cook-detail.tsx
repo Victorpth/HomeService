@@ -8,6 +8,7 @@ import { DishGallery } from "@/components/home/dish-gallery";
 import { Stars } from "@/components/rating";
 import { surfaceClassName, textLinkClassName } from "@/components/styles";
 import { reviewsForCook, type SampleCook } from "@/lib/sample-cooks";
+import { forFourLabel } from "@/lib/pricing";
 
 export function CookDetail({
   today,
@@ -67,7 +68,7 @@ export function CookDetail({
                 >
                   <span>{item.name}</span>
                   <span className={item.name === dish ? "text-paper" : "font-medium text-copper"}>
-                    {item.priceEur} EUR
+                    {forFourLabel(item.priceEur)}
                   </span>
                 </button>
               ))}

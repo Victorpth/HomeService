@@ -9,9 +9,9 @@ import {
   respondToBooking,
   type BookingState,
 } from "@/app/bookings/actions";
+import { RatingGauge } from "@/components/rating-gauge";
 import {
   alertClassName,
-  fieldClassName,
   primaryButtonClassName,
   secondaryButtonClassName,
   textareaClassName,
@@ -122,16 +122,7 @@ function ReviewForm({ bookingId }: { bookingId: string }) {
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="bookingId" value={bookingId} />
-      <label className="flex flex-col gap-2 text-sm text-ink" htmlFor={`rating-${bookingId}`}>
-        Rating
-        <select id={`rating-${bookingId}`} name="rating" required defaultValue="5" className={fieldClassName}>
-          <option value="5">5</option>
-          <option value="4">4</option>
-          <option value="3">3</option>
-          <option value="2">2</option>
-          <option value="1">1</option>
-        </select>
-      </label>
+      <RatingGauge id={`rating-${bookingId}`} name="rating" />
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor={`comment-${bookingId}`}>
         Comment
         <textarea

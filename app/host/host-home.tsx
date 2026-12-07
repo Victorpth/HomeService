@@ -4,8 +4,9 @@ import { BookingList } from "@/components/bookings/booking-list";
 import { surfaceClassName, textLinkClassName } from "@/components/styles";
 import { requireRole } from "@/lib/auth";
 import { bookingPageSize, readBookingRows } from "@/lib/bookings";
-import { cuisineLabel, isCuisineOrigin } from "@/lib/cook-application";
+import { cuisineLabel, isCuisineOrigin, storagePublicUrl } from "@/lib/cook-application";
 import { readPage } from "@/lib/cook-profile";
+import { forFourLabel } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
 
 export async function HostHome({
@@ -29,7 +30,7 @@ export async function HostHome({
     }),
     supabase
       .from("cooks")
-      .select("id, full_name, cuisine_origin, zone")
+      .select("id, full_name, cuisine_origin, zone, base_price_eur, photo_paths")
       .order("full_name")
       .limit(20),
   ]);
@@ -52,7 +53,11 @@ export async function HostHome({
       ? cuisineLabel(cook.cuisine_origin)
       : "Home cooking";
 
-    return [{ id: cook.id, name: cook.full_name, zone: cook.zone, cuisine }];
+    const photoPath = Array.isArray(cook.photo_paths) ? cook.photo_paths[0] : null;
+    const photo = typeof photoPath === "string" ? storagePublicUrl("cook-photos", photoPath) : null;
+    const price = typeof cook.base_price_eur === "number" ? cook.base_price_eur : null;
+
+    return [{ id: cook.id, name: cook.full_name, zone: cook.zone, cuisine, photo, price }];
   });
 
   return (
@@ -75,17 +80,34 @@ export async function HostHome({
         {cooks.length === 0 ? (
           <p>No cooks are available yet.</p>
         ) : (
-          <ul className="grid gap-3">
+          <ul className="grid gap-3 sm:grid-cols-2">
             {cooks.map((cook) => (
-              <li key={cook.id} className={`${surfaceClassName} flex items-center justify-between gap-4 p-5`}>
-                <div className="flex flex-col gap-1">
-                  <p className="font-semibold text-navy">{cook.name}</p>
-                  <p className="text-sm text-muted">
-                    {cook.cuisine} · {cook.zone}
-                  </p>
-                </div>
-                <Link href={`/cooks/${cook.id}`} className={`text-sm ${textLinkClassName}`}>
-                  Request
+              <li key={cook.id}>
+                <Link
+                  href={`/cooks/${cook.id}`}
+                  className={`${surfaceClassName} flex h-full items-center gap-4 p-4`}
+                >
+                  {cook.photo ? (
+                    <img
+                      src={cook.photo}
+                      alt=""
+                      className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-navy text-lg font-semibold text-paper">
+                      {cook.name.slice(0, 1)}
+                    </span>
+                  )}
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="font-semibold text-navy">{cook.name}</span>
+                    <span className="text-sm text-muted">
+                      {cook.cuisine} · {cook.zone}
+                    </span>
+                    {cook.price ? (
+                      <span className="text-sm font-medium text-copper">{forFourLabel(cook.price)}</span>
+                    ) : null}
+                  </span>
+                  <span className={`shrink-0 text-sm ${textLinkClassName}`}>Request</span>
                 </Link>
               </li>
             ))}

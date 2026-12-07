@@ -16,6 +16,7 @@ export type SampleCook = {
   rating: number;
   completedOrders: number;
   dishes: SampleDish[];
+  profileHref?: string;
 };
 
 export type SampleReview = {
@@ -28,6 +29,22 @@ export type SampleReview = {
 
 export const sampleCooks: SampleCook[] = [
   {
+    id: "demo-anika",
+    name: "Anika · Demo",
+    cuisine: "Indian",
+    specialty: "Butter chicken for a small table",
+    bio: "This is the demo cook. I cook the Indian dishes from my real profile, so a host can book me during the presentation.",
+    zone: "Paris",
+    rating: 4.5,
+    completedOrders: 18,
+    profileHref: "/cooks/28254ceb-0d20-4715-ae80-cd54f58d3d30",
+    dishes: [
+      { name: "Butter chicken", priceEur: 68, photo: "/samples/priya-chicken.jpg" },
+      { name: "Lamb biryani", priceEur: 74, photo: "/samples/priya-biryani.jpg" },
+      { name: "Palak paneer", priceEur: 58, photo: "/samples/priya-paneer.jpg" },
+    ],
+  },
+  {
     id: "camille",
     name: "Camille Laurent",
     cuisine: "French",
@@ -37,9 +54,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.8,
     completedOrders: 62,
     dishes: [
-      { name: "Herb roast chicken", priceEur: 85, photo: "/samples/camille-chicken.jpg" },
-      { name: "Sole meunière", priceEur: 92, photo: "/samples/camille-sole.jpg" },
-      { name: "Ratatouille tart", priceEur: 64, photo: "/samples/camille-tart.jpg" },
+      { name: "Herb roast chicken", priceEur: 63, photo: "/samples/camille-chicken.jpg" },
+      { name: "Sole meunière", priceEur: 67, photo: "/samples/camille-sole.jpg" },
+      { name: "Ratatouille tart", priceEur: 51, photo: "/samples/camille-tart.jpg" },
     ],
   },
   {
@@ -52,9 +69,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.6,
     completedOrders: 51,
     dishes: [
-      { name: "Tagliatelle al ragù", priceEur: 72, photo: "/samples/marco-pasta.jpg" },
-      { name: "Osso buco", priceEur: 88, photo: "/samples/marco-osso.jpg" },
-      { name: "Lemon ricotta ravioli", priceEur: 76, photo: "/samples/marco-ravioli.jpg" },
+      { name: "Tagliatelle al ragù", priceEur: 55, photo: "/samples/marco-pasta.jpg" },
+      { name: "Osso buco", priceEur: 64, photo: "/samples/marco-osso.jpg" },
+      { name: "Lemon ricotta ravioli", priceEur: 58, photo: "/samples/marco-ravioli.jpg" },
     ],
   },
   {
@@ -67,9 +84,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.7,
     completedOrders: 34,
     dishes: [
-      { name: "Miso glazed salmon", priceEur: 90, photo: "/samples/aiko-salmon.jpg" },
-      { name: "Chicken karaage", priceEur: 74, photo: "/samples/aiko-karaage.jpg" },
-      { name: "Vegetable donburi", priceEur: 66, photo: "/samples/aiko-donburi.jpg" },
+      { name: "Miso glazed salmon", priceEur: 66, photo: "/samples/aiko-salmon.jpg" },
+      { name: "Chicken karaage", priceEur: 56, photo: "/samples/aiko-karaage.jpg" },
+      { name: "Vegetable donburi", priceEur: 52, photo: "/samples/aiko-donburi.jpg" },
     ],
   },
   {
@@ -82,9 +99,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.4,
     completedOrders: 44,
     dishes: [
-      { name: "Slow-cooked pork tacos", priceEur: 68, photo: "/samples/sofia-tacos.jpg" },
-      { name: "Chicken mole", priceEur: 82, photo: "/samples/sofia-mole.jpg" },
-      { name: "Street-style elote", priceEur: 58, photo: "/samples/sofia-elote.jpg" },
+      { name: "Slow-cooked pork tacos", priceEur: 53, photo: "/samples/sofia-tacos.jpg" },
+      { name: "Chicken mole", priceEur: 61, photo: "/samples/sofia-mole.jpg" },
+      { name: "Street-style elote", priceEur: 47, photo: "/samples/sofia-elote.jpg" },
     ],
   },
   {
@@ -97,9 +114,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.6,
     completedOrders: 41,
     dishes: [
-      { name: "Grilled lamb kofta", priceEur: 78, photo: "/samples/rami-lamb.jpg" },
-      { name: "Fish sayadieh", priceEur: 86, photo: "/samples/rami-fish.jpg" },
-      { name: "Mezze and fattoush", priceEur: 62, photo: "/samples/rami-mezze.jpg" },
+      { name: "Grilled lamb kofta", priceEur: 59, photo: "/samples/rami-lamb.jpg" },
+      { name: "Fish sayadieh", priceEur: 63, photo: "/samples/rami-fish.jpg" },
+      { name: "Mezze and fattoush", priceEur: 50, photo: "/samples/rami-mezze.jpg" },
     ],
   },
   {
@@ -112,9 +129,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.8,
     completedOrders: 27,
     dishes: [
-      { name: "Caramel pork", priceEur: 70, photo: "/samples/linh-pork.jpg" },
-      { name: "Beef pho", priceEur: 64, photo: "/samples/linh-pho.jpg" },
-      { name: "Fresh summer rolls", priceEur: 58, photo: "/samples/linh-rolls.jpg" },
+      { name: "Caramel pork", priceEur: 54, photo: "/samples/linh-pork.jpg" },
+      { name: "Beef pho", priceEur: 51, photo: "/samples/linh-pho.jpg" },
+      { name: "Fresh summer rolls", priceEur: 47, photo: "/samples/linh-rolls.jpg" },
     ],
   },
   {
@@ -127,9 +144,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.2,
     completedOrders: 39,
     dishes: [
-      { name: "Butter chicken", priceEur: 76, photo: "/samples/priya-chicken.jpg" },
-      { name: "Lamb biryani", priceEur: 84, photo: "/samples/priya-biryani.jpg" },
-      { name: "Palak paneer", priceEur: 68, photo: "/samples/priya-paneer.jpg" },
+      { name: "Butter chicken", priceEur: 58, photo: "/samples/priya-chicken.jpg" },
+      { name: "Lamb biryani", priceEur: 62, photo: "/samples/priya-biryani.jpg" },
+      { name: "Palak paneer", priceEur: 53, photo: "/samples/priya-paneer.jpg" },
     ],
   },
   {
@@ -142,9 +159,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.7,
     completedOrders: 23,
     dishes: [
-      { name: "Green curry", priceEur: 74, photo: "/samples/niran-curry.jpg" },
-      { name: "Pad thai", priceEur: 66, photo: "/samples/niran-padthai.jpg" },
-      { name: "Mango and sticky rice", priceEur: 54, photo: "/samples/niran-mango.jpg" },
+      { name: "Green curry", priceEur: 56, photo: "/samples/niran-curry.jpg" },
+      { name: "Pad thai", priceEur: 52, photo: "/samples/niran-padthai.jpg" },
+      { name: "Mango and sticky rice", priceEur: 45, photo: "/samples/niran-mango.jpg" },
     ],
   },
   {
@@ -157,9 +174,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.9,
     completedOrders: 48,
     dishes: [
-      { name: "Duck confit", priceEur: 110, photo: "/samples/helene-duck.jpg" },
-      { name: "Onion soup", priceEur: 58, photo: "/samples/helene-soup.jpg" },
-      { name: "Beef bourguignon", priceEur: 96, photo: "/samples/helene-beef.jpg" },
+      { name: "Duck confit", priceEur: 77, photo: "/samples/helene-duck.jpg" },
+      { name: "Onion soup", priceEur: 47, photo: "/samples/helene-soup.jpg" },
+      { name: "Beef bourguignon", priceEur: 69, photo: "/samples/helene-beef.jpg" },
     ],
   },
   {
@@ -172,9 +189,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.3,
     completedOrders: 36,
     dishes: [
-      { name: "Cacio e pepe", priceEur: 68, photo: "/samples/giulia-cacio.jpg" },
-      { name: "Saltimbocca", priceEur: 92, photo: "/samples/giulia-saltimbocca.jpg" },
-      { name: "Seafood risotto", priceEur: 104, photo: "/samples/giulia-risotto.jpg" },
+      { name: "Cacio e pepe", priceEur: 53, photo: "/samples/giulia-cacio.jpg" },
+      { name: "Saltimbocca", priceEur: 67, photo: "/samples/giulia-saltimbocca.jpg" },
+      { name: "Seafood risotto", priceEur: 73, photo: "/samples/giulia-risotto.jpg" },
     ],
   },
   {
@@ -187,9 +204,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.5,
     completedOrders: 29,
     dishes: [
-      { name: "Bibimbap", priceEur: 64, photo: "/samples/yuna-bibimbap.jpg" },
-      { name: "Bulgogi", priceEur: 78, photo: "/samples/yuna-bulgogi.jpg" },
-      { name: "Kimchi stew", priceEur: 58, photo: "/samples/yuna-stew.jpg" },
+      { name: "Bibimbap", priceEur: 51, photo: "/samples/yuna-bibimbap.jpg" },
+      { name: "Bulgogi", priceEur: 59, photo: "/samples/yuna-bulgogi.jpg" },
+      { name: "Kimchi stew", priceEur: 47, photo: "/samples/yuna-stew.jpg" },
     ],
   },
   {
@@ -202,9 +219,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.8,
     completedOrders: 33,
     dishes: [
-      { name: "Moussaka", priceEur: 74, photo: "/samples/elena-moussaka.jpg" },
-      { name: "Chicken souvlaki", priceEur: 66, photo: "/samples/elena-souvlaki.jpg" },
-      { name: "Grilled sea bream", priceEur: 88, photo: "/samples/elena-fish.jpg" },
+      { name: "Moussaka", priceEur: 56, photo: "/samples/elena-moussaka.jpg" },
+      { name: "Chicken souvlaki", priceEur: 52, photo: "/samples/elena-souvlaki.jpg" },
+      { name: "Grilled sea bream", priceEur: 64, photo: "/samples/elena-fish.jpg" },
     ],
   },
   {
@@ -217,9 +234,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.4,
     completedOrders: 31,
     dishes: [
-      { name: "Seafood paella", priceEur: 112, photo: "/samples/diego-paella.jpg" },
-      { name: "Tortilla española", priceEur: 54, photo: "/samples/diego-tortilla.jpg" },
-      { name: "Gambas al ajillo", priceEur: 70, photo: "/samples/diego-gambas.jpg" },
+      { name: "Seafood paella", priceEur: 78, photo: "/samples/diego-paella.jpg" },
+      { name: "Tortilla española", priceEur: 45, photo: "/samples/diego-tortilla.jpg" },
+      { name: "Gambas al ajillo", priceEur: 54, photo: "/samples/diego-gambas.jpg" },
     ],
   },
   {
@@ -232,9 +249,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.6,
     completedOrders: 26,
     dishes: [
-      { name: "Chicken tagine", priceEur: 76, photo: "/samples/amira-tagine.jpg" },
-      { name: "Couscous royal", priceEur: 86, photo: "/samples/amira-couscous.jpg" },
-      { name: "Vegetable pastilla", priceEur: 80, photo: "/samples/amira-pastilla.jpg" },
+      { name: "Chicken tagine", priceEur: 58, photo: "/samples/amira-tagine.jpg" },
+      { name: "Couscous royal", priceEur: 63, photo: "/samples/amira-couscous.jpg" },
+      { name: "Vegetable pastilla", priceEur: 60, photo: "/samples/amira-pastilla.jpg" },
     ],
   },
   {
@@ -247,9 +264,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.7,
     completedOrders: 38,
     dishes: [
-      { name: "Mapo tofu", priceEur: 60, photo: "/samples/mei-mapo.jpg" },
-      { name: "Pork dumplings", priceEur: 56, photo: "/samples/mei-dumplings.jpg" },
-      { name: "Soy-braised pork", priceEur: 82, photo: "/samples/mei-pork.jpg" },
+      { name: "Mapo tofu", priceEur: 49, photo: "/samples/mei-mapo.jpg" },
+      { name: "Pork dumplings", priceEur: 46, photo: "/samples/mei-dumplings.jpg" },
+      { name: "Soy-braised pork", priceEur: 61, photo: "/samples/mei-pork.jpg" },
     ],
   },
   {
@@ -262,9 +279,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.3,
     completedOrders: 22,
     dishes: [
-      { name: "Adana kebab", priceEur: 74, photo: "/samples/emre-adana.jpg" },
-      { name: "Manti", priceEur: 68, photo: "/samples/emre-manti.jpg" },
-      { name: "Grilled sea bass", priceEur: 98, photo: "/samples/emre-bass.jpg" },
+      { name: "Adana kebab", priceEur: 56, photo: "/samples/emre-adana.jpg" },
+      { name: "Manti", priceEur: 53, photo: "/samples/emre-manti.jpg" },
+      { name: "Grilled sea bass", priceEur: 70, photo: "/samples/emre-bass.jpg" },
     ],
   },
   {
@@ -277,9 +294,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.9,
     completedOrders: 19,
     dishes: [
-      { name: "Lomo saltado", priceEur: 84, photo: "/samples/ines-lomo.jpg" },
-      { name: "Ceviche", priceEur: 90, photo: "/samples/ines-ceviche.jpg" },
-      { name: "Ají de gallina", priceEur: 72, photo: "/samples/ines-aji.jpg" },
+      { name: "Lomo saltado", priceEur: 62, photo: "/samples/ines-lomo.jpg" },
+      { name: "Ceviche", priceEur: 66, photo: "/samples/ines-ceviche.jpg" },
+      { name: "Ají de gallina", priceEur: 55, photo: "/samples/ines-aji.jpg" },
     ],
   },
   {
@@ -292,9 +309,9 @@ export const sampleCooks: SampleCook[] = [
     rating: 4.2,
     completedOrders: 17,
     dishes: [
-      { name: "Doro wat", priceEur: 70, photo: "/samples/sara-doro.jpg" },
-      { name: "Misir wat", priceEur: 52, photo: "/samples/sara-misir.jpg" },
-      { name: "Kitfo", priceEur: 94, photo: "/samples/sara-kitfo.jpg" },
+      { name: "Doro wat", priceEur: 54, photo: "/samples/sara-doro.jpg" },
+      { name: "Misir wat", priceEur: 44, photo: "/samples/sara-misir.jpg" },
+      { name: "Kitfo", priceEur: 68, photo: "/samples/sara-kitfo.jpg" },
     ],
   },
 ];
@@ -461,9 +478,10 @@ export const sampleCuisines = [...new Set(sampleCooks.map((cook) => cook.cuisine
 
 export const sampleZones = [...new Set(sampleCooks.map((cook) => cook.zone))];
 
-export const priceBounds = { min: 50, max: 120 };
+export const priceBounds = { min: 40, max: 80 };
 
 const blockedDayOffsets: Record<string, number[]> = {
+  "demo-anika": [2, 9, 16, 23],
   camille: [1, 4, 8, 12, 19],
   marco: [2, 3, 9, 15, 21],
   aiko: [1, 6, 11, 16, 22],

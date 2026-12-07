@@ -13,6 +13,7 @@ import {
   textareaClassName,
 } from "@/components/styles";
 import { formatDateKey } from "@/lib/calendar";
+import { priceForGuests } from "@/lib/pricing";
 import { isCookFreeOn, lowestPrice, unavailableDateKeys, type SampleCook } from "@/lib/sample-cooks";
 
 export type BookingViewer = "anonymous" | "host" | "member";
@@ -48,8 +49,11 @@ export function BookingPanel({
 }) {
   const unavailable = unavailableDateKeys(cook.id, today);
   const [date, setDate] = useState<string | null>(null);
+  const [guests, setGuests] = useState(4);
   const [note, setNote] = useState<RequestNote | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
+  const selected = cook.dishes.find((item) => item.name === dish);
+  const quoted = selected ? priceForGuests(selected.priceEur, guests) : null;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -89,7 +93,7 @@ export function BookingPanel({
         <div className="flex flex-col gap-1">
           <h2 className="text-2xl font-semibold tracking-tight text-navy">Request {cook.name}</h2>
           <p className="text-sm text-muted">
-            {cook.specialty} · From {lowestPrice(cook)} EUR
+            {cook.specialty} · From {lowestPrice(cook)} EUR for 4
           </p>
         </div>
         {viewer === "anonymous" ? (
@@ -155,7 +159,13 @@ export function BookingPanel({
             ) : null}
             <label className="flex max-w-xs flex-col gap-2 text-sm text-ink" htmlFor="booking-guests">
               Guests
-              <select id="booking-guests" name="guests" defaultValue="4" className={fieldClassName}>
+              <select
+                id="booking-guests"
+                name="guests"
+                value={guests}
+                onChange={(event) => setGuests(Number(event.target.value))}
+                className={fieldClassName}
+              >
                 {guestOptions.map((count) => (
                   <option key={count} value={count}>
                     {count}
@@ -166,6 +176,11 @@ export function BookingPanel({
             {errors.guests ? (
               <p className={alertClassName} role="alert">
                 {errors.guests}
+              </p>
+            ) : null}
+            {quoted ? (
+              <p className="text-sm font-medium text-navy">
+                {quoted} EUR for {guests} {guests === 1 ? "guest" : "guests"}. The menu price is for 4.
               </p>
             ) : null}
             <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="booking-message">

@@ -10,6 +10,7 @@ import {
   surfaceClassName,
   textareaClassName,
 } from "@/components/styles";
+import { forFourLabel, priceForGuests } from "@/lib/pricing";
 import { bookingServices, mealTimes } from "@/lib/bookings";
 
 export function RequestForm({
@@ -27,11 +28,11 @@ export function RequestForm({
   );
   const [requestId] = useState(() => crypto.randomUUID());
   const [dishId, setDishId] = useState(dishes[0]?.id ?? "");
-  const [guests, setGuests] = useState(2);
+  const [guests, setGuests] = useState(4);
   const [service, setService] = useState<(typeof bookingServices)[number]["value"]>("cooking_only");
   const dish = dishes.find((item) => item.id === dishId);
   const groceries = service === "cooking_and_groceries" ? 15 : 0;
-  const total = dish ? dish.priceEur * guests + groceries : 0;
+  const total = dish ? priceForGuests(dish.priceEur, guests) + groceries : 0;
 
   if (dishes.length === 0) {
     return (
@@ -47,8 +48,8 @@ export function RequestForm({
       <div className="flex flex-col gap-1">
         <h2 className="text-xl font-semibold text-navy">Request this cook</h2>
         <p className="text-sm text-muted">
-          The price is the dish times the number of guests. Groceries add 15 EUR. A 15% commission
-          stays in that total.
+          The price shown is for 4 people, then it follows the size of the group. Groceries add 15
+          EUR. A 15% commission stays in the total.
         </p>
       </div>
       <form action={formAction} className={`flex flex-col gap-4 ${surfaceClassName} p-6`}>
@@ -66,7 +67,7 @@ export function RequestForm({
           >
             {dishes.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name} · {item.priceEur} EUR
+                {item.name} · {forFourLabel(item.priceEur)}
               </option>
             ))}
           </select>
@@ -139,7 +140,9 @@ export function RequestForm({
           Note
           <textarea id="note" name="note" maxLength={500} className={textareaClassName} />
         </label>
-        <p className="text-sm font-medium text-navy">Estimated total {total} EUR</p>
+        <p className="text-sm font-medium text-navy">
+          {total} EUR for {guests} {guests === 1 ? "guest" : "guests"}
+        </p>
         {state?.message ? (
           <p className={state.ok ? "text-sm text-ink" : alertClassName} role="status">
             {state.message}

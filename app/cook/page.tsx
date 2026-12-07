@@ -15,8 +15,11 @@ export default function CookPage({
   searchParams: Promise<{ page?: string | string[]; orders?: string | string[] }>;
 }) {
   return (
-    <PageMain width="3xl">
-      <PageHeader title="Cook" />
+    <PageMain width="5xl">
+      <PageHeader
+        title="My kitchen"
+        description="See what you keep, answer requests, and keep your menu up to date."
+      />
       <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
         <RolePanel role="cook" />
       </Suspense>

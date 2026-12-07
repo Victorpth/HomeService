@@ -167,10 +167,11 @@ export async function leaveReview(
   }
 
   const bookingId = readBookingId(formData);
-  const rating = Number(formData.get("rating"));
+  const raw = Number(formData.get("rating"));
+  const rating = Math.round(raw * 10) / 10;
   const comment = String(formData.get("comment") ?? "").trim();
 
-  if (!bookingId || !Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 2 || comment.length > 800) {
+  if (!bookingId || !Number.isFinite(rating) || rating < 1 || rating > 5 || comment.length < 2 || comment.length > 800) {
     return { message: "Add a rating and a short comment." };
   }
 

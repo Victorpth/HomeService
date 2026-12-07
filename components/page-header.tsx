@@ -5,6 +5,7 @@ const widths = {
   md: "max-w-md",
   xl: "max-w-xl",
   "3xl": "max-w-3xl",
+  "5xl": "max-w-5xl",
 } as const;
 
 export function PageMain({

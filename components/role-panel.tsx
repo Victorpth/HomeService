@@ -19,9 +19,14 @@ export async function RolePanel({ role }: { role: Role }) {
   }
 
   return (
-    <div className={`flex flex-col gap-2 ${surfaceClassName} p-6`}>
-      <p>Signed in as {result.profile.full_name}.</p>
-      <p className="text-sm text-muted">Your role is {result.profile.role}.</p>
+    <div className="flex items-center justify-between gap-4 rounded-2xl bg-navy px-5 py-4 text-paper">
+      <div className="flex flex-col">
+        <p className="text-lg font-semibold">{result.profile.full_name}</p>
+        <p className="text-sm text-paper/70">Signed in</p>
+      </div>
+      <span className="rounded-full bg-paper/15 px-3 py-1 text-xs font-medium tracking-wide uppercase">
+        {result.profile.role}
+      </span>
     </div>
   );
 }

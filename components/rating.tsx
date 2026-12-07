@@ -1,13 +1,16 @@
 export function Stars({ value }: { value: number }) {
+  const score = Math.max(0, Math.min(5, value));
+  const width = `${(score / 5) * 100}%`;
+
   return (
-    <span
-      className="inline-flex items-center gap-1 text-sm font-medium text-navy"
-      aria-label={`${value} out of 5`}
-    >
-      <span className="text-copper" aria-hidden="true">
-        ★
+    <span className="inline-flex items-center gap-2" aria-label={`${score.toFixed(1)} out of 5`}>
+      <span className="relative inline-block text-[1.05rem] leading-none tracking-tight text-navy/15" aria-hidden="true">
+        ★★★★★
+        <span className="absolute top-0 left-0 overflow-hidden text-copper" style={{ width }}>
+          ★★★★★
+        </span>
       </span>
-      {value.toFixed(1)}
+      <span className="text-sm font-semibold text-navy">{score.toFixed(1)}</span>
     </span>
   );
 }

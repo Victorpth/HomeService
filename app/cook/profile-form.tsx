@@ -154,7 +154,7 @@ export function ProfileForm({
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="basePrice">
-        Base price (EUR)
+        Base price for 4 (EUR)
         <input
           id="basePrice"
           name="basePrice"

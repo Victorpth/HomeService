@@ -47,7 +47,7 @@ function DishFields({
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor={dish ? `price-${dish.id}` : "dish-price"}>
-        Price (EUR)
+        Price for 4 (EUR)
         <input
           id={dish ? `price-${dish.id}` : "dish-price"}
           name="price"
