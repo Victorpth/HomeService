@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { RequestForm } from "@/components/bookings/request-form";
 import { PageHeader, PageMain } from "@/components/page-header";
+import { Stars } from "@/components/rating";
 import { surfaceClassName, textLinkClassName } from "@/components/styles";
 import { getLiveAccount } from "@/lib/auth";
 import { dateKeyInParis } from "@/lib/calendar";
@@ -75,7 +76,10 @@ async function PublicCook({
     .order("created_at", { ascending: false })
     .range(from, from + dishPageSize - 1);
 
-  if (dishError) {
+  const reviewsResult = await supabase.rpc("cook_reviews", { target: profile.id });
+  const reviews = readCookReviews(reviewsResult.data);
+
+  if (dishError || reviewsResult.error || !reviews) {
     return <p>We could not load this cook.</p>;
   }
 
@@ -124,6 +128,21 @@ async function PublicCook({
       ) : (
         <p className="text-sm text-muted">Only a host can request a cook.</p>
       )}
+      <section className="flex flex-col gap-4">
+        <h2 className="text-xl font-semibold text-navy">Reviews</h2>
+        {reviews.length === 0 ? (
+          <p>No reviews yet.</p>
+        ) : (
+          <ul className="grid gap-3">
+            {reviews.map((review) => (
+              <li key={review.id} className={`flex flex-col gap-2 ${surfaceClassName} p-5`}>
+                <Stars value={review.rating} />
+                <p className="text-sm leading-6 text-ink">{review.comment}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       {photos.length > 0 ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {photos.map((url, index) => (
@@ -190,4 +209,33 @@ async function PublicCook({
       </section>
     </div>
   );
+}
+
+function readCookReviews(value: unknown) {
+  if (!Array.isArray(value)) {
+    return null;
+  }
+
+  const reviews: { id: string; rating: number; comment: string }[] = [];
+
+  for (const item of value) {
+    if (!item || typeof item !== "object") {
+      return null;
+    }
+
+    const row = item as Record<string, unknown>;
+    const rating = typeof row.rating === "number" ? row.rating : Number(row.rating);
+
+    if (
+      typeof row.id !== "string" ||
+      typeof row.comment !== "string" ||
+      !Number.isFinite(rating)
+    ) {
+      return null;
+    }
+
+    reviews.push({ id: row.id, rating, comment: row.comment });
+  }
+
+  return reviews;
 }
