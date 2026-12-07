@@ -1,100 +1,146 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { login, type LoginState } from "@/app/login/actions";
-import {
-  alertClassName,
-  fieldClassName,
-  primaryButtonClassName,
-  surfaceClassName,
-} from "@/components/styles";
+import { alertClassName, fieldClassName, primaryButtonClassName, surfaceClassName } from "@/components/styles";
 
 const savedAccounts = [
   {
     id: "host",
     label: "Demo host",
-    detail: "Book a cook",
     email: "host.demo.homeservice@mailinator.com",
     password: "HostTable2026!",
   },
   {
     id: "cook",
     label: "Demo cook",
-    detail: "Accept the meal",
     email: "cook.demo.homeservice@mailinator.com",
     password: "CookTable2026!",
   },
 ] as const;
 
+const fillSavedAccount = `
+document.addEventListener("mousedown", function (event) {
+  var option = event.target.closest("[data-saved-account]");
+  if (!option) return;
+  var email = document.getElementById("email");
+  var password = document.getElementById("password");
+  if (!email || !password) return;
+  var setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+  setValue.call(email, option.dataset.email || "");
+  setValue.call(password, option.dataset.password || "");
+  email.dispatchEvent(new Event("input", { bubbles: true }));
+  password.dispatchEvent(new Event("input", { bubbles: true }));
+  setTimeout(function () {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }, 0);
+});
+`;
+
 export function LoginForm() {
   const [state, formAction, pending] = useActionState<LoginState | null, FormData>(login, null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [open, setOpen] = useState(false);
+
+  function choose(account: (typeof savedAccounts)[number]) {
+    setEmail(account.email);
+    setPassword(account.password);
+  }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        {savedAccounts.map((account) => (
-          <form key={account.id} action={formAction}>
-            <input type="hidden" name="email" value={account.email} />
-            <input type="hidden" name="password" value={account.password} />
-            <button
-              type="submit"
-              disabled={pending}
-              className={`${surfaceClassName} flex w-full flex-col items-start gap-1 px-4 py-3 text-left`}
-            >
-              <span className="text-sm font-semibold text-navy">{account.label}</span>
-              <span className="text-xs text-muted">{account.detail}</span>
-              <span className="text-xs text-copper">{account.email}</span>
-            </button>
-          </form>
-        ))}
-      </div>
-      <form action={formAction} className={`flex flex-col gap-6 ${surfaceClassName} p-6`}>
-        <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="email">
-          Email
+    <form action={formAction} className={`flex flex-col gap-6 ${surfaceClassName} p-6`}>
+      <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="email">
+        Email
+        <span className="group relative block w-full">
           <input
             id="email"
             name="email"
             type="email"
-            autoComplete="email"
+            autoComplete="off"
             required
-            className={fieldClassName}
+            value={email}
+            role="combobox"
+            aria-controls="saved-accounts"
+            aria-expanded={open}
+            aria-autocomplete="list"
+            className={`${fieldClassName} w-full`}
+            onFocus={() => setOpen(true)}
+            onBlur={() => setOpen(false)}
+            onChange={(event) => {
+              const nextEmail = event.target.value;
+              const account = savedAccounts.find((item) => item.email === nextEmail);
+              setEmail(nextEmail);
+              if (account) setPassword(account.password);
+            }}
           />
-        </label>
-        {state?.fieldErrors?.email ? (
-          <p className={alertClassName} role="alert">
-            {state.fieldErrors.email}
-          </p>
-        ) : null}
+          <ul
+            id="saved-accounts"
+            role="listbox"
+            className="mt-2 hidden overflow-hidden rounded-xl border border-navy/10 bg-white shadow-[0_20px_50px_-28px_rgba(30,42,58,0.55)] group-focus-within:block"
+          >
+            {savedAccounts.map((account) => (
+              <li key={account.id} role="presentation">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={email === account.email}
+                  data-saved-account=""
+                  data-email={account.email}
+                  data-password={account.password}
+                  className="flex w-full flex-col items-start gap-0.5 px-3 py-2.5 text-left hover:bg-paper"
+                  onMouseDown={() => {
+                    choose(account);
+                    window.setTimeout(() => {
+                      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+                    }, 0);
+                  }}
+                >
+                  <span className="text-sm font-medium text-navy">{account.label}</span>
+                  <span className="text-xs text-muted">{account.email}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </span>
+      </label>
+      {state?.fieldErrors?.email ? (
+        <p className={alertClassName} role="alert">
+          {state.fieldErrors.email}
+        </p>
+      ) : null}
 
-        <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="password">
-          Password
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            minLength={8}
-            className={fieldClassName}
-          />
-        </label>
-        {state?.fieldErrors?.password ? (
-          <p className={alertClassName} role="alert">
-            {state.fieldErrors.password}
-          </p>
-        ) : null}
+      <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="password">
+        Password
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="off"
+          required
+          minLength={8}
+          value={password}
+          className={`${fieldClassName} w-full`}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </label>
+      {state?.fieldErrors?.password ? (
+        <p className={alertClassName} role="alert">
+          {state.fieldErrors.password}
+        </p>
+      ) : null}
 
-        {state?.message ? (
-          <p className="text-sm text-ink" role="alert">
-            {state.message}
-          </p>
-        ) : null}
+      {state?.message ? (
+        <p className="text-sm text-ink" role="alert">
+          {state.message}
+        </p>
+      ) : null}
 
-        <button type="submit" disabled={pending} className={primaryButtonClassName}>
-          {pending ? "Logging in…" : "Log in"}
-        </button>
-      </form>
-    </div>
+      <button type="submit" disabled={pending} className={primaryButtonClassName}>
+        {pending ? "Logging in…" : "Log in"}
+      </button>
+      <script dangerouslySetInnerHTML={{ __html: fillSavedAccount }} />
+    </form>
   );
 }
