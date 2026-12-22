@@ -8,36 +8,42 @@ const bookingPageLimit = 20;
 const countedStatuses = ["requested", "accepted", "paid", "fulfilled", "finished"] as const;
 
 export async function readPlatformFacts() {
-  const supabase = await createClient();
-  const admin = createAdminClient();
-  const [{ data: cooks }, { data: catalog }, finished] = await Promise.all([
-    supabase.from("cooks").select("id, created_at"),
-    supabase.from("catalog_cooks").select("sample_key, profile_id"),
-    admin.from("bookings").select("id", { count: "exact", head: true }).eq("status", "finished"),
-  ]);
+  try {
+    const supabase = await createClient();
+    const [{ data: cooks }, { data: catalog }, finishedMeals] = await Promise.all([
+      supabase.from("cooks").select("id, created_at"),
+      supabase.from("catalog_cooks").select("sample_key, profile_id"),
+      countFinishedMeals(),
+    ]);
 
-  const createdAtById = new Map<string, string>();
-  for (const row of cooks ?? []) {
-    if (typeof row.id === "string" && typeof row.created_at === "string") {
-      createdAtById.set(row.id, row.created_at.slice(0, 10));
+    const createdAtById = new Map<string, string>();
+    for (const row of cooks ?? []) {
+      if (typeof row.id === "string" && typeof row.created_at === "string") {
+        createdAtById.set(row.id, row.created_at.slice(0, 10));
+      }
     }
+
+    for (const row of catalog ?? []) {
+      if (typeof row.sample_key !== "string" || typeof row.profile_id !== "string") {
+        continue;
+      }
+
+      const created = createdAtById.get(row.profile_id);
+      if (created) {
+        createdAtById.set(row.sample_key, created);
+      }
+    }
+
+    return {
+      createdAtById,
+      finishedMeals,
+    };
+  } catch {
+    return {
+      createdAtById: new Map<string, string>(),
+      finishedMeals: 0,
+    };
   }
-
-  for (const row of catalog ?? []) {
-    if (typeof row.sample_key !== "string" || typeof row.profile_id !== "string") {
-      continue;
-    }
-
-    const created = createdAtById.get(row.profile_id);
-    if (created) {
-      createdAtById.set(row.sample_key, created);
-    }
-  }
-
-  return {
-    createdAtById,
-    finishedMeals: finished.count ?? 0,
-  };
 }
 
 export async function readRepeatHostPct() {
@@ -76,4 +82,42 @@ export async function readRepeatHostPct() {
 
   const repeat = booked.filter((count) => count >= 2).length;
   return Math.round((repeat / booked.length) * 100);
+}
+
+async function countFinishedMeals() {
+  if (process.env.SUPABASE_SECRET_KEY) {
+    try {
+      const admin = createAdminClient();
+      const finished = await admin
+        .from("bookings")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "finished");
+
+      if (!finished.error && finished.count !== null) {
+        return finished.count;
+      }
+    } catch {
+      // Count from the public cook totals when the secret key cannot be used.
+    }
+  }
+
+  const supabase = await createClient();
+  const counted = await supabase.rpc("finished_meal_count");
+  if (!counted.error && typeof counted.data === "number" && counted.data >= 0) {
+    return counted.data;
+  }
+
+  const listed = await supabase.rpc("public_listed_cooks");
+  if (listed.error || !Array.isArray(listed.data)) {
+    return 0;
+  }
+
+  return listed.data.reduce((sum, row) => {
+    if (!row || typeof row !== "object" || !("completed_orders" in row)) {
+      return sum;
+    }
+
+    const count = typeof row.completed_orders === "number" ? row.completed_orders : Number(row.completed_orders);
+    return Number.isFinite(count) && count > 0 ? sum + count : sum;
+  }, 0);
 }
