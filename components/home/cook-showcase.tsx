@@ -38,7 +38,7 @@ export function CookShowcase({
           <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="flex max-w-xl flex-col gap-8">
               <div className="flex flex-col gap-4">
-                <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+                <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">
                   Homemade meals, served at your table
                 </h1>
                 <p className="text-lg text-paper/80">A cook comes to your home. You stay with your guests.</p>
@@ -50,8 +50,8 @@ export function CookShowcase({
                     href={link.href}
                     className={
                       index === 0
-                        ? "inline-flex h-11 items-center justify-center rounded-full bg-paper px-5 text-sm font-medium text-navy"
-                        : "inline-flex h-11 items-center justify-center rounded-full border border-paper/40 px-5 text-sm font-medium text-paper"
+                        ? "inline-flex h-11 items-center justify-center rounded-full bg-paper px-5 text-sm font-medium text-navy transition duration-200 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper motion-safe:hover:-translate-y-0.5"
+                        : "inline-flex h-11 items-center justify-center rounded-full border border-paper/40 px-5 text-sm font-medium text-paper transition duration-200 hover:border-paper hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper motion-safe:hover:-translate-y-0.5"
                     }
                   >
                     {link.label}
@@ -83,10 +83,12 @@ export function CookShowcase({
           />
         </div>
       </section>
-      <div id="top-cooks" className="mx-auto flex w-full max-w-6xl scroll-mt-6 flex-col gap-4 px-6 pt-8">
+      <section id="top-cooks" className="scroll-mt-6 bg-navy/[0.04]">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-14">
         <div className="flex flex-col gap-4">
           <div className="flex max-w-xl flex-col gap-2">
-            <h2 className="text-2xl font-semibold tracking-tight text-navy">Top cooks this week</h2>
+            <h2 className="text-3xl font-semibold tracking-tight text-navy">Top cooks this week</h2>
+            <span className="h-0.5 w-10 bg-copper" aria-hidden="true" />
             <p className="text-sm leading-6 text-muted">
               The four highest rated cooks in {city}. They come to your home anywhere in the city.
             </p>
@@ -101,7 +103,9 @@ export function CookShowcase({
                   scroll={false}
                   aria-current={selected ? "true" : undefined}
                   className={`inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-medium ${
-                    selected ? "bg-navy text-paper" : "border border-navy/15 bg-white text-navy"
+                    selected
+                      ? "bg-navy text-paper"
+                      : "border border-navy/15 bg-white text-navy transition duration-200 hover:border-navy"
                   }`}
                 >
                   {zone}
@@ -117,7 +121,8 @@ export function CookShowcase({
             </li>
           ))}
         </ul>
-      </div>
+        </div>
+      </section>
     </>
   );
 }

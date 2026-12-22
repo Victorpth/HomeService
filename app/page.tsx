@@ -80,14 +80,18 @@ async function Home({
         hiddenIds={hiddenIds}
       />
 
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-16">
+      <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-20">
         <div className="flex max-w-xl flex-col gap-2">
-          <h2 className="text-2xl font-semibold tracking-tight text-navy">Recent reviews</h2>
+          <h2 className="text-3xl font-semibold tracking-tight text-navy">Recent reviews</h2>
+          <span className="h-0.5 w-10 bg-copper" aria-hidden="true" />
           <p className="text-sm text-muted">Example notes from hosts.</p>
         </div>
         <ul className="grid gap-4 md:grid-cols-2">
           {highlights.map(({ review, cook }) => (
-            <li key={review.id} className={`${surfaceClassName} flex flex-col gap-3 p-6`}>
+            <li
+              key={review.id}
+              className={`${surfaceClassName} flex flex-col gap-3 p-6 transition duration-200 motion-safe:hover:-translate-y-1`}
+            >
               <Stars value={review.rating} />
               <p className="text-base leading-7 text-ink">&ldquo;{review.comment}&rdquo;</p>
               <p className="text-sm text-muted">
@@ -98,11 +102,17 @@ async function Home({
         </ul>
       </section>
 
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 pb-16">
-        <h2 className="text-2xl font-semibold tracking-tight text-navy">How it works</h2>
+      <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 pb-20">
+        <div className="flex flex-col gap-2">
+          <h2 className="text-3xl font-semibold tracking-tight text-navy">How it works</h2>
+          <span className="h-0.5 w-10 bg-copper" aria-hidden="true" />
+        </div>
         <ol className="grid gap-4 sm:grid-cols-3">
           {steps.map((step, index) => (
-            <li key={step.title} className={`${surfaceClassName} flex flex-col gap-4 p-6`}>
+            <li
+              key={step.title}
+              className={`${surfaceClassName} flex flex-col gap-4 p-6 transition duration-200 motion-safe:hover:-translate-y-1`}
+            >
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-navy text-sm font-semibold text-paper">
                 {index + 1}
               </span>

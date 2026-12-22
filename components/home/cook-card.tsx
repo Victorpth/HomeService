@@ -19,7 +19,7 @@ export function CookCard({
   const cover = cook.dishes[0];
 
   return (
-    <article className={`flex h-full flex-col overflow-hidden ${raisedCardClassName}`}>
+    <article className={`flex h-full flex-col overflow-hidden transition duration-200 motion-safe:hover:-translate-y-1 hover:shadow-[0_28px_50px_-24px_rgba(30,42,58,0.55)] ${raisedCardClassName}`}>
       <Link href={cook.profileHref ?? `/available/${cook.id}`} className="flex h-full flex-col">
         <div className="relative aspect-[4/3]">
           {cover ? (

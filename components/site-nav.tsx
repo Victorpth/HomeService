@@ -7,7 +7,7 @@ import { signOut } from "@/app/actions/sign-out";
 import type { AccountLink } from "@/lib/account-nav";
 
 const linkClassName =
-  "inline-flex min-h-11 items-center rounded-full px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+  "inline-flex min-h-11 items-center border-b-2 border-transparent px-3 text-xs font-medium tracking-[0.14em] uppercase transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
 
 export function SiteNav({
   links,
@@ -29,7 +29,7 @@ export function SiteNav({
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={`${linkClassName} ${
-              active ? "font-medium text-copper" : "text-paper/80 hover:text-paper"
+              active ? "border-copper text-paper" : "text-paper/75 hover:border-paper/40 hover:text-paper"
             }`}
           >
             {link.label}
@@ -40,7 +40,7 @@ export function SiteNav({
         <form action={signOut}>
           <button
             type="submit"
-            className={`${linkClassName} text-paper/80 hover:text-paper`}
+            className={`${linkClassName} text-paper/75 hover:border-paper/40 hover:text-paper`}
           >
             Sign out
           </button>

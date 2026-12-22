@@ -11,10 +11,10 @@ export const textareaClassName =
   "min-h-32 rounded-lg border border-navy/15 bg-white px-3 py-2 text-ink outline-none focus:border-navy";
 
 export const primaryButtonClassName =
-  "inline-flex h-11 items-center justify-center rounded-full bg-navy px-5 text-sm font-medium text-paper disabled:opacity-60";
+  "inline-flex h-11 items-center justify-center rounded-full bg-navy px-5 text-sm font-medium text-paper shadow-[0_10px_22px_-14px_rgba(30,42,58,0.9)] transition duration-200 hover:bg-navy/90 hover:shadow-[0_16px_28px_-14px_rgba(30,42,58,0.95)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper active:translate-y-0 active:shadow-none motion-safe:hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0";
 
 export const secondaryButtonClassName =
-  "inline-flex h-11 items-center justify-center rounded-full border border-navy/20 bg-white px-5 text-sm font-medium text-navy disabled:opacity-60";
+  "inline-flex h-11 items-center justify-center rounded-full border border-navy/20 bg-white px-5 text-sm font-medium text-navy transition duration-200 hover:border-navy hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper active:translate-y-0 motion-safe:hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0";
 
 export const textLinkClassName = "font-medium text-copper hover:underline";
 

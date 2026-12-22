@@ -134,7 +134,9 @@ function FilterPill({
       aria-pressed={pressed}
       onClick={onClick}
       className={`inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-medium ${
-        pressed ? "bg-navy text-paper" : "border border-navy/15 bg-white text-navy"
+        pressed
+          ? "bg-navy text-paper"
+          : "border border-navy/15 bg-white text-navy transition duration-200 hover:border-navy"
       }`}
     >
       {children}
