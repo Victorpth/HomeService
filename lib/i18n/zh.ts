@@ -218,6 +218,7 @@ export const zh: Copy = {
   previous: "上一页",
   next: "下一页",
   couldNotLoadCook: "无法加载这位厨师。",
+  couldNotLoadCatalog: "无法加载厨师列表。",
   email: "邮箱",
   password: "密码",
   confirmPassword: "确认密码",

@@ -11,26 +11,33 @@ import { surfaceClassName, textLinkClassName } from "@/components/styles";
 import { fill } from "@/lib/i18n/config";
 import { cityLabel, cuisineLabelFor } from "@/lib/i18n/copy";
 import { localizeCook, localizeReview } from "@/lib/i18n/samples-zh";
-import { reviewsForCook, type SampleCook } from "@/lib/sample-cooks";
+import { catalogReviewPageSize, type SampleCook, type SampleReview } from "@/lib/sample-cooks";
 import { forFourLabel } from "@/lib/pricing";
 
 export function CookDetail({
   today,
   cook,
   viewer,
+  reviews,
+  page,
+  reviewTotal,
 }: {
   today: string;
   cook: SampleCook;
   viewer: BookingViewer;
+  reviews: SampleReview[];
+  page: number;
+  reviewTotal: number;
 }) {
   const { locale, copy } = useI18n();
   const shown = localizeCook(cook, locale);
-  const reviews = reviewsForCook(cook.id).map((review) => localizeReview(review, locale));
+  const shownReviews = reviews.map((review) => localizeReview(review, locale));
   const [dish, setDish] = useState(shown.dishes[0]?.name ?? "");
   const index = Math.max(
     0,
     shown.dishes.findIndex((item) => item.name === dish),
   );
+  const hasNext = page * catalogReviewPageSize < reviewTotal;
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
@@ -80,9 +87,9 @@ export function CookDetail({
               ))}
             </div>
           </div>
-          {reviews.length > 0 ? (
+          {shownReviews.length > 0 ? (
             <ul className="grid gap-3">
-              {reviews.map((review) => (
+              {shownReviews.map((review) => (
                 <li key={review.id} className={`${surfaceClassName} flex flex-col gap-2 p-5`}>
                   <Stars value={review.rating} />
                   <p className="text-sm leading-6 text-ink">{review.comment}</p>
@@ -90,6 +97,25 @@ export function CookDetail({
                 </li>
               ))}
             </ul>
+          ) : (
+            <p className="text-sm text-muted">{copy.noReviews}</p>
+          )}
+          {page > 1 || hasNext ? (
+            <div className="flex gap-4 text-sm">
+              {page > 1 ? (
+                <Link
+                  href={page === 2 ? `/available/${cook.id}` : `/available/${cook.id}?page=${page - 1}`}
+                  className={textLinkClassName}
+                >
+                  {copy.previous}
+                </Link>
+              ) : null}
+              {hasNext ? (
+                <Link href={`/available/${cook.id}?page=${page + 1}`} className={textLinkClassName}>
+                  {copy.next}
+                </Link>
+              ) : null}
+            </div>
           ) : null}
         </div>
         <BookingPanel today={today} cook={shown} viewer={viewer} dish={dish} onDish={setDish} />

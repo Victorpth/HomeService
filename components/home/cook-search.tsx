@@ -9,13 +9,14 @@ import { fieldClassName, secondaryButtonClassName } from "@/components/styles";
 import { formatDateKey } from "@/lib/calendar";
 import { filtersAreDefault, type CookFilters } from "@/lib/cook-filters";
 import { cityLabel, cuisineLabelFor } from "@/lib/i18n/copy";
-import { sampleCuisines, sampleZones } from "@/lib/sample-cooks";
+import { cuisinesFromCooks, zonesFromCooks, type SampleCook } from "@/lib/sample-cooks";
 
 export function CookSearch({
   today,
   filters,
   unavailable,
   matchCount,
+  cooks,
   onChange,
   onClear,
   description,
@@ -25,11 +26,14 @@ export function CookSearch({
   filters: CookFilters;
   unavailable: string[];
   matchCount: number;
+  cooks: SampleCook[];
   onChange: (filters: CookFilters) => void;
   onClear: () => void;
   description?: string;
   cta?: ReactNode;
 }) {
+  const cuisines = cuisinesFromCooks(cooks);
+  const zones = zonesFromCooks(cooks);
   const { locale, copy } = useI18n();
 
   return (
@@ -54,7 +58,7 @@ export function CookSearch({
               >
                 {copy.any}
               </FilterPill>
-              {sampleCuisines.map((cuisine) => (
+              {cuisines.map((cuisine) => (
                 <FilterPill
                   key={cuisine}
                   pressed={filters.cuisine.toLowerCase() === cuisine.toLowerCase()}
@@ -87,7 +91,7 @@ export function CookSearch({
               onChange={(event) => onChange({ ...filters, zone: event.target.value })}
             >
               <option value="any">{copy.anyCity}</option>
-              {sampleZones.map((zone) => (
+              {zones.map((zone) => (
                 <option key={zone} value={zone}>
                   {cityLabel(copy, zone)}
                 </option>

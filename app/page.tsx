@@ -7,13 +7,13 @@ import { PlatformKpis } from "@/components/home/platform-kpis";
 import { Stars } from "@/components/rating";
 import { surfaceClassName } from "@/components/styles";
 import { getAccountLinks } from "@/lib/account-nav";
-import { suspendedCatalogKeys } from "@/lib/catalog";
+import { readCatalogCooks, readCatalogReviews, suspendedCatalogKeys } from "@/lib/catalog";
 import { dateKeyInParis } from "@/lib/calendar";
 import { getCopy } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { localizeReview } from "@/lib/i18n/samples-zh";
 import { platformKpis } from "@/lib/kpis";
-import { sampleCooks, sampleReviews, sampleZones } from "@/lib/sample-cooks";
+import { zonesFromCooks } from "@/lib/sample-cooks";
 
 export default function HomePage({
   searchParams,
@@ -38,14 +38,19 @@ async function Home({
   const locale = await getLocale();
   const copy = getCopy(locale);
   const requested = readQuery((await searchParams).city);
-  const city = (sampleZones as readonly string[]).includes(requested) ? requested : (sampleZones[0] ?? "Paris");
-  const links = await getAccountLinks();
-  const hiddenIds = await suspendedCatalogKeys();
+  const [cooks, reviews, hiddenIds, links] = await Promise.all([
+    readCatalogCooks(),
+    readCatalogReviews(),
+    suspendedCatalogKeys(),
+    getAccountLinks(),
+  ]);
+  const zones = zonesFromCooks(cooks);
+  const city = zones.includes(requested as (typeof zones)[number]) ? requested : (zones[0] ?? "Paris");
   const hidden = new Set(hiddenIds);
-  const highlights = sampleCooks
+  const highlights = cooks
     .filter((cook) => !hidden.has(cook.id))
     .flatMap((cook) => {
-      const review = sampleReviews.find((item) => item.cookId === cook.id);
+      const review = reviews.find((item) => item.cookId === cook.id);
       return review ? [{ review: localizeReview(review, locale), cook }] : [];
     })
     .slice(0, 4);
@@ -58,15 +63,20 @@ async function Home({
 
   return (
     <>
-      <CookShowcase
-        key={city}
-        today={dateKeyInParis()}
-        links={links}
-        city={city}
-        hiddenIds={hiddenIds}
-      />
+      {cooks.length === 0 ? (
+        <p className="px-6 py-12 text-sm text-muted">{copy.couldNotLoadCatalog}</p>
+      ) : (
+        <CookShowcase
+          key={city}
+          today={dateKeyInParis()}
+          links={links}
+          city={city}
+          cooks={cooks}
+          hiddenIds={hiddenIds}
+        />
+      )}
 
-      <PlatformKpis data={platformKpis(hiddenIds)} />
+      <PlatformKpis data={platformKpis(cooks, hiddenIds)} />
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-20">
         <div className="flex max-w-xl flex-col gap-2">

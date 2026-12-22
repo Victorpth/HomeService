@@ -16,27 +16,42 @@ import {
   type CookFilters,
 } from "@/lib/cook-filters";
 import { fill } from "@/lib/i18n/config";
+import { catalogPageSize, type SampleCook } from "@/lib/sample-cooks";
 
 export function AvailableResults({
   today,
+  cooks,
   initialFilters,
+  initialPage,
   hiddenIds,
 }: {
   today: string;
+  cooks: SampleCook[];
   initialFilters: CookFilters;
+  initialPage: number;
   hiddenIds: readonly string[];
 }) {
   const { locale, copy } = useI18n();
   const router = useRouter();
   const [filters, setFilters] = useState(initialFilters);
-  const { active, unavailable, matches } = resolveFilters(filters, today, hiddenIds);
+  const [page, setPage] = useState(initialPage);
+  const { active, unavailable, matches } = resolveFilters(filters, today, cooks, hiddenIds);
+  const pageCount = Math.max(1, Math.ceil(matches.length / catalogPageSize));
+  const currentPage = Math.min(page, pageCount);
+  const visible = matches.slice((currentPage - 1) * catalogPageSize, currentPage * catalogPageSize);
   const freeLabel =
     matches.length === 1 ? copy.cooksFreeOne : fill(copy.cooksFreeMany, { count: matches.length });
 
   function changeFilters(next: CookFilters) {
-    const resolved = resolveFilters(next, today, hiddenIds).active;
+    const resolved = resolveFilters(next, today, cooks, hiddenIds).active;
     setFilters(resolved);
+    setPage(1);
     router.replace(availablePath(resolved), { scroll: false });
+  }
+
+  function changePage(next: number) {
+    setPage(next);
+    router.replace(availablePath(active, next), { scroll: false });
   }
 
   return (
@@ -57,17 +72,36 @@ export function AvailableResults({
         filters={active}
         unavailable={unavailable}
         matchCount={matches.length}
+        cooks={cooks}
         onChange={changeFilters}
         onClear={() => changeFilters(defaultCookFilters)}
       />
-      {matches.length > 0 ? (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {matches.map((cook, index) => (
-            <li key={cook.id}>
-              <CookCard cook={cook} priority={index === 0} freeOn={active.date} />
-            </li>
-          ))}
-        </ul>
+      {cooks.length === 0 ? (
+        <p className="text-sm text-muted">{copy.couldNotLoadCatalog}</p>
+      ) : visible.length > 0 ? (
+        <>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {visible.map((cook, index) => (
+              <li key={cook.id}>
+                <CookCard cook={cook} priority={index === 0} freeOn={active.date} />
+              </li>
+            ))}
+          </ul>
+          {pageCount > 1 ? (
+            <div className="flex gap-4 text-sm">
+              {currentPage > 1 ? (
+                <button type="button" onClick={() => changePage(currentPage - 1)} className={textLinkClassName}>
+                  {copy.previous}
+                </button>
+              ) : null}
+              {currentPage < pageCount ? (
+                <button type="button" onClick={() => changePage(currentPage + 1)} className={textLinkClassName}>
+                  {copy.next}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </>
       ) : (
         <div className={`${raisedCardClassName} flex flex-col gap-3 p-6`}>
           <h2 className="text-lg font-semibold text-navy">{copy.noCookFree}</h2>

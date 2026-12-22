@@ -10,29 +10,32 @@ import { primaryButtonClassName } from "@/components/styles";
 import { availablePath, defaultCookFilters, resolveFilters, type CookFilters } from "@/lib/cook-filters";
 import { fill } from "@/lib/i18n/config";
 import { cityLabel } from "@/lib/i18n/copy";
-import { sampleZones, topCooksInCity } from "@/lib/sample-cooks";
+import { topCooksInCity, zonesFromCooks, type SampleCook } from "@/lib/sample-cooks";
 
 export function CookShowcase({
   today,
   links,
   city,
+  cooks,
   hiddenIds,
 }: {
   today: string;
   links: { href: string; label: string }[];
   city: string;
+  cooks: SampleCook[];
   hiddenIds: readonly string[];
 }) {
   const { copy } = useI18n();
   const [filters, setFilters] = useState<CookFilters>({ ...defaultCookFilters, zone: city });
-  const { active, unavailable, matches } = resolveFilters(filters, today, hiddenIds);
-  const weekly = topCooksInCity(city, 4, hiddenIds);
+  const { active, unavailable, matches } = resolveFilters(filters, today, cooks, hiddenIds);
+  const weekly = topCooksInCity(cooks, city, 4, hiddenIds);
+  const zones = zonesFromCooks(cooks);
   const featured = weekly[0];
   const resultLabel =
     matches.length === 1 ? copy.seeOneCook : fill(copy.seeCooks, { count: matches.length });
 
   function changeFilters(next: CookFilters) {
-    setFilters(resolveFilters(next, today, hiddenIds).active);
+    setFilters(resolveFilters(next, today, cooks, hiddenIds).active);
   }
 
   return (
@@ -72,6 +75,7 @@ export function CookShowcase({
             filters={active}
             unavailable={unavailable}
             matchCount={matches.length}
+            cooks={cooks}
             onChange={changeFilters}
             onClear={() => changeFilters(defaultCookFilters)}
             description={copy.searchHomeBody}
@@ -94,7 +98,7 @@ export function CookShowcase({
             </p>
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label={copy.city}>
-            {sampleZones.map((zone) => {
+            {zones.map((zone) => {
               const selected = zone === city;
               return (
                 <Link

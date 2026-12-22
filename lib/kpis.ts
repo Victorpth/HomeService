@@ -1,4 +1,4 @@
-import { sampleCooks, sampleZones } from "@/lib/sample-cooks";
+import { catalogZones, type SampleCook } from "@/lib/sample-cooks";
 
 export type ChartPoint = {
   key: string;
@@ -80,13 +80,13 @@ const demoHostKpis: HostKpis = {
   example: true,
 };
 
-export function platformKpis(hiddenIds: readonly string[] = []): PlatformKpis {
+export function platformKpis(listed: SampleCook[], hiddenIds: readonly string[] = []): PlatformKpis {
   const hidden = new Set(hiddenIds);
-  const cooks = sampleCooks.filter((cook) => !hidden.has(cook.id));
+  const cooks = listed.filter((cook) => !hidden.has(cook.id));
   const meals = cooks.reduce((sum, cook) => sum + cook.completedOrders, 0);
   const rating =
     cooks.length === 0 ? 0 : cooks.reduce((sum, cook) => sum + cook.rating, 0) / cooks.length;
-  const cities = sampleZones.map((city) => ({
+  const cities = catalogZones.map((city) => ({
     city,
     cooks: cooks.filter((cook) => cook.zone === city).length,
   }));

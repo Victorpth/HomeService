@@ -2,8 +2,6 @@ import {
   cookHasDishInRange,
   isCookFreeOn,
   priceBounds,
-  sampleCooks,
-  sampleZones,
   unavailableDateKeys,
   type SampleCook,
 } from "@/lib/sample-cooks";
@@ -76,10 +74,11 @@ export function datesFullyBooked(cookIds: string[], today: string) {
 export function resolveFilters(
   filters: CookFilters,
   today: string,
+  cooks: SampleCook[],
   hiddenIds: readonly string[] = [],
 ) {
   const hidden = new Set(hiddenIds);
-  const pool = sampleCooks.filter(
+  const pool = cooks.filter(
     (cook) => !hidden.has(cook.id) && cookMatches(cook, { ...filters, date: null }, today),
   );
   const unavailable = datesFullyBooked(
@@ -95,7 +94,7 @@ export function resolveFilters(
   return { active, unavailable, matches };
 }
 
-export function availablePath(filters: CookFilters) {
+export function availablePath(filters: CookFilters, page = 1) {
   const params = new URLSearchParams();
   const cuisine = filters.cuisine.trim();
 
@@ -119,11 +118,15 @@ export function availablePath(filters: CookFilters) {
     params.set("date", filters.date);
   }
 
+  if (page > 1) {
+    params.set("page", String(page));
+  }
+
   const query = params.toString();
   return query ? `/available?${query}` : "/available";
 }
 
-export function filtersFromSearchParams(params: SearchParams): CookFilters {
+export function filtersFromSearchParams(params: SearchParams, zones: readonly string[]): CookFilters {
   const cuisine = readQuery(params.cuisine);
   const zone = readQuery(params.zone);
   const minPrice = readPrice(readQuery(params.min), priceBounds.min);
@@ -132,11 +135,21 @@ export function filtersFromSearchParams(params: SearchParams): CookFilters {
 
   return {
     cuisine: cuisine.length > 0 ? cuisine : "any",
-    zone: (sampleZones as readonly string[]).includes(zone) ? zone : "any",
+    zone: zones.includes(zone) ? zone : "any",
     minPrice: low,
     maxPrice: high,
     date: /^\d{4}-\d{2}-\d{2}$/.test(readQuery(params.date)) ? readQuery(params.date) : null,
   };
+}
+
+export function pageFromSearchParams(params: SearchParams) {
+  const raw = readQuery(params.page);
+  if (!/^\d+$/.test(raw)) {
+    return 1;
+  }
+
+  const page = Number(raw);
+  return page >= 1 && page <= 100 ? page : 1;
 }
 
 function readQuery(value: string | string[] | undefined) {

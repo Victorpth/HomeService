@@ -216,6 +216,7 @@ export const en = {
   previous: "Previous",
   next: "Next",
   couldNotLoadCook: "We could not load this cook.",
+  couldNotLoadCatalog: "We could not load the cooks.",
   email: "Email",
   password: "Password",
   confirmPassword: "Confirm password",

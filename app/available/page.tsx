@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import { AvailableResults } from "@/components/home/available-results";
 import { LoadingText } from "@/components/loading-text";
 import { dateKeyInParis } from "@/lib/calendar";
-import { suspendedCatalogKeys } from "@/lib/catalog";
-import { filtersFromSearchParams } from "@/lib/cook-filters";
+import { readCatalogCooks, suspendedCatalogKeys } from "@/lib/catalog";
+import { filtersFromSearchParams, pageFromSearchParams } from "@/lib/cook-filters";
+import { zonesFromCooks } from "@/lib/sample-cooks";
 
 export const metadata = {
   title: "Available cooks",
@@ -31,11 +32,15 @@ async function Available({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await connection();
+  const params = await searchParams;
+  const cooks = await readCatalogCooks();
 
   return (
     <AvailableResults
       today={dateKeyInParis()}
-      initialFilters={filtersFromSearchParams(await searchParams)}
+      cooks={cooks}
+      initialFilters={filtersFromSearchParams(params, zonesFromCooks(cooks))}
+      initialPage={pageFromSearchParams(params)}
       hiddenIds={await suspendedCatalogKeys()}
     />
   );
