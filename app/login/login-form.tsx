@@ -12,15 +12,30 @@ const savedAccounts = [
     id: "host",
     label: "host",
     email: "host.demo.homeservice@mailinator.com",
-    password: "HostTable2026!",
+    password: "A12345678!",
   },
   {
     id: "cook",
     label: "cook",
     email: "cook.demo.homeservice@mailinator.com",
-    password: "CookTable2026!",
+    password: "A12345678!",
+  },
+  {
+    id: "admin",
+    label: "admin",
+    email: "admin.demo.homeservice@mailinator.com",
+    password: "A12345678!",
   },
 ] as const;
+
+function savedAccountLabel(
+  label: (typeof savedAccounts)[number]["label"],
+  copy: { demoHost: string; demoCook: string; demoAdmin: string },
+) {
+  if (label === "host") return copy.demoHost;
+  if (label === "cook") return copy.demoCook;
+  return copy.demoAdmin;
+}
 
 const fillSavedAccount = `
 document.addEventListener("mousedown", function (event) {
@@ -101,7 +116,7 @@ export function LoginForm() {
                   }}
                 >
                   <span className="text-sm font-medium text-navy">
-                    {account.label === "host" ? copy.demoHost : copy.demoCook}
+                    {savedAccountLabel(account.label, copy)}
                   </span>
                   <span className="text-xs text-muted">{account.email}</span>
                 </button>

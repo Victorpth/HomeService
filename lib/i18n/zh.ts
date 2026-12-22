@@ -199,6 +199,7 @@ export const zh: Copy = {
   connectCook: "以厨师身份加入",
   confirmInvalid: "确认链接无效或已过期。",
   demoHost: "演示主人",
+  demoAdmin: "演示管理员",
   createAccount: "创建账户",
   createAccountBody: "选择主人账户或厨师账户。",
   alreadyAccount: "已经有账户？",

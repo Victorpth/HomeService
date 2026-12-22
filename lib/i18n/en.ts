@@ -197,6 +197,7 @@ export const en = {
   connectCook: "Connect as a cook",
   confirmInvalid: "That confirmation link is invalid or expired.",
   demoHost: "Demo host",
+  demoAdmin: "Demo admin",
   createAccount: "Create your account",
   createAccountBody: "Choose a host account or a cook account.",
   alreadyAccount: "Already have an account?",
