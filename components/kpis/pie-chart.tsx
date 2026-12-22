@@ -4,7 +4,22 @@ import { useState } from "react";
 
 import { surfaceClassName } from "@/components/styles";
 
-const colors = ["#1e2a3a", "#b07a3f", "#6d7c8f", "#c4a574", "#8d9aab", "#d7c4a3", "#4d5d70", "#9a6230"];
+const fallbackColors = ["#243e5a", "#4f6d4a", "#8c3a3a", "#b07a3f", "#8a7040", "#3a6560", "#7a4e58", "#4d7194"];
+
+const cuisineColors: Record<string, string> = {
+  French: "#243e5a",
+  Italian: "#4f6d4a",
+  Japanese: "#8c3a3a",
+  Indian: "#b07a3f",
+  Chinese: "#8a7040",
+  Mexican: "#3a6560",
+  Lebanese: "#7a4e58",
+  Thai: "#4d7194",
+};
+
+function sliceColor(key: string, index: number) {
+  return cuisineColors[key] ?? fallbackColors[index % fallbackColors.length];
+}
 
 export function PieChart({
   title,
@@ -49,7 +64,7 @@ export function PieChart({
                 <span className="flex items-center gap-2 text-ink">
                   <span
                     className="h-2.5 w-2.5 rounded-full"
-                    style={{ background: colors[index % colors.length] }}
+                    style={{ background: sliceColor(slice.key, index) }}
                   />
                   {slice.label}
                 </span>
@@ -64,7 +79,7 @@ export function PieChart({
   );
 }
 
-function pieGradient(slices: { value: number }[], total: number) {
+function pieGradient(slices: { key: string; value: number }[], total: number) {
   if (total <= 0) {
     return "#f3f1ec";
   }
@@ -73,7 +88,7 @@ function pieGradient(slices: { value: number }[], total: number) {
   const stops = slices.map((slice, index) => {
     const start = cursor;
     cursor += (slice.value / total) * 100;
-    return `${colors[index % colors.length]} ${start}% ${cursor}%`;
+    return `${sliceColor(slice.key, index)} ${start}% ${cursor}%`;
   });
 
   return `conic-gradient(${stops.join(", ")})`;
