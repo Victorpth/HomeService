@@ -28,7 +28,7 @@ export async function CookStudio({
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("cooks")
-    .select("id, full_name, bio, specialties, cuisine_origin, zone, base_price_eur, photo_paths")
+    .select("id, full_name, bio, specialties, bio_zh, specialties_zh, cuisine_origin, zone, base_price_eur, photo_paths")
     .eq("id", result.profile.id)
     .maybeSingle();
 
@@ -66,7 +66,7 @@ export async function CookStudio({
     count,
   } = await supabase
     .from("dishes")
-    .select("id, cook_id, name, photo_path, price_eur, created_at", { count: "exact" })
+    .select("id, cook_id, name, name_zh, photo_path, price_eur, created_at", { count: "exact" })
     .eq("cook_id", profile.id)
     .order("created_at", { ascending: false })
     .range(from, from + dishPageSize - 1);

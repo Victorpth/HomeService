@@ -31,6 +31,7 @@ export type AdminBookingRow = {
   hostName: string;
   cookName: string;
   dishName: string;
+  dishNameZh: string | null;
   city: string;
   cuisine: string;
   status: BookingStatus;
@@ -101,7 +102,7 @@ export async function readAdminBookings(
   let query = supabase
     .from("bookings")
     .select(
-      "id, created_at, starts_at, guests, status, total_eur, commission_eur, address, host:profiles!bookings_host_id_fkey(full_name), cook:cooks!bookings_cook_id_fkey(full_name, zone, cuisine_origin), dish:dishes!bookings_dish_id_fkey(name)",
+      "id, created_at, starts_at, guests, status, total_eur, commission_eur, address, host:profiles!bookings_host_id_fkey(full_name), cook:cooks!bookings_cook_id_fkey(full_name, zone, cuisine_origin), dish:dishes!bookings_dish_id_fkey(name, name_zh)",
       { count: "exact" },
     );
 
@@ -137,15 +138,16 @@ export async function readAdminBookingsForExport(filters: AdminBookingFilters) {
 async function matchingIds(q: string) {
   const supabase = await createClient();
   const pattern = `%${q}%`;
-  const [profiles, cooks, dishes] = await Promise.all([
+  const [profiles, cooks, dishes, dishesZh] = await Promise.all([
     supabase.from("profiles").select("id").ilike("full_name", pattern).limit(80),
     supabase.from("cooks").select("id").ilike("full_name", pattern).limit(80),
     supabase.from("dishes").select("id").ilike("name", pattern).limit(80),
+    supabase.from("dishes").select("id").ilike("name_zh", pattern).limit(80),
   ]);
 
   const hostIds = ids(profiles.data);
   const cookIds = [...new Set([...ids(cooks.data), ...hostIds])];
-  const dishIds = ids(dishes.data);
+  const dishIds = [...new Set([...ids(dishes.data), ...ids(dishesZh.data)])];
   const parts = [`address.ilike.%${q}%`];
 
   if (hostIds.length > 0) {
@@ -195,6 +197,7 @@ function parseRow(value: unknown): AdminBookingRow | null {
     hostName: text(host?.full_name),
     cookName: text(cook?.full_name),
     dishName: text(dish?.name),
+    dishNameZh: text(dish?.name_zh) || null,
     city: text(cook?.zone),
     cuisine: text(cook?.cuisine_origin),
     status,

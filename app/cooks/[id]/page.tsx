@@ -16,6 +16,7 @@ import { dishPageSize, isUuid, readCookProfile, readDish, readPage } from "@/lib
 import { fill } from "@/lib/i18n/config";
 import { cuisineLabelFor, getCopy } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { localizedText } from "@/lib/localized-text";
 import { readEuroCnyRate } from "@/lib/fx-api";
 import { forFourLabel, priceWithYuan } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
@@ -58,7 +59,7 @@ async function PublicCook({
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("cooks")
-    .select("id, full_name, bio, specialties, cuisine_origin, zone, base_price_eur, photo_paths")
+    .select("id, full_name, bio, specialties, bio_zh, specialties_zh, cuisine_origin, zone, base_price_eur, photo_paths")
     .eq("id", id)
     .maybeSingle();
   const profile = data ? readCookProfile(data) : null;
@@ -79,7 +80,7 @@ async function PublicCook({
     count,
   } = await supabase
     .from("dishes")
-    .select("id, cook_id, name, photo_path, price_eur, created_at", { count: "exact" })
+    .select("id, cook_id, name, name_zh, photo_path, price_eur, created_at", { count: "exact" })
     .eq("cook_id", profile.id)
     .order("created_at", { ascending: false })
     .range(from, from + dishPageSize - 1);
@@ -101,7 +102,7 @@ async function PublicCook({
   });
   const { data: menuRows } = await supabase
     .from("dishes")
-    .select("id, name, price_eur")
+    .select("id, name, name_zh, price_eur")
     .eq("cook_id", profile.id)
     .order("created_at", { ascending: false })
     .limit(40);
@@ -110,7 +111,11 @@ async function PublicCook({
       return [];
     }
 
-    return [{ id: row.id, name: row.name, priceEur: row.price_eur }];
+    return [{
+      id: row.id,
+      name: localizedText(locale, row.name, typeof row.name_zh === "string" ? row.name_zh : null),
+      priceEur: row.price_eur,
+    }];
   });
   const total = count ?? dishes.length;
   const hasNext = from + dishes.length < total;
@@ -125,8 +130,8 @@ async function PublicCook({
         {priceWithYuan(forFourLabel(profile.basePriceEur, locale), profile.basePriceEur, rate, locale)}
       </p>
       <FxNote copy={copy} rate={fx} />
-      <p className="whitespace-pre-wrap">{profile.bio}</p>
-      <p>{profile.specialties}</p>
+      <p className="whitespace-pre-wrap">{localizedText(locale, profile.bio, profile.bioZh)}</p>
+      <p>{localizedText(locale, profile.specialties, profile.specialtiesZh)}</p>
       {account.status === "ok" && account.profile.role === "host" ? (
         <RequestForm cookId={profile.id} cookZone={profile.zone} today={today} dishes={menu} rate={rate} />
       ) : account.status === "anonymous" ? (
@@ -178,6 +183,7 @@ async function PublicCook({
           <ul className="grid gap-4 sm:grid-cols-2">
             {dishes.map((dish) => {
               const photoUrl = storagePublicUrl("dish-photos", dish.photoPath);
+              const dishName = localizedText(locale, dish.name, dish.nameZh);
 
               return (
                 <li
@@ -188,11 +194,11 @@ async function PublicCook({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={photoUrl}
-                      alt={dish.name}
+                      alt={dishName}
                       className="aspect-video w-full rounded-lg object-cover"
                     />
                   ) : null}
-                  <h3 className="text-lg font-semibold text-navy">{dish.name}</h3>
+                  <h3 className="text-lg font-semibold text-navy">{dishName}</h3>
                   <p className="text-sm font-medium text-copper">
                     {priceWithYuan(forFourLabel(dish.priceEur, locale), dish.priceEur, rate, locale)}
                   </p>

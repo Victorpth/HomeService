@@ -25,6 +25,10 @@ export function isStaff(role: Role) {
   return role === "admin" || role === "super_admin";
 }
 
+export function isSuperAdmin(role: Role) {
+  return role === "super_admin";
+}
+
 export function roleHome(role: Role) {
   if (isStaff(role)) {
     return "/admin" as const;

@@ -2,7 +2,7 @@ import { ReviewVisibilityForm, SuspendForm } from "@/app/admin/moderation-button
 import { AdminKpis } from "@/components/kpis/admin-kpis";
 import { Stars } from "@/components/rating";
 import { surfaceClassName } from "@/components/styles";
-import { requireRole } from "@/lib/auth";
+import { isSuperAdmin, requireRole } from "@/lib/auth";
 import { readAdminDesk } from "@/lib/admin-desk";
 import { formatWhen } from "@/lib/bookings";
 import { fill } from "@/lib/i18n/config";
@@ -19,6 +19,7 @@ export async function AdminDesk() {
   const locale = await getLocale();
   const copy = getCopy(locale);
   const desk = await readAdminDesk();
+  const canSuspend = isSuperAdmin(result.profile.role);
 
   if (!desk) {
     return <p>{copy.couldNotLoadDesk}</p>;
@@ -37,7 +38,7 @@ export async function AdminDesk() {
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="text-xl font-semibold text-navy">{copy.reports}</h2>
-          <p className="text-sm text-muted">{copy.reportsBody}</p>
+          <p className="text-sm text-muted">{canSuspend ? copy.reportsBody : copy.reportsBodyAdmin}</p>
         </div>
         {desk.reports.length === 0 ? (
           <p>{copy.noReports}</p>
@@ -60,12 +61,14 @@ export async function AdminDesk() {
                   {report.suspended ? <Pill>{copy.suspended}</Pill> : null}
                 </div>
                 <p className="text-sm leading-6 text-ink">{report.reason}</p>
-                <SuspendForm
-                  targetId={report.targetId}
-                  catalogKey={report.catalogKey}
-                  suspended={report.suspended}
-                  suggestedReason={report.reason}
-                />
+                {canSuspend ? (
+                  <SuspendForm
+                    targetId={report.targetId}
+                    catalogKey={report.catalogKey}
+                    suspended={report.suspended}
+                    suggestedReason={report.reason}
+                  />
+                ) : null}
               </li>
             ))}
           </ul>

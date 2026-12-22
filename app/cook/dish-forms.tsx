@@ -31,7 +31,7 @@ function DishFields({
     <>
       {dish ? <input type="hidden" name="dishId" value={dish.id} /> : null}
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor={dish ? `name-${dish.id}` : "dish-name"}>
-        {copy.name}
+        {copy.nameEnglish}
         <input
           id={dish ? `name-${dish.id}` : "dish-name"}
           name="name"
@@ -46,6 +46,25 @@ function DishFields({
       {state?.fieldErrors?.name ? (
         <p className={alertClassName} role="alert">
           {state.fieldErrors.name}
+        </p>
+      ) : null}
+
+      <label className="flex flex-col gap-2 text-sm text-ink" htmlFor={dish ? `name-zh-${dish.id}` : "dish-name-zh"}>
+        {copy.nameChinese}
+        <input
+          id={dish ? `name-zh-${dish.id}` : "dish-name-zh"}
+          name="nameZh"
+          type="text"
+          required
+          minLength={2}
+          maxLength={80}
+          defaultValue={dish?.nameZh ?? ""}
+          className={fieldClassName}
+        />
+      </label>
+      {state?.fieldErrors?.nameZh ? (
+        <p className={alertClassName} role="alert">
+          {state.fieldErrors.nameZh}
         </p>
       ) : null}
 

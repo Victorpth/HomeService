@@ -9,6 +9,7 @@ import { PendingApplications } from "@/app/admin/pending-applications";
 import { LoadingText } from "@/components/loading-text";
 import { PageHeader, PageMain } from "@/components/page-header";
 import { RolePanel } from "@/components/role-panel";
+import { getLiveAccount, isSuperAdmin } from "@/lib/auth";
 import { getCopy } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
 
@@ -64,5 +65,8 @@ export default function AdminPage({
 
 async function AdminHeader() {
   const copy = getCopy(await getLocale());
-  return <PageHeader title={copy.adminTitle} description={copy.adminBody} />;
+  const account = await getLiveAccount();
+  const description =
+    account.status === "ok" && isSuperAdmin(account.profile.role) ? copy.superAdminBody : copy.adminBody;
+  return <PageHeader title={copy.adminTitle} description={description} />;
 }

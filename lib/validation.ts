@@ -14,6 +14,8 @@ export type FieldErrors = {
 export type ApplicationFieldErrors = {
   bio?: string;
   specialties?: string;
+  bioZh?: string;
+  specialtiesZh?: string;
   cuisineOrigin?: string;
   zone?: string;
   basePrice?: string;
@@ -165,6 +167,8 @@ export async function validateApplication(formData: FormData, errors: ErrorCopy 
   const fieldErrors: ApplicationFieldErrors = {};
   const bio = readText(formData, "bio").trim();
   const specialties = readText(formData, "specialties").trim();
+  const bioZh = readText(formData, "bioZh").trim();
+  const specialtiesZh = readText(formData, "specialtiesZh").trim();
   const cuisineOrigin = readText(formData, "cuisineOrigin");
   const zone = readText(formData, "zone").trim();
   const basePriceRaw = readText(formData, "basePrice").trim();
@@ -177,6 +181,14 @@ export async function validateApplication(formData: FormData, errors: ErrorCopy 
 
   if (specialties.length < 2 || specialties.length > 120) {
     fieldErrors.specialties = errors.specialties;
+  }
+
+  if (bioZh.length < 20 || bioZh.length > 1000) {
+    fieldErrors.bioZh = errors.bioZh;
+  }
+
+  if (specialtiesZh.length < 2 || specialtiesZh.length > 120) {
+    fieldErrors.specialtiesZh = errors.specialtiesZh;
   }
 
   if (!isCuisineOrigin(cuisineOrigin)) {
@@ -234,6 +246,8 @@ export async function validateApplication(formData: FormData, errors: ErrorCopy 
     application: {
       bio,
       specialties,
+      bioZh,
+      specialtiesZh,
       cuisineOrigin: cuisineOrigin as CuisineOrigin,
       zone,
       basePriceEur,
@@ -280,6 +294,8 @@ export function imageKind(bytes: Uint8Array): ImageExtension | null {
 export type CookProfileFieldErrors = {
   bio?: string;
   specialties?: string;
+  bioZh?: string;
+  specialtiesZh?: string;
   cuisineOrigin?: string;
   zone?: string;
   basePrice?: string;
@@ -290,6 +306,8 @@ export function validateCookProfileFields(formData: FormData, errors: ErrorCopy 
   const fieldErrors: CookProfileFieldErrors = {};
   const bio = readText(formData, "bio").trim();
   const specialties = readText(formData, "specialties").trim();
+  const bioZh = readText(formData, "bioZh").trim();
+  const specialtiesZh = readText(formData, "specialtiesZh").trim();
   const cuisineOrigin = readText(formData, "cuisineOrigin");
   const zone = readText(formData, "zone").trim();
   const basePriceRaw = readText(formData, "basePrice").trim();
@@ -300,6 +318,14 @@ export function validateCookProfileFields(formData: FormData, errors: ErrorCopy 
 
   if (specialties.length < 2 || specialties.length > 120) {
     fieldErrors.specialties = errors.specialties;
+  }
+
+  if (bioZh.length < 20 || bioZh.length > 1000) {
+    fieldErrors.bioZh = errors.bioZh;
+  }
+
+  if (specialtiesZh.length < 2 || specialtiesZh.length > 120) {
+    fieldErrors.specialtiesZh = errors.specialtiesZh;
   }
 
   if (!isCuisineOrigin(cuisineOrigin)) {
@@ -324,6 +350,8 @@ export function validateCookProfileFields(formData: FormData, errors: ErrorCopy 
     profile: {
       bio,
       specialties,
+      bioZh,
+      specialtiesZh,
       cuisineOrigin,
       zone,
       basePriceEur,
@@ -333,6 +361,7 @@ export function validateCookProfileFields(formData: FormData, errors: ErrorCopy 
 
 export type DishFieldErrors = {
   name?: string;
+  nameZh?: string;
   price?: string;
   photo?: string;
 };
@@ -340,10 +369,15 @@ export type DishFieldErrors = {
 export function validateDishFields(formData: FormData, errors: ErrorCopy = en.errors) {
   const fieldErrors: DishFieldErrors = {};
   const name = readText(formData, "name").trim();
+  const nameZh = readText(formData, "nameZh").trim();
   const priceRaw = readText(formData, "price").trim();
 
   if (name.length < 2 || name.length > 80) {
     fieldErrors.name = errors.dishName;
+  }
+
+  if (nameZh.length < 2 || nameZh.length > 80) {
+    fieldErrors.nameZh = errors.dishNameZh;
   }
 
   const priceEur = Number(priceRaw);
@@ -355,5 +389,5 @@ export function validateDishFields(formData: FormData, errors: ErrorCopy = en.er
     return { fieldErrors };
   }
 
-  return { fieldErrors, dish: { name, priceEur } };
+  return { fieldErrors, dish: { name, nameZh, priceEur } };
 }

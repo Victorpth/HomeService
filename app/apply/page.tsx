@@ -73,7 +73,7 @@ async function ApplyPanel() {
   const { data, error } = await supabase
     .from("cook_applications")
     .select(
-      "id, bio, specialties, cuisine_origin, zone, base_price_eur, photo_paths, cv_path, status, created_at",
+      "id, bio, specialties, bio_zh, specialties_zh, cuisine_origin, zone, base_price_eur, photo_paths, cv_path, status, created_at",
     )
     .eq("user_id", account.profile.id)
     .order("created_at", { ascending: false })

@@ -13,6 +13,7 @@ import { bookingPageSize, formatWhen, type BookingStatus } from "@/lib/bookings"
 import { requireRole } from "@/lib/auth";
 import { cuisineLabelFor, getCopy, type Copy } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { localizedText } from "@/lib/localized-text";
 import { euroLabel } from "@/lib/pricing";
 import { fieldClassName, primaryButtonClassName, secondaryButtonClassName, surfaceClassName, textLinkClassName } from "@/components/styles";
 
@@ -181,6 +182,7 @@ function cellValue(
     hostName: string;
     cookName: string;
     dishName: string;
+    dishNameZh: string | null;
     city: string;
     cuisine: string;
     status: BookingStatus;
@@ -193,7 +195,7 @@ function cellValue(
   if (column === "meal") return formatWhen(row.startsAt, locale);
   if (column === "host") return row.hostName;
   if (column === "cook") return row.cookName;
-  if (column === "dish") return row.dishName;
+  if (column === "dish") return localizedText(locale === "zh" ? "zh" : "en", row.dishName, row.dishNameZh);
   if (column === "city") return row.city;
   if (column === "cuisine") return cuisineLabelFor(copy, row.cuisine);
   if (column === "status") return statusLabel(copy, row.status);

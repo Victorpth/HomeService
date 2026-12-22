@@ -3,6 +3,7 @@ import {
   ownsStoragePath,
   type CuisineOrigin,
 } from "@/lib/cook-application";
+import { readOptionalText } from "@/lib/localized-text";
 
 export const dishPageSize = 20;
 export const maxDishes = 40;
@@ -30,6 +31,8 @@ export type CookProfile = {
   fullName: string;
   bio: string;
   specialties: string;
+  bioZh: string | null;
+  specialtiesZh: string | null;
   cuisineOrigin: CuisineOrigin;
   zone: string;
   basePriceEur: number;
@@ -40,6 +43,7 @@ export type Dish = {
   id: string;
   cookId: string;
   name: string;
+  nameZh: string | null;
   photoPath: string;
   priceEur: number;
   createdAt: string;
@@ -83,6 +87,8 @@ export function readCookProfile(value: unknown): CookProfile | null {
     fullName: value.full_name,
     bio: value.bio,
     specialties: value.specialties,
+    bioZh: readOptionalText(value.bio_zh),
+    specialtiesZh: readOptionalText(value.specialties_zh),
     cuisineOrigin: value.cuisine_origin,
     zone: value.zone,
     basePriceEur: value.base_price_eur,
@@ -112,6 +118,7 @@ export function readDish(value: unknown): Dish | null {
     id: value.id,
     cookId: value.cook_id,
     name: value.name,
+    nameZh: readOptionalText(value.name_zh),
     photoPath: value.photo_path,
     priceEur: value.price_eur,
     createdAt: value.created_at,

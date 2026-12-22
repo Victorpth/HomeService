@@ -1,3 +1,4 @@
+import { readOptionalText } from "@/lib/localized-text";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export const cuisineOrigins = [
@@ -60,6 +61,8 @@ export type CookApplicationView = {
   id: string;
   bio: string;
   specialties: string;
+  bioZh: string | null;
+  specialtiesZh: string | null;
   cuisineOrigin: CuisineOrigin;
   zone: string;
   basePriceEur: number;
@@ -122,6 +125,8 @@ export function readCookApplication(value: unknown): CookApplicationView | null 
     id: value.id,
     bio: value.bio,
     specialties: value.specialties,
+    bioZh: readOptionalText(value.bio_zh),
+    specialtiesZh: readOptionalText(value.specialties_zh),
     cuisineOrigin: value.cuisine_origin,
     zone: value.zone,
     basePriceEur: value.base_price_eur,

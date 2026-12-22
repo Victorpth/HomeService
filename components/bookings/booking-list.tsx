@@ -12,6 +12,7 @@ import {
 import { fill } from "@/lib/i18n/config";
 import { getCopy, type Copy } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { localizedText } from "@/lib/localized-text";
 
 export async function BookingList({
   side,
@@ -42,7 +43,9 @@ export async function BookingList({
           <article key={booking.id} className={`flex flex-col gap-4 ${surfaceClassName} p-5`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
-                <h3 className="text-lg font-semibold text-navy">{booking.dishName}</h3>
+                <h3 className="text-lg font-semibold text-navy">
+                  {localizedText(locale, booking.dishName, booking.dishNameZh)}
+                </h3>
                 <p className="text-sm text-muted">
                   {side === "host" ? booking.otherName : fill(copy.hostPrefix, { name: booking.otherName })}
                 </p>

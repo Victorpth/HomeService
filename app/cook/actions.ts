@@ -80,6 +80,8 @@ export async function updateCookProfile(
     .update({
       bio: validated.profile.bio,
       specialties: validated.profile.specialties,
+      bio_zh: validated.profile.bioZh,
+      specialties_zh: validated.profile.specialtiesZh,
       cuisine_origin: validated.profile.cuisineOrigin,
       zone: validated.profile.zone,
       base_price_eur: validated.profile.basePriceEur,
@@ -139,6 +141,7 @@ export async function createDish(
   const { error } = await supabase.from("dishes").insert({
     cook_id: profile.id,
     name: validated.dish.name,
+    name_zh: validated.dish.nameZh,
     photo_path: photoPath,
     price_eur: validated.dish.priceEur,
   });
@@ -202,6 +205,7 @@ export async function updateDish(
     .from("dishes")
     .update({
       name: validated.dish.name,
+      name_zh: validated.dish.nameZh,
       photo_path: photoPath,
       price_eur: validated.dish.priceEur,
     })

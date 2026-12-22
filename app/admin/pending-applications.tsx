@@ -41,7 +41,7 @@ export async function PendingApplications({
   const { data, error, count } = await supabase
     .from("cook_applications")
     .select(
-      "id, bio, specialties, cuisine_origin, zone, base_price_eur, photo_paths, cv_path, status, created_at, applicant:profiles!user_id(full_name, email)",
+      "id, bio, specialties, bio_zh, specialties_zh, cuisine_origin, zone, base_price_eur, photo_paths, cv_path, status, created_at, applicant:profiles!user_id(full_name, email)",
       { count: "exact" },
     )
     .eq("status", "pending")

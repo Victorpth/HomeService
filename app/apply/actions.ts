@@ -136,6 +136,8 @@ export async function applyToCook(
     user_id: account.profile.id,
     bio: application.bio,
     specialties: application.specialties,
+    bio_zh: application.bioZh,
+    specialties_zh: application.specialtiesZh,
     cuisine_origin: application.cuisineOrigin,
     zone: application.zone,
     base_price_eur: application.basePriceEur,

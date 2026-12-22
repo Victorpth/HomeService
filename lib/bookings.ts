@@ -1,5 +1,6 @@
 import { isUuid } from "@/lib/cook-profile";
 import { addDaysKey, dateKeyInParis } from "@/lib/calendar";
+import { readOptionalText } from "@/lib/localized-text";
 
 export const bookingPageSize = 20;
 
@@ -38,6 +39,7 @@ export type BookingRow = {
   totalEur: number;
   netEur: number;
   dishName: string;
+  dishNameZh: string | null;
   otherName: string;
   hasReview: boolean;
 };
@@ -222,6 +224,7 @@ function readBookingRow(value: unknown): BookingRow | null {
     totalEur: value.total_eur,
     netEur: value.net_eur,
     dishName: value.dish_name,
+    dishNameZh: readOptionalText(value.dish_name_zh),
     otherName: value.other_name,
     hasReview: value.has_review,
   };

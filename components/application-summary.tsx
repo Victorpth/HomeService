@@ -48,13 +48,25 @@ export async function ApplicationSummary({
       <p className="text-sm text-muted">{fill(copy.submittedOn, { date: submitted })}</p>
       <dl className="grid gap-4 text-sm">
         <div className="flex flex-col gap-1">
-          <dt className="text-muted">{copy.bio}</dt>
+          <dt className="text-muted">{copy.bioEnglish}</dt>
           <dd className="whitespace-pre-wrap">{application.bio}</dd>
         </div>
+        {application.bioZh ? (
+          <div className="flex flex-col gap-1">
+            <dt className="text-muted">{copy.bioChinese}</dt>
+            <dd className="whitespace-pre-wrap">{application.bioZh}</dd>
+          </div>
+        ) : null}
         <div className="flex flex-col gap-1">
-          <dt className="text-muted">{copy.specialties}</dt>
+          <dt className="text-muted">{copy.specialtiesEnglish}</dt>
           <dd>{application.specialties}</dd>
         </div>
+        {application.specialtiesZh ? (
+          <div className="flex flex-col gap-1">
+            <dt className="text-muted">{copy.specialtiesChinese}</dt>
+            <dd>{application.specialtiesZh}</dd>
+          </div>
+        ) : null}
         <div className="flex flex-col gap-1">
           <dt className="text-muted">{copy.cuisine}</dt>
           <dd>{cuisineLabelFor(copy, application.cuisineOrigin)}</dd>

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { surfaceClassName, textLinkClassName } from "@/components/styles";
 import { auditPageSize, readAdminAudit, type AuditAction } from "@/lib/admin-audit";
-import { requireRole } from "@/lib/auth";
+import { isSuperAdmin, requireRole } from "@/lib/auth";
 import { formatWhen } from "@/lib/bookings";
 import { readPage } from "@/lib/cook-profile";
 import { fill } from "@/lib/i18n/config";
@@ -15,7 +15,7 @@ export async function ActivityLog({
   searchParams: Promise<{ page?: string | string[]; audit?: string | string[] }>;
 }) {
   const result = await requireRole("admin");
-  if (result.status !== "ok") {
+  if (result.status !== "ok" || !isSuperAdmin(result.profile.role)) {
     return null;
   }
 

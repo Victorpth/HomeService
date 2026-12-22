@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 
-import { getLiveAccount, isStaff } from "@/lib/auth";
+import { getLiveAccount, isStaff, isSuperAdmin } from "@/lib/auth";
 import { serverCopy } from "@/lib/i18n/server-copy";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,6 +21,10 @@ export async function setAccountSuspended(
   const account = await requireAdmin();
   if (typeof account === "string") {
     return { message: account };
+  }
+
+  if (!isSuperAdmin(account.profile.role)) {
+    return { message: copy.errors.onlySuperAdmin };
   }
 
   const catalogKey = String(formData.get("catalogKey") ?? "").trim();
@@ -49,7 +53,7 @@ export async function setAccountSuspended(
     });
 
     if (error) {
-      return { message: friendly(error.message, copy) };
+      return { message: friendly(error.message, copy, true) };
     }
 
     refresh();
@@ -76,7 +80,7 @@ export async function setAccountSuspended(
   });
 
   if (error) {
-    return { message: friendly(error.message, copy) };
+    return { message: friendly(error.message, copy, true) };
   }
 
   refresh();
@@ -127,7 +131,11 @@ async function requireAdmin() {
   return account;
 }
 
-function friendly(message: string, copy: Awaited<ReturnType<typeof serverCopy>>) {
+function friendly(
+  message: string,
+  copy: Awaited<ReturnType<typeof serverCopy>>,
+  suspend = false,
+) {
   if (message.includes("say why")) {
     return copy.errors.suspendWhy;
   }
@@ -138,6 +146,10 @@ function friendly(message: string, copy: Awaited<ReturnType<typeof serverCopy>>)
 
   if (message.includes("no longer available")) {
     return copy.errors.reviewGone;
+  }
+
+  if (suspend && message.includes("not allowed")) {
+    return copy.errors.onlySuperAdmin;
   }
 
   return copy.errors.saveChange;

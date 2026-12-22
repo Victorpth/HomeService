@@ -79,7 +79,7 @@ export function ProfileForm({
   return (
     <form onSubmit={onSubmit} className={`flex flex-col gap-6 ${surfaceClassName} p-6`}>
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="bio">
-        {copy.bio}
+        {copy.bioEnglish}
         <textarea
           id="bio"
           name="bio"
@@ -96,8 +96,26 @@ export function ProfileForm({
         </p>
       ) : null}
 
+      <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="bioZh">
+        {copy.bioChinese}
+        <textarea
+          id="bioZh"
+          name="bioZh"
+          required
+          minLength={20}
+          maxLength={1000}
+          defaultValue={profile.bioZh ?? ""}
+          className={textareaClassName}
+        />
+      </label>
+      {state?.fieldErrors?.bioZh ? (
+        <p className={alertClassName} role="alert">
+          {state.fieldErrors.bioZh}
+        </p>
+      ) : null}
+
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="specialties">
-        {copy.specialties}
+        {copy.specialtiesEnglish}
         <input
           id="specialties"
           name="specialties"
@@ -112,6 +130,25 @@ export function ProfileForm({
       {state?.fieldErrors?.specialties ? (
         <p className={alertClassName} role="alert">
           {state.fieldErrors.specialties}
+        </p>
+      ) : null}
+
+      <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="specialtiesZh">
+        {copy.specialtiesChinese}
+        <input
+          id="specialtiesZh"
+          name="specialtiesZh"
+          type="text"
+          required
+          minLength={2}
+          maxLength={120}
+          defaultValue={profile.specialtiesZh ?? ""}
+          className={fieldClassName}
+        />
+      </label>
+      {state?.fieldErrors?.specialtiesZh ? (
+        <p className={alertClassName} role="alert">
+          {state.fieldErrors.specialtiesZh}
         </p>
       ) : null}
 
