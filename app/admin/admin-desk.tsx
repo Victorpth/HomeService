@@ -5,9 +5,13 @@ import { surfaceClassName } from "@/components/styles";
 import { isSuperAdmin, requireRole } from "@/lib/auth";
 import { readAdminDesk } from "@/lib/admin-desk";
 import { formatWhen } from "@/lib/bookings";
+import { readListedCooks, suspendedCatalogKeys } from "@/lib/catalog";
+import { dateKeyInParis } from "@/lib/calendar";
 import { fill } from "@/lib/i18n/config";
 import { getCopy, roleLabel } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { platformKpis } from "@/lib/kpis";
+import { readPlatformFacts, readRepeatHostPct } from "@/lib/platform-facts";
 
 export async function AdminDesk() {
   const result = await requireRole("admin");
@@ -18,8 +22,19 @@ export async function AdminDesk() {
 
   const locale = await getLocale();
   const copy = getCopy(locale);
-  const desk = await readAdminDesk();
+  const [desk, cooks, hiddenIds, facts, repeatPct] = await Promise.all([
+    readAdminDesk(),
+    readListedCooks(),
+    suspendedCatalogKeys(),
+    readPlatformFacts(),
+    readRepeatHostPct(),
+  ]);
   const canSuspend = isSuperAdmin(result.profile.role);
+  const figures = platformKpis(cooks, hiddenIds, {
+    today: dateKeyInParis(),
+    createdAtById: facts.createdAtById,
+    finishedMeals: facts.finishedMeals,
+  });
 
   if (!desk) {
     return <p>{copy.couldNotLoadDesk}</p>;
@@ -29,9 +44,11 @@ export async function AdminDesk() {
     <div className="flex flex-col gap-8">
       <AdminKpis
         hosts={desk.hosts}
-        cooks={desk.cooks}
+        cooks={figures.cooks}
         pending={desk.pending}
         openReports={desk.reports.filter((report) => !report.suspended).length}
+        repeatPct={repeatPct}
+        cities={figures.cities}
       />
 
       <section className="flex flex-col gap-4">

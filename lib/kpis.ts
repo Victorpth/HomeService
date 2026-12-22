@@ -1,3 +1,4 @@
+import { addMonthsKey, dateKeyInParis } from "@/lib/calendar";
 import { catalogZones, type SampleCook } from "@/lib/sample-cooks";
 
 export type ChartPoint = {
@@ -25,67 +26,24 @@ export type HostKpis = {
   meals: number;
   nextMeal: string | null;
   weeks: ChartPoint[];
-  example: boolean;
 };
 
-const cookGrowth: ChartPoint[] = [
-  { key: "2026-07", value: 12 },
-  { key: "2026-08", value: 13 },
-  { key: "2026-09", value: 15 },
-  { key: "2026-10", value: 16 },
-  { key: "2026-11", value: 18 },
-  { key: "2026-12", value: 19 },
-];
-
-export const adminPlatformKpis = {
-  hosts: 214,
-  cooks: 19,
-  meals: 1284,
-  gmv: 98640,
-  commission: 14796,
-  repeatPct: 62,
-  avgBasket: 77,
-  growthPct: 19,
-  growth: [
-    { key: "2026-07", value: 142 },
-    { key: "2026-08", value: 168 },
-    { key: "2026-09", value: 191 },
-    { key: "2026-10", value: 214 },
-    { key: "2026-11", value: 246 },
-    { key: "2026-12", value: 278 },
-  ] satisfies ChartPoint[],
-  cities: [
-    { city: "Paris", cooks: 8 },
-    { city: "Lyon", cooks: 4 },
-    { city: "Bordeaux", cooks: 4 },
-    { city: "Lille", cooks: 4 },
-  ] satisfies CityShare[],
-};
-
-const demoHostKpis: HostKpis = {
-  spentAll: 624,
-  spentMonth: 186,
-  meals: 8,
-  nextMeal: null,
-  weeks: [
-    { key: "w1", value: 0 },
-    { key: "w2", value: 72 },
-    { key: "w3", value: 64 },
-    { key: "w4", value: 0 },
-    { key: "w5", value: 81 },
-    { key: "w6", value: 69 },
-    { key: "w7", value: 152 },
-    { key: "w8", value: 186 },
-  ],
-  example: true,
-};
-
-export function platformKpis(listed: SampleCook[], hiddenIds: readonly string[] = []): PlatformKpis {
+export function platformKpis(
+  listed: SampleCook[],
+  hiddenIds: readonly string[] = [],
+  facts: {
+    today?: string;
+    createdAtById?: ReadonlyMap<string, string>;
+    finishedMeals?: number;
+  } = {},
+): PlatformKpis {
   const hidden = new Set(hiddenIds);
   const cooks = listed.filter((cook) => !hidden.has(cook.id));
-  const meals = cooks.reduce((sum, cook) => sum + cook.completedOrders, 0);
+  const today = facts.today ?? dateKeyInParis();
+  const createdAtById = facts.createdAtById ?? new Map<string, string>();
+  const rated = cooks.filter((cook) => cook.rating > 0);
   const rating =
-    cooks.length === 0 ? 0 : cooks.reduce((sum, cook) => sum + cook.rating, 0) / cooks.length;
+    rated.length === 0 ? 0 : rated.reduce((sum, cook) => sum + cook.rating, 0) / rated.length;
   const extraCities = [...new Set(cooks.map((cook) => cook.zone))]
     .filter((city) => !catalogZones.includes(city as (typeof catalogZones)[number]))
     .sort();
@@ -93,15 +51,15 @@ export function platformKpis(listed: SampleCook[], hiddenIds: readonly string[] 
     city,
     cooks: cooks.filter((cook) => cook.zone === city).length,
   }));
-  const growth = cookGrowth.map((point, index) =>
-    index === cookGrowth.length - 1 ? { ...point, value: cooks.length } : point,
-  );
-  const previous = growth[growth.length - 4]?.value ?? cooks.length;
-  const growthPct = previous === 0 ? 0 : Math.round(((cooks.length - previous) / previous) * 100);
+  const growth = cookGrowth(cooks, createdAtById, today);
+  const previous = growth[growth.length - 4]?.value ?? 0;
+  const current = growth[growth.length - 1]?.value ?? cooks.length;
+  const growthPct =
+    previous === 0 ? (current === 0 ? 0 : 100) : Math.round(((current - previous) / previous) * 100);
 
   return {
     cooks: cooks.length,
-    meals,
+    meals: facts.finishedMeals ?? 0,
     rating: Math.round(rating * 10) / 10,
     growthPct,
     growth,
@@ -130,18 +88,34 @@ export function readHostKpis(
     )
     .sort((left, right) => left.starts_at.localeCompare(right.starts_at))[0];
 
-  if (paid.length === 0) {
-    return demoHostKpis;
-  }
-
   return {
     spentAll,
     spentMonth,
     meals: paid.length,
     nextMeal: next?.starts_at ?? null,
     weeks: weekSpend(paid, today),
-    example: false,
   };
+}
+
+function cookGrowth(
+  cooks: SampleCook[],
+  createdAtById: ReadonlyMap<string, string>,
+  today: string,
+): ChartPoint[] {
+  const currentMonth = today.slice(0, 7);
+  const months = Array.from({ length: 6 }, (_, index) => addMonthsKey(`${currentMonth}-01`, index - 5).slice(0, 7));
+
+  return months.map((month) => ({
+    key: month,
+    value: cooks.filter((cook) => {
+      const created = createdAtById.get(cook.id);
+      if (!created) {
+        return month === currentMonth;
+      }
+
+      return created.slice(0, 7) <= month;
+    }).length,
+  }));
 }
 
 function weekSpend(rows: { total_eur: number; starts_at: string }[], today: string): ChartPoint[] {

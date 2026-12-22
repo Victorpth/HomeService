@@ -6,6 +6,7 @@ import { HostKpiPanel } from "@/components/kpis/host-kpis";
 import { surfaceClassName, textLinkClassName } from "@/components/styles";
 import { requireRole } from "@/lib/auth";
 import { bookingPageSize, readBookingRows } from "@/lib/bookings";
+import { dateKeyInParis } from "@/lib/calendar";
 import { isCuisineOrigin, storagePublicUrl } from "@/lib/cook-application";
 import { readPage } from "@/lib/cook-profile";
 import { cuisineLabelFor, getCopy } from "@/lib/i18n/copy";
@@ -82,7 +83,7 @@ export async function HostHome({
 
   return (
     <div className="flex flex-col gap-10">
-      <HostKpiPanel rows={kpiRows} />
+      <HostKpiPanel rows={kpiRows} today={dateKeyInParis()} />
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="text-xl font-semibold text-navy">{copy.yourBookings}</h2>

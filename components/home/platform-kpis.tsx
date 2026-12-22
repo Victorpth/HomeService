@@ -27,7 +27,7 @@ export function PlatformKpis({ data }: { data: PlatformKpiData }) {
         />
         <KpiCard
           label={copy.cookGrowth}
-          value={`+${data.growthPct}%`}
+          value={`${data.growthPct > 0 ? "+" : ""}${data.growthPct}%`}
           hint={copy.cookGrowthHint}
         />
         <KpiCard label={copy.mealsServed} value={String(data.meals)} hint={copy.mealsServedHint} />

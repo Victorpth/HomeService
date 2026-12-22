@@ -13,6 +13,7 @@ import { getCopy } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { localizeReview } from "@/lib/i18n/samples-zh";
 import { platformKpis } from "@/lib/kpis";
+import { readPlatformFacts } from "@/lib/platform-facts";
 import { zonesFromCooks } from "@/lib/sample-cooks";
 
 export default function HomePage({
@@ -38,11 +39,12 @@ async function Home({
   const locale = await getLocale();
   const copy = getCopy(locale);
   const requested = readQuery((await searchParams).city);
-  const [cooks, reviews, hiddenIds, links] = await Promise.all([
+  const [cooks, reviews, hiddenIds, links, facts] = await Promise.all([
     readListedCooks(),
     readCatalogReviews(),
     suspendedCatalogKeys(),
     getAccountLinks(),
+    readPlatformFacts(),
   ]);
   const zones = zonesFromCooks(cooks);
   const city = zones.includes(requested) ? requested : (zones[0] ?? "Paris");
@@ -76,7 +78,13 @@ async function Home({
         />
       )}
 
-      <PlatformKpis data={platformKpis(cooks, hiddenIds)} />
+      <PlatformKpis
+        data={platformKpis(cooks, hiddenIds, {
+          today: dateKeyInParis(),
+          createdAtById: facts.createdAtById,
+          finishedMeals: facts.finishedMeals,
+        })}
+      />
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-20">
         <div className="flex max-w-xl flex-col gap-2">
