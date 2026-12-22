@@ -30,11 +30,13 @@ export function DashboardCharts({ dashboard }: { dashboard: AdminDashboard }) {
       <PieChart
         title={copy.dashboardPieTitle}
         note={copy.dashboardPieNote}
-        slices={dashboard.cuisines.map((row) => ({
-          key: row.cuisine,
-          label: cuisineLabelFor(copy, row.cuisine),
-          value: row.count,
-        }))}
+        slices={dashboard.cuisines
+          .filter((row) => row.count > 0)
+          .map((row) => ({
+            key: row.cuisine,
+            label: cuisineLabelFor(copy, row.cuisine),
+            value: row.count,
+          }))}
       />
       <div className="lg:col-span-2">
         <LineChart

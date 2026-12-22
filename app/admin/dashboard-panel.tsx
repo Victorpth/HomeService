@@ -26,6 +26,15 @@ export async function DashboardPanel({
   const range = readDashboardRange(params.from, params.to);
   const dashboard = await readAdminDashboard(range.from, range.to);
 
+  if (!dashboard) {
+    return (
+      <section className="flex flex-col gap-4">
+        <h2 className="text-xl font-semibold text-navy">{copy.dashboardTitle}</h2>
+        <p className="text-sm text-muted">{copy.couldNotLoadDashboard}</p>
+      </section>
+    );
+  }
+
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">

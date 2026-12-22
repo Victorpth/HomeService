@@ -1,14 +1,3 @@
-export const dashboardCuisines = [
-  "French",
-  "Italian",
-  "Japanese",
-  "Indian",
-  "Chinese",
-  "Mexican",
-  "Lebanese",
-  "Thai",
-] as const;
-
 export type DashboardCuisine = string;
 
 export type DashboardDay = {

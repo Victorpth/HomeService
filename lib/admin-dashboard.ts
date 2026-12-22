@@ -1,29 +1,13 @@
 import "server-only";
 
-import {
-  dashboardCuisines,
-  type AdminDashboard,
-  type DashboardCuisine,
-  type DashboardDay,
-} from "@/lib/admin-dashboard-types";
+import type { AdminDashboard, DashboardDay } from "@/lib/admin-dashboard-types";
 import { addDaysKey, dateKeyInParis } from "@/lib/calendar";
 import { createClient } from "@/lib/supabase/server";
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const liveStatuses = ["requested", "accepted", "paid", "fulfilled", "finished"] as const;
 const livePageSize = 1000;
-const livePageLimit = 5;
-
-const cuisineWeights: { cuisine: DashboardCuisine; weight: number }[] = [
-  { cuisine: "French", weight: 26 },
-  { cuisine: "Italian", weight: 18 },
-  { cuisine: "Japanese", weight: 14 },
-  { cuisine: "Indian", weight: 12 },
-  { cuisine: "Chinese", weight: 10 },
-  { cuisine: "Mexican", weight: 8 },
-  { cuisine: "Lebanese", weight: 7 },
-  { cuisine: "Thai", weight: 5 },
-];
+const livePageLimit = 20;
 
 const cuisineNames: Record<string, string> = {
   french: "French",
@@ -41,7 +25,7 @@ const cuisineNames: Record<string, string> = {
   other: "Other",
 };
 
-export type { AdminDashboard, DashboardDay, DashboardCuisine };
+export type { AdminDashboard, DashboardDay };
 
 type LiveBooking = {
   createdAt: string;
@@ -66,13 +50,17 @@ export function readDashboardRange(
   return { from, to };
 }
 
-export async function readAdminDashboard(from: string, to: string): Promise<AdminDashboard> {
-  const daily = eachDay(from, to).map((day) => dayFigures(day));
+export async function readAdminDashboard(from: string, to: string): Promise<AdminDashboard | null> {
   const live = await readLiveBookings(from, to);
+  if (!live) {
+    return null;
+  }
+
+  const daily = eachDay(from, to).map((day) => ({ day, meals: 0, volume: 0 }));
   const cuisineCounts = new Map<string, number>();
-  let liveMeals = 0;
-  let liveVolumeTotal = 0;
-  let liveCommission = 0;
+  let meals = 0;
+  let volume = 0;
+  let commission = 0;
 
   for (const booking of live) {
     const dayKey = dateKeyInParis(new Date(booking.createdAt));
@@ -83,15 +71,12 @@ export async function readAdminDashboard(from: string, to: string): Promise<Admi
 
     day.meals += 1;
     day.volume += booking.totalEur;
-    liveMeals += 1;
-    liveVolumeTotal += booking.totalEur;
-    liveCommission += booking.commissionEur;
+    meals += 1;
+    volume += booking.totalEur;
+    commission += booking.commissionEur;
     cuisineCounts.set(booking.cuisine, (cuisineCounts.get(booking.cuisine) ?? 0) + 1);
   }
 
-  const meals = daily.reduce((sum, day) => sum + day.meals, 0);
-  const volume = daily.reduce((sum, day) => sum + day.volume, 0);
-  const demoMeals = meals - liveMeals;
   const groupedByMonth = daily.length > 45;
 
   return {
@@ -99,14 +84,16 @@ export async function readAdminDashboard(from: string, to: string): Promise<Admi
     to,
     meals,
     volume,
-    commission: Math.round((volume - liveVolumeTotal) * 0.15) + liveCommission,
-    cuisines: mergeCuisines(cuisineSplit(Math.max(demoMeals, 0), from), cuisineCounts),
+    commission,
+    cuisines: [...cuisineCounts.entries()]
+      .map(([cuisine, count]) => ({ cuisine, count }))
+      .sort((left, right) => right.count - left.count || left.cuisine.localeCompare(right.cuisine)),
     days: groupedByMonth ? groupByMonth(daily) : daily,
     groupedByMonth,
   };
 }
 
-async function readLiveBookings(from: string, to: string): Promise<LiveBooking[]> {
+async function readLiveBookings(from: string, to: string): Promise<LiveBooking[] | null> {
   const supabase = await createClient();
   const rows: LiveBooking[] = [];
 
@@ -122,7 +109,7 @@ async function readLiveBookings(from: string, to: string): Promise<LiveBooking[]
       .range(offset, offset + livePageSize - 1);
 
     if (error || !data) {
-      return rows;
+      return null;
     }
 
     for (const row of data) {
@@ -164,25 +151,7 @@ function cuisineFromCook(value: unknown) {
 
 function money(value: unknown) {
   const amount = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(amount) && amount > 0 ? Math.round(amount) : 0;
-}
-
-function mergeCuisines(
-  demo: { cuisine: DashboardCuisine; count: number }[],
-  live: Map<string, number>,
-) {
-  const rows = demo.map((row) => ({
-    cuisine: row.cuisine,
-    count: row.count + (live.get(row.cuisine) ?? 0),
-  }));
-
-  for (const [cuisine, count] of live) {
-    if (!rows.some((row) => row.cuisine === cuisine)) {
-      rows.push({ cuisine, count });
-    }
-  }
-
-  return rows;
+  return Number.isFinite(amount) && amount >= 0 ? Math.round(amount) : 0;
 }
 
 function readDate(value: string | string[] | undefined) {
@@ -206,42 +175,6 @@ function eachDay(from: string, to: string) {
   return days;
 }
 
-function dayFigures(day: string): DashboardDay {
-  const seed = hash(day);
-  const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
-  const weekend = weekday === 0 || weekday === 6;
-  const meals = 6 + (seed % 5) + (weekend ? 3 : 0);
-  const basket = 68 + (seed % 17);
-
-  return {
-    day,
-    meals,
-    volume: meals * basket,
-  };
-}
-
-function cuisineSplit(meals: number, from: string) {
-  const shift = hash(from) % cuisineWeights.length;
-  const weights = cuisineWeights.map((_, index) => {
-    return cuisineWeights[(index + shift) % cuisineWeights.length];
-  });
-  const totalWeight = weights.reduce((sum, item) => sum + item.weight, 0);
-  let used = 0;
-
-  return dashboardCuisines.map((cuisine) => {
-    const item = weights.find((entry) => entry.cuisine === cuisine) ?? weights[0];
-    const count = Math.round((meals * item.weight) / totalWeight);
-    used += count;
-    return { cuisine, count };
-  }).map((row, index, rows) => {
-    if (index !== rows.length - 1) {
-      return row;
-    }
-
-    return { ...row, count: Math.max(0, row.count + (meals - used)) };
-  });
-}
-
 function groupByMonth(days: DashboardDay[]) {
   const months = new Map<string, DashboardDay>();
 
@@ -254,12 +187,4 @@ function groupByMonth(days: DashboardDay[]) {
   }
 
   return [...months.values()];
-}
-
-function hash(value: string) {
-  let total = 0;
-  for (const char of value) {
-    total = (total * 31 + char.charCodeAt(0)) % 997;
-  }
-  return total;
 }
