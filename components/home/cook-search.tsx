@@ -7,7 +7,7 @@ import { MonthCalendar } from "@/components/home/month-calendar";
 import { PriceRange } from "@/components/home/price-range";
 import { fieldClassName, secondaryButtonClassName } from "@/components/styles";
 import { formatDateKey } from "@/lib/calendar";
-import { filtersAreDefault, type CookFilters } from "@/lib/cook-filters";
+import { cookQueryMaxLength, filtersAreDefault, type CookFilters } from "@/lib/cook-filters";
 import { cityLabel, cuisineLabelFor } from "@/lib/i18n/copy";
 import { cuisinesFromCooks, priceBoundsFromCooks, zonesFromCooks, type SampleCook } from "@/lib/sample-cooks";
 
@@ -50,6 +50,17 @@ export function CookSearch({
       </div>
       <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-5">
+          <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="search-name">
+            {copy.searchName}
+            <input
+              id="search-name"
+              className={fieldClassName}
+              value={filters.query}
+              maxLength={cookQueryMaxLength}
+              placeholder={copy.searchNamePlaceholder}
+              onChange={(event) => onChange({ ...filters, query: event.target.value.slice(0, cookQueryMaxLength) })}
+            />
+          </label>
           <fieldset className="flex flex-col gap-2">
             <legend className="text-sm text-ink">{copy.cuisine}</legend>
             <div className="flex flex-wrap gap-2">

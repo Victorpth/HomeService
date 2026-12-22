@@ -8,7 +8,10 @@ import {
 } from "@/lib/sample-cooks";
 import { cuisineSearchText } from "@/lib/i18n/samples-zh";
 
+export const cookQueryMaxLength = 80;
+
 export type CookFilters = {
+  query: string;
   cuisine: string;
   zone: string;
   minPrice: number;
@@ -26,6 +29,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 export function defaultFiltersFor(cooks: SampleCook[]): CookFilters {
   const bounds = priceBoundsFromCooks(cooks);
   return {
+    query: "",
     cuisine: "any",
     zone: "any",
     minPrice: bounds.min,
@@ -36,6 +40,7 @@ export function defaultFiltersFor(cooks: SampleCook[]): CookFilters {
 
 export function filtersAreDefault(filters: CookFilters, bounds: PriceBounds = priceBounds) {
   return (
+    normalizeCookQuery(filters.query).length === 0 &&
     filters.cuisine === "any" &&
     filters.zone === "any" &&
     filters.minPrice === bounds.min &&
@@ -45,7 +50,12 @@ export function filtersAreDefault(filters: CookFilters, bounds: PriceBounds = pr
 }
 
 export function cookMatches(cook: SampleCook, filters: CookFilters, today: string) {
+  const query = normalizeCookQuery(filters.query);
   const cuisine = filters.cuisine.trim().toLowerCase();
+
+  if (query.length > 0 && !cookMatchesQuery(cook, query)) {
+    return false;
+  }
 
   if (
     cuisine !== "any" &&
@@ -102,7 +112,12 @@ export function resolveFilters(
 
 export function availablePath(filters: CookFilters, page = 1, bounds: PriceBounds = priceBounds) {
   const params = new URLSearchParams();
+  const query = normalizeCookQuery(filters.query);
   const cuisine = filters.cuisine.trim();
+
+  if (query.length > 0) {
+    params.set("q", query);
+  }
 
   if (cuisine !== "any" && cuisine.length > 0) {
     params.set("cuisine", cuisine);
@@ -128,8 +143,8 @@ export function availablePath(filters: CookFilters, page = 1, bounds: PriceBound
     params.set("page", String(page));
   }
 
-  const query = params.toString();
-  return query ? `/available?${query}` : "/available";
+  const search = params.toString();
+  return search ? `/available?${search}` : "/available";
 }
 
 export function filtersFromSearchParams(
@@ -137,6 +152,7 @@ export function filtersFromSearchParams(
   zones: readonly string[],
   bounds: PriceBounds = priceBounds,
 ): CookFilters {
+  const query = normalizeCookQuery(readQuery(params.q));
   const cuisine = readQuery(params.cuisine);
   const zone = readQuery(params.zone);
   const minPrice = readPrice(readQuery(params.min), bounds.min, bounds);
@@ -144,6 +160,7 @@ export function filtersFromSearchParams(
   const [low, high] = minPrice <= maxPrice ? [minPrice, maxPrice] : [maxPrice, minPrice];
 
   return {
+    query,
     cuisine: cuisine.length > 0 ? cuisine : "any",
     zone: zones.includes(zone) ? zone : "any",
     minPrice: low,
@@ -160,6 +177,16 @@ export function pageFromSearchParams(params: SearchParams) {
 
   const page = Number(raw);
   return page >= 1 && page <= 100 ? page : 1;
+}
+
+export function normalizeCookQuery(value: string) {
+  return value.trim().replace(/\s+/g, " ").slice(0, cookQueryMaxLength);
+}
+
+function cookMatchesQuery(cook: SampleCook, query: string) {
+  const needle = query.toLowerCase();
+  const haystacks = [cook.name, ...cook.dishes.flatMap((dish) => [dish.name, dish.nameZh])];
+  return haystacks.some((text) => text.toLowerCase().includes(needle));
 }
 
 function readQuery(value: string | string[] | undefined) {
