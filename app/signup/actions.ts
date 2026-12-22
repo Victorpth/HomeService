@@ -6,7 +6,12 @@ import { redirect } from "next/navigation";
 import { roleHome, type Role } from "@/lib/auth";
 import { serverCopy } from "@/lib/i18n/server-copy";
 import { createClient } from "@/lib/supabase/server";
-import { readText, validateCredentials, type FieldErrors } from "@/lib/validation";
+import {
+  readText,
+  validateCredentials,
+  validateNewPassword,
+  type FieldErrors,
+} from "@/lib/validation";
 
 function signupRole(value: string): Extract<Role, "host" | "cook"> | null {
   return value === "host" || value === "cook" ? value : null;
@@ -33,6 +38,15 @@ export async function signup(
   if (!accountRole) {
     validated.fieldErrors.accountRole = copy.errors.accountRole;
   }
+
+  Object.assign(
+    validated.fieldErrors,
+    validateNewPassword(
+      validated.password,
+      readText(formData, "confirmPassword"),
+      copy.errors,
+    ),
+  );
 
   if (Object.keys(validated.fieldErrors).length > 0) {
     return { fieldErrors: validated.fieldErrors };

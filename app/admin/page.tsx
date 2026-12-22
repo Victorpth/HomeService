@@ -2,6 +2,8 @@ import { Suspense } from "react";
 
 import { ActivityLog } from "@/app/admin/activity-log";
 import { AdminDesk } from "@/app/admin/admin-desk";
+import { DashboardPanel } from "@/app/admin/dashboard-panel";
+import { PendingAdminApplications } from "@/app/admin/pending-admin-applications";
 import { PendingApplications } from "@/app/admin/pending-applications";
 import { LoadingText } from "@/components/loading-text";
 import { PageHeader, PageMain } from "@/components/page-header";
@@ -16,7 +18,13 @@ export const metadata = {
 export default function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[]; audit?: string | string[] }>;
+  searchParams: Promise<{
+    page?: string | string[];
+    audit?: string | string[];
+    admins?: string | string[];
+    from?: string | string[];
+    to?: string | string[];
+  }>;
 }) {
   return (
     <PageMain width="5xl">
@@ -27,10 +35,16 @@ export default function AdminPage({
         <RolePanel role="admin" />
       </Suspense>
       <Suspense fallback={<LoadingText />}>
+        <DashboardPanel searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={<LoadingText />}>
         <AdminDesk />
       </Suspense>
       <Suspense fallback={<LoadingText />}>
         <ActivityLog searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={<LoadingText />}>
+        <PendingAdminApplications searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<LoadingText />}>
         <PendingApplications searchParams={searchParams} />

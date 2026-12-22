@@ -6,7 +6,7 @@ import { connection } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 
-export const roles = ["host", "cook", "admin"] as const;
+export const roles = ["host", "cook", "admin", "super_admin"] as const;
 
 export type Role = (typeof roles)[number];
 
@@ -21,7 +21,15 @@ export function isRole(value: unknown): value is Role {
   return roles.some((role) => role === value);
 }
 
+export function isStaff(role: Role) {
+  return role === "admin" || role === "super_admin";
+}
+
 export function roleHome(role: Role) {
+  if (isStaff(role)) {
+    return "/admin" as const;
+  }
+
   return `/${role}` as const;
 }
 
@@ -87,7 +95,7 @@ export async function requireRole(role: Role) {
     return { status: "missing" as const };
   }
 
-  if (account.profile.role !== role) {
+  if (role === "admin" ? !isStaff(account.profile.role) : account.profile.role !== role) {
     redirect(roleHome(account.profile.role));
   }
 

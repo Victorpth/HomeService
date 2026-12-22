@@ -29,6 +29,7 @@ export const getAccountLinks = cache(async (): Promise<AccountLink[]> => {
     return [
       { href: "/host", label: copy.myPage },
       { href: "/apply", label: await hostApplicationLabel(profile.id, copy) },
+      { href: "/apply-admin", label: await adminApplicationLabel(profile.id, copy) },
     ];
   }
 
@@ -40,14 +41,20 @@ export const getAccountLinks = cache(async (): Promise<AccountLink[]> => {
       .eq("id", profile.id)
       .maybeSingle();
 
+    const adminLink = {
+      href: "/apply-admin",
+      label: await adminApplicationLabel(profile.id, copy),
+    };
+
     if (!data) {
       return [
         { href: "/cook", label: copy.myPage },
         { href: "/apply", label: copy.application },
+        adminLink,
       ];
     }
 
-    return [{ href: "/cook", label: copy.myPage }];
+    return [{ href: "/cook", label: copy.myPage }, adminLink];
   }
 
   return [{ href: "/admin", label: copy.admin }];
@@ -78,4 +85,31 @@ async function hostApplicationLabel(userId: string, copy: ReturnType<typeof getC
   }
 
   return copy.rejected;
+}
+
+async function adminApplicationLabel(userId: string, copy: ReturnType<typeof getCopy>) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("admin_applications")
+    .select("status")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const status = data?.status;
+
+  if (error || !isApplicationStatus(status)) {
+    return copy.becomeAdmin;
+  }
+
+  if (status === "pending") {
+    return copy.adminPending;
+  }
+
+  if (status === "approved") {
+    return copy.adminApproved;
+  }
+
+  return copy.becomeAdmin;
 }

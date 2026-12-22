@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 
-import { getLiveAccount } from "@/lib/auth";
+import { getLiveAccount, isStaff } from "@/lib/auth";
 import { serverCopy } from "@/lib/i18n/server-copy";
 import { createClient } from "@/lib/supabase/server";
 
@@ -120,7 +120,7 @@ export async function setReviewHidden(
 
 async function requireAdmin() {
   const account = await getLiveAccount();
-  if (account.status !== "ok" || account.profile.role !== "admin") {
+  if (account.status !== "ok" || !isStaff(account.profile.role)) {
     return (await serverCopy()).missingProfile;
   }
 

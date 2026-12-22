@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { signup, type SignupState } from "@/app/signup/actions";
+import { PasswordField } from "@/components/password-field";
 import { useI18n } from "@/components/i18n/locale-provider";
 import {
   alertClassName,
@@ -17,6 +18,7 @@ export function SignupForm({ initialRole }: { initialRole?: "host" | "cook" }) {
     null,
   );
   const { copy } = useI18n();
+  const [password, setPassword] = useState("");
 
   return (
     <form action={formAction} className={`flex flex-col gap-6 ${surfaceClassName} p-6`}>
@@ -74,21 +76,31 @@ export function SignupForm({ initialRole }: { initialRole?: "host" | "cook" }) {
         </p>
       ) : null}
 
-      <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="password">
-        {copy.password}
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={8}
-          className={fieldClassName}
-        />
-      </label>
+      <PasswordField
+        id="password"
+        name="password"
+        label={copy.password}
+        autoComplete="new-password"
+        value={password}
+        onChange={setPassword}
+        showStrength
+      />
+      <p className="text-sm text-muted">{copy.passwordHint}</p>
       {state?.fieldErrors?.password ? (
         <p className={alertClassName} role="alert">
           {state.fieldErrors.password}
+        </p>
+      ) : null}
+
+      <PasswordField
+        id="confirmPassword"
+        name="confirmPassword"
+        label={copy.confirmPassword}
+        autoComplete="new-password"
+      />
+      {state?.fieldErrors?.confirmPassword ? (
+        <p className={alertClassName} role="alert">
+          {state.fieldErrors.confirmPassword}
         </p>
       ) : null}
 

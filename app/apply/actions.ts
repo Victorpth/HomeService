@@ -55,8 +55,8 @@ export async function applyToCook(
     return { message: copy.missingProfile };
   }
 
-  if (account.profile.role === "admin") {
-    redirect(roleHome("admin"));
+  if (account.profile.role === "admin" || account.profile.role === "super_admin") {
+    redirect(roleHome(account.profile.role));
   }
 
   const supabase = await createClient();

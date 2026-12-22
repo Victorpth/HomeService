@@ -52,6 +52,11 @@ async function LoginBody({
         </p>
       ) : null}
       <LoginForm />
+      <p className="text-sm text-ink">
+        <Link href="/forgot-password" className={textLinkClassName}>
+          {copy.forgotPassword}
+        </Link>
+      </p>
       <p className="flex flex-col gap-2 text-sm text-ink">
         <span>{copy.noAccount}</span>
         <span className="flex flex-wrap gap-x-4 gap-y-2">

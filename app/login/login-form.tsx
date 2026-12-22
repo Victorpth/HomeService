@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 
 import { login, type LoginState } from "@/app/login/actions";
+import { PasswordField } from "@/components/password-field";
 import { useI18n } from "@/components/i18n/locale-provider";
 import { alertClassName, fieldClassName, primaryButtonClassName, surfaceClassName } from "@/components/styles";
 
@@ -115,20 +116,14 @@ export function LoginForm() {
         </p>
       ) : null}
 
-      <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="password">
-        {copy.password}
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="off"
-          required
-          minLength={8}
-          value={password}
-          className={`${fieldClassName} w-full`}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-      </label>
+      <PasswordField
+        id="password"
+        name="password"
+        label={copy.password}
+        autoComplete="off"
+        value={password}
+        onChange={setPassword}
+      />
       {state?.fieldErrors?.password ? (
         <p className={alertClassName} role="alert">
           {state.fieldErrors.password}

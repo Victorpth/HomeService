@@ -11,6 +11,8 @@ export const auditActions = [
   "show_review",
   "suspend_account",
   "restore_account",
+  "approve_admin",
+  "reject_admin",
 ] as const;
 
 export type AuditAction = (typeof auditActions)[number];

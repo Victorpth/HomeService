@@ -7,7 +7,7 @@ import { ApplicationSummary } from "@/components/application-summary";
 import { LoadingText } from "@/components/loading-text";
 import { PageHeader, PageMain } from "@/components/page-header";
 import { primaryButtonClassName, surfaceClassName } from "@/components/styles";
-import { getLiveAccount, roleHome } from "@/lib/auth";
+import { getLiveAccount, isStaff, roleHome } from "@/lib/auth";
 import { readCookApplication } from "@/lib/cook-application";
 import { signCvUrl } from "@/lib/cv-url";
 import { getCopy } from "@/lib/i18n/copy";
@@ -49,8 +49,8 @@ async function ApplyPanel() {
     );
   }
 
-  if (account.profile.role === "admin") {
-    redirect(roleHome("admin"));
+  if (isStaff(account.profile.role)) {
+    redirect(roleHome(account.profile.role));
   }
 
   const supabase = await createClient();

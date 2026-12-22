@@ -90,7 +90,9 @@ function actionLabel(copy: Copy, action: AuditAction) {
   if (action === "hide_review") return copy.auditHideReview;
   if (action === "show_review") return copy.auditShowReview;
   if (action === "suspend_account") return copy.auditSuspend;
-  return copy.auditRestore;
+  if (action === "restore_account") return copy.auditRestore;
+  if (action === "approve_admin") return copy.auditApproveAdmin;
+  return copy.auditRejectAdmin;
 }
 
 function valueLabel(copy: Copy, value: string) {
@@ -101,6 +103,10 @@ function valueLabel(copy: Copy, value: string) {
   if (value === "hidden") return copy.hidden;
   if (value === "active") return copy.auditActive;
   if (value === "suspended") return copy.suspended;
+  if (value === "host") return copy.roleHost;
+  if (value === "cook") return copy.roleCook;
+  if (value === "admin") return copy.roleAdmin;
+  if (value === "super_admin") return copy.roleSuperAdmin;
   return value || copy.auditUnknownRecord;
 }
 

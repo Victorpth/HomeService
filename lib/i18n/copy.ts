@@ -20,5 +20,6 @@ export function roleLabel(copy: Copy, role: string) {
   if (role === "host") return copy.roleHost;
   if (role === "cook") return copy.roleCook;
   if (role === "admin") return copy.roleAdmin;
+  if (role === "super_admin") return copy.roleSuperAdmin;
   return role;
 }

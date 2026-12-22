@@ -7,6 +7,7 @@ export type FieldErrors = {
   fullName?: string;
   email?: string;
   password?: string;
+  confirmPassword?: string;
   accountRole?: string;
 };
 
@@ -82,6 +83,28 @@ export function validateCredentials(input: {
     password,
     fullName: input.fullName?.trim(),
   };
+}
+
+export function validateNewPassword(
+  password: string,
+  confirmPassword: string,
+  errors: ErrorCopy = en.errors,
+) {
+  const fieldErrors: FieldErrors = {};
+
+  if (password.length < 8) {
+    fieldErrors.password = errors.passwordShort;
+  } else if (password.length > 72) {
+    fieldErrors.password = errors.passwordLong;
+  } else if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    fieldErrors.password = errors.passwordRules;
+  }
+
+  if (password !== confirmPassword) {
+    fieldErrors.confirmPassword = errors.passwordMismatch;
+  }
+
+  return fieldErrors;
 }
 
 function readFiles(formData: FormData, key: string) {
