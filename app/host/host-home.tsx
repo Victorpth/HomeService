@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { connection } from "next/server";
 
 import { BookingList } from "@/components/bookings/booking-list";
+import { HostKpiPanel } from "@/components/kpis/host-kpis";
 import { surfaceClassName, textLinkClassName } from "@/components/styles";
 import { requireRole } from "@/lib/auth";
 import { bookingPageSize, readBookingRows } from "@/lib/bookings";
@@ -16,6 +18,7 @@ export async function HostHome({
 }: {
   searchParams: Promise<{ page?: string | string[] }>;
 }) {
+  await connection();
   const result = await requireRole("host");
 
   if (result.status !== "ok") {
@@ -26,7 +29,7 @@ export async function HostHome({
   const copy = getCopy(locale);
   const page = readPage((await searchParams).page);
   const supabase = await createClient();
-  const [bookingsResult, cooksResult] = await Promise.all([
+  const [bookingsResult, cooksResult, kpiResult] = await Promise.all([
     supabase.rpc("my_bookings", {
       side: "host",
       page_limit: bookingPageSize,
@@ -37,12 +40,25 @@ export async function HostHome({
       .select("id, full_name, cuisine_origin, zone, base_price_eur, photo_paths")
       .order("full_name")
       .limit(20),
+    supabase.from("bookings").select("status, total_eur, starts_at").eq("host_id", result.profile.id),
   ]);
   const bookings = readBookingRows(bookingsResult.data);
 
-  if (bookingsResult.error || !bookings || cooksResult.error) {
+  if (bookingsResult.error || !bookings || cooksResult.error || kpiResult.error) {
     return <p>{copy.couldNotLoadBookings}</p>;
   }
+
+  const kpiRows = (kpiResult.data ?? []).flatMap((row) => {
+    if (
+      typeof row.status !== "string" ||
+      typeof row.total_eur !== "number" ||
+      typeof row.starts_at !== "string"
+    ) {
+      return [];
+    }
+
+    return [{ status: row.status, total_eur: row.total_eur, starts_at: row.starts_at }];
+  });
 
   const cooks = (cooksResult.data ?? []).flatMap((cook) => {
     if (
@@ -66,6 +82,7 @@ export async function HostHome({
 
   return (
     <div className="flex flex-col gap-10">
+      <HostKpiPanel rows={kpiRows} />
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="text-xl font-semibold text-navy">{copy.yourBookings}</h2>

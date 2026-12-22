@@ -1,8 +1,8 @@
 import "server-only";
 
-import { cacheLife } from "next/cache";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 
@@ -31,6 +31,7 @@ type Account =
   | { status: "ok"; profile: Profile };
 
 export async function getLiveAccount(): Promise<Account> {
+  await connection();
   const supabase = await createClient();
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
 
@@ -67,9 +68,6 @@ export async function getLiveAccount(): Promise<Account> {
 }
 
 async function getAccount(): Promise<Account> {
-  "use cache: private";
-  cacheLife({ stale: 30 });
-
   return getLiveAccount();
 }
 

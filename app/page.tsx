@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { CookShowcase } from "@/components/home/cook-showcase";
 import { HomeFallback } from "@/components/home/home-fallback";
+import { PlatformKpis } from "@/components/home/platform-kpis";
 import { Stars } from "@/components/rating";
 import { surfaceClassName } from "@/components/styles";
 import { getAccountLinks } from "@/lib/account-nav";
@@ -11,6 +12,7 @@ import { dateKeyInParis } from "@/lib/calendar";
 import { getCopy } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { localizeReview } from "@/lib/i18n/samples-zh";
+import { platformKpis } from "@/lib/kpis";
 import { sampleCooks, sampleReviews, sampleZones } from "@/lib/sample-cooks";
 
 export default function HomePage({
@@ -63,6 +65,8 @@ async function Home({
         city={city}
         hiddenIds={hiddenIds}
       />
+
+      <PlatformKpis data={platformKpis(hiddenIds)} />
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-20">
         <div className="flex max-w-xl flex-col gap-2">

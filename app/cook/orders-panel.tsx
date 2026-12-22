@@ -1,6 +1,6 @@
 import { BookingList } from "@/components/bookings/booking-list";
 import { EarningsChart } from "@/components/cook/earnings-chart";
-import { surfaceClassName } from "@/components/styles";
+import { KpiCard } from "@/components/kpis/kpi-card";
 import { requireRole } from "@/lib/auth";
 import {
   bookingPageSize,
@@ -58,16 +58,25 @@ export async function OrdersPanel({
         <h2 className="text-xl font-semibold text-navy">{copy.yourOrders}</h2>
         <p className="text-sm text-muted">{copy.ordersBody}</p>
       </div>
-      <div className="grid gap-4 lg:grid-cols-5">
-        <div className="grid gap-3 sm:grid-cols-3 lg:col-span-2 lg:grid-cols-1">
-          <Stat label={copy.allTime} count={summary.allCount} net={summary.allNet} featured copy={copy} />
-          <Stat label={copy.thisMonth} count={summary.monthCount} net={summary.monthNet} copy={copy} />
-          <Stat label={copy.thisWeek} count={summary.weekCount} net={summary.weekNet} copy={copy} />
-        </div>
-        <div className={`${surfaceClassName} p-5 sm:p-6 lg:col-span-3`}>
-          <EarningsChart weeks={summary.weeks} />
-        </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <KpiCard
+          featured
+          label={copy.allTime}
+          value={summary.allCount === 1 ? copy.mealOne : fill(copy.mealMany, { count: summary.allCount })}
+          hint={fill(copy.keptEur, { amount: summary.allNet })}
+        />
+        <KpiCard
+          label={copy.thisMonth}
+          value={summary.monthCount === 1 ? copy.mealOne : fill(copy.mealMany, { count: summary.monthCount })}
+          hint={fill(copy.keptEur, { amount: summary.monthNet })}
+        />
+        <KpiCard
+          label={copy.thisWeek}
+          value={summary.weekCount === 1 ? copy.mealOne : fill(copy.mealMany, { count: summary.weekCount })}
+          hint={fill(copy.keptEur, { amount: summary.weekNet })}
+        />
       </div>
+      <EarningsChart weeks={summary.weeks} />
       <div className="flex flex-col gap-3">
         <h3 className="text-lg font-semibold text-navy">{copy.bookings}</h3>
         <BookingList
@@ -79,33 +88,5 @@ export async function OrdersPanel({
         />
       </div>
     </section>
-  );
-}
-
-function Stat({
-  label,
-  count,
-  net,
-  featured = false,
-  copy,
-}: {
-  label: string;
-  count: number;
-  net: number;
-  featured?: boolean;
-  copy: ReturnType<typeof getCopy>;
-}) {
-  return (
-    <div
-      className={`${featured ? "bg-navy text-paper" : surfaceClassName} flex flex-col gap-1 rounded-2xl p-5`}
-    >
-      <p className={`text-sm ${featured ? "text-paper/70" : "text-muted"}`}>{label}</p>
-      <p className={`text-3xl font-semibold tracking-tight ${featured ? "text-paper" : "text-navy"}`}>
-        {count === 1 ? copy.mealOne : fill(copy.mealMany, { count })}
-      </p>
-      <p className={`text-sm font-medium ${featured ? "text-copper" : "text-copper"}`}>
-        {fill(copy.keptEur, { amount: net })}
-      </p>
-    </div>
   );
 }

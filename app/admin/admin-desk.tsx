@@ -1,4 +1,5 @@
 import { ReviewVisibilityForm, SuspendForm } from "@/app/admin/moderation-buttons";
+import { AdminKpis } from "@/components/kpis/admin-kpis";
 import { Stars } from "@/components/rating";
 import { surfaceClassName } from "@/components/styles";
 import { requireRole } from "@/lib/auth";
@@ -7,7 +8,6 @@ import { formatWhen } from "@/lib/bookings";
 import { fill } from "@/lib/i18n/config";
 import { getCopy, roleLabel } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
-import { euroLabel } from "@/lib/pricing";
 
 export async function AdminDesk() {
   const result = await requireRole("admin");
@@ -26,12 +26,13 @@ export async function AdminDesk() {
 
   return (
     <div className="flex flex-col gap-8">
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={copy.hosts} value={String(desk.hosts)} />
-        <Stat label={copy.cooks} value={String(desk.cooks)} featured />
-        <Stat label={copy.applicationsWaiting} value={String(desk.pending)} />
-        <Stat label={copy.commissionKept} value={euroLabel(desk.commission, locale)} />
-      </section>
+      <AdminKpis
+        hosts={desk.hosts}
+        cooks={desk.cooks}
+        pending={desk.pending}
+        commission={desk.commission}
+        openReports={desk.reports.filter((report) => !report.suspended).length}
+      />
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
@@ -101,25 +102,6 @@ export async function AdminDesk() {
           </ul>
         )}
       </section>
-    </div>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  featured = false,
-}: {
-  label: string;
-  value: string;
-  featured?: boolean;
-}) {
-  return (
-    <div className={`${featured ? "bg-navy text-paper" : surfaceClassName} flex flex-col gap-1 rounded-2xl p-5`}>
-      <p className={`text-sm ${featured ? "text-paper/70" : "text-muted"}`}>{label}</p>
-      <p className={`text-3xl font-semibold tracking-tight ${featured ? "text-paper" : "text-navy"}`}>
-        {value}
-      </p>
     </div>
   );
 }
