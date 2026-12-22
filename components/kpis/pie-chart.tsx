@@ -5,25 +5,25 @@ import { useState } from "react";
 import { surfaceClassName } from "@/components/styles";
 
 const fallbackColors = [
-  { base: "#3d7ea6", hover: "#2b6cb0" },
-  { base: "#3f9a6a", hover: "#2fbf78" },
-  { base: "#e06a5c", hover: "#f07868" },
-  { base: "#e39a3c", hover: "#f0a83a" },
-  { base: "#d4b03a", hover: "#e8c23a" },
-  { base: "#2aa39a", hover: "#1fbfb4" },
-  { base: "#d46a86", hover: "#e87a98" },
-  { base: "#4f8fd6", hover: "#3d86e0" },
+  { base: "#1e2a3a", hover: "#2c3d54" },
+  { base: "#b07a3f", hover: "#c48d4d" },
+  { base: "#c45c4a", hover: "#d67260" },
+  { base: "#d4a054", hover: "#e0b46a" },
+  { base: "#7a8f4e", hover: "#8ea35e" },
+  { base: "#3f7f78", hover: "#4f948c" },
+  { base: "#8e5a78", hover: "#a36d8c" },
+  { base: "#4f6f9a", hover: "#6283b0" },
 ];
 
 const cuisineColors: Record<string, { base: string; hover: string }> = {
-  French: { base: "#3d7ea6", hover: "#2b6cb0" },
-  Italian: { base: "#3f9a6a", hover: "#2fbf78" },
-  Japanese: { base: "#e06a5c", hover: "#f07868" },
-  Indian: { base: "#e39a3c", hover: "#f0a83a" },
-  Chinese: { base: "#d4b03a", hover: "#e8c23a" },
-  Mexican: { base: "#2aa39a", hover: "#1fbfb4" },
-  Lebanese: { base: "#d46a86", hover: "#e87a98" },
-  Thai: { base: "#4f8fd6", hover: "#3d86e0" },
+  French: { base: "#1e2a3a", hover: "#2c3d54" },
+  Italian: { base: "#b07a3f", hover: "#c48d4d" },
+  Japanese: { base: "#c45c4a", hover: "#d67260" },
+  Indian: { base: "#d4a054", hover: "#e0b46a" },
+  Chinese: { base: "#7a8f4e", hover: "#8ea35e" },
+  Mexican: { base: "#3f7f78", hover: "#4f948c" },
+  Lebanese: { base: "#8e5a78", hover: "#a36d8c" },
+  Thai: { base: "#4f6f9a", hover: "#6283b0" },
 };
 
 function slicePalette(key: string, index: number) {
