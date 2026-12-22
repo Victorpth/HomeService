@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 
 import { getLiveAccount, isStaff } from "@/lib/auth";
 import { serverCopy } from "@/lib/i18n/server-copy";
+import { notifyApplicationDecision } from "@/lib/notify-application";
 import { createClient } from "@/lib/supabase/server";
 
 const applicationIdPattern =
@@ -36,6 +37,13 @@ export async function reviewApplication(
   }
 
   const supabase = await createClient();
+  const { data: application } = await supabase
+    .from("cook_applications")
+    .select("user_id")
+    .eq("id", applicationId)
+    .eq("status", "pending")
+    .maybeSingle();
+
   const { error } = await supabase.rpc("review_cook_application", {
     application_id: applicationId,
     decision,
@@ -48,6 +56,14 @@ export async function reviewApplication(
     }
 
     return { message: copy.errors.updateApplication };
+  }
+
+  if (typeof application?.user_id === "string") {
+    await notifyApplicationDecision(
+      application.user_id,
+      decision === "approved" ? "cook_approved" : "cook_rejected",
+      decision === "approved" ? "Your cook application was approved." : "Your cook application was rejected.",
+    );
   }
 
   refresh();

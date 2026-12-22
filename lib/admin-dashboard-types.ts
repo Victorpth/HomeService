@@ -9,7 +9,7 @@ export const dashboardCuisines = [
   "Thai",
 ] as const;
 
-export type DashboardCuisine = (typeof dashboardCuisines)[number];
+export type DashboardCuisine = string;
 
 export type DashboardDay = {
   day: string;

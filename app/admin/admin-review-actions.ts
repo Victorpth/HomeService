@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 
 import { getLiveAccount } from "@/lib/auth";
 import { serverCopy } from "@/lib/i18n/server-copy";
+import { notifyApplicationDecision } from "@/lib/notify-application";
 import { createClient } from "@/lib/supabase/server";
 
 const applicationIdPattern =
@@ -36,6 +37,13 @@ export async function reviewAdminApplication(
   }
 
   const supabase = await createClient();
+  const { data: application } = await supabase
+    .from("admin_applications")
+    .select("user_id")
+    .eq("id", applicationId)
+    .eq("status", "pending")
+    .maybeSingle();
+
   const { error } = await supabase.rpc("review_admin_application", {
     application_id: applicationId,
     decision,
@@ -47,6 +55,14 @@ export async function reviewAdminApplication(
     }
 
     return { message: copy.errors.updateApplication };
+  }
+
+  if (typeof application?.user_id === "string") {
+    await notifyApplicationDecision(
+      application.user_id,
+      decision === "approved" ? "admin_approved" : "admin_rejected",
+      decision === "approved" ? "Your admin application was approved." : "Your admin application was rejected.",
+    );
   }
 
   refresh();

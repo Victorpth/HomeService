@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { RequestForm } from "@/components/bookings/request-form";
+import { FxNote } from "@/components/fx-note";
 import { LoadingText } from "@/components/loading-text";
 import { PageHeader, PageMain } from "@/components/page-header";
 import { Stars } from "@/components/rating";
@@ -15,7 +16,8 @@ import { dishPageSize, isUuid, readCookProfile, readDish, readPage } from "@/lib
 import { fill } from "@/lib/i18n/config";
 import { cuisineLabelFor, getCopy } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
-import { forFourLabel } from "@/lib/pricing";
+import { readEuroCnyRate } from "@/lib/fx-api";
+import { forFourLabel, priceWithYuan } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
 
 export default function PublicCookPage({
@@ -112,16 +114,21 @@ async function PublicCook({
   });
   const total = count ?? dishes.length;
   const hasNext = from + dishes.length < total;
+  const fx = await readEuroCnyRate();
+  const rate = fx?.rate ?? null;
 
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title={profile.fullName} description={cuisineLabelFor(copy, profile.cuisineOrigin)} />
       <p className="text-sm text-muted">{profile.zone}</p>
-      <p className="text-sm font-medium text-copper">{forFourLabel(profile.basePriceEur, locale)}</p>
+      <p className="text-sm font-medium text-copper">
+        {priceWithYuan(forFourLabel(profile.basePriceEur, locale), profile.basePriceEur, rate, locale)}
+      </p>
+      <FxNote copy={copy} rate={fx} />
       <p className="whitespace-pre-wrap">{profile.bio}</p>
       <p>{profile.specialties}</p>
       {account.status === "ok" && account.profile.role === "host" ? (
-        <RequestForm cookId={profile.id} today={today} dishes={menu} />
+        <RequestForm cookId={profile.id} cookZone={profile.zone} today={today} dishes={menu} rate={rate} />
       ) : account.status === "anonymous" ? (
         <section className={`flex flex-col gap-3 ${surfaceClassName} p-6`}>
           <h2 className="text-xl font-semibold text-navy">{copy.requestThisCook}</h2>
@@ -186,7 +193,9 @@ async function PublicCook({
                     />
                   ) : null}
                   <h3 className="text-lg font-semibold text-navy">{dish.name}</h3>
-                  <p className="text-sm font-medium text-copper">{forFourLabel(dish.priceEur, locale)}</p>
+                  <p className="text-sm font-medium text-copper">
+                    {priceWithYuan(forFourLabel(dish.priceEur, locale), dish.priceEur, rate, locale)}
+                  </p>
                 </li>
               );
             })}

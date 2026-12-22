@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { ActivityLog } from "@/app/admin/activity-log";
 import { AdminDesk } from "@/app/admin/admin-desk";
+import { BookingsTable } from "@/app/admin/bookings-table";
 import { DashboardPanel } from "@/app/admin/dashboard-panel";
 import { PendingAdminApplications } from "@/app/admin/pending-admin-applications";
 import { PendingApplications } from "@/app/admin/pending-applications";
@@ -24,6 +25,11 @@ export default function AdminPage({
     admins?: string | string[];
     from?: string | string[];
     to?: string | string[];
+    q?: string | string[];
+    status?: string | string[];
+    sort?: string | string[];
+    cols?: string | string[];
+    book?: string | string[];
   }>;
 }) {
   return (
@@ -36,6 +42,9 @@ export default function AdminPage({
       </Suspense>
       <Suspense fallback={<LoadingText />}>
         <DashboardPanel searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={<LoadingText />}>
+        <BookingsTable searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<LoadingText />}>
         <AdminDesk />

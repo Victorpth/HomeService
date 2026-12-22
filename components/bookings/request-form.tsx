@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 
 import { createBooking, type BookingState } from "@/app/bookings/actions";
+import { AddressField } from "@/components/bookings/address-field";
 import {
   alertClassName,
   fieldClassName,
@@ -12,17 +13,21 @@ import {
 } from "@/components/styles";
 import { useI18n } from "@/components/i18n/locale-provider";
 import { fill } from "@/lib/i18n/config";
-import { forFourLabel, priceForGuests } from "@/lib/pricing";
+import { forFourLabel, priceForGuests, priceWithYuan } from "@/lib/pricing";
 import { bookingServices, mealTimes } from "@/lib/bookings";
 
 export function RequestForm({
   cookId,
+  cookZone,
   today,
   dishes,
+  rate,
 }: {
   cookId: string;
+  cookZone: string;
   today: string;
   dishes: { id: string; name: string; priceEur: number }[];
+  rate: number | null;
 }) {
   const [state, formAction, pending] = useActionState<BookingState | null, FormData>(
     createBooking,
@@ -67,7 +72,7 @@ export function RequestForm({
           >
             {dishes.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name} · {forFourLabel(item.priceEur, locale)}
+                {item.name} · {priceWithYuan(forFourLabel(item.priceEur, locale), item.priceEur, rate, locale)}
               </option>
             ))}
           </select>
@@ -120,29 +125,22 @@ export function RequestForm({
             </select>
           </label>
         </div>
-        <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="address">
-          {copy.address}
-          <input
-            id="address"
-            name="address"
-            type="text"
-            required
-            minLength={5}
-            maxLength={200}
-            placeholder={copy.addressPlaceholder}
-            className={fieldClassName}
-          />
-        </label>
+        <AddressField zone={cookZone} />
         <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="note">
           {copy.note}
           <textarea id="note" name="note" maxLength={500} className={textareaClassName} />
         </label>
         <p className="text-sm font-medium text-navy">
-          {fill(copy.totalForGuests, {
+          {priceWithYuan(
+            fill(copy.totalForGuests, {
+              total,
+              count: guests,
+              guests: guests === 1 ? copy.guestOne : copy.guestMany,
+            }),
             total,
-            count: guests,
-            guests: guests === 1 ? copy.guestOne : copy.guestMany,
-          })}
+            rate,
+            locale,
+          )}
         </p>
         {state?.message ? (
           <p className={state.ok ? "text-sm text-ink" : alertClassName} role="status">

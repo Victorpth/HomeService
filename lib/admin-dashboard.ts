@@ -7,8 +7,12 @@ import {
   type DashboardDay,
 } from "@/lib/admin-dashboard-types";
 import { addDaysKey, dateKeyInParis } from "@/lib/calendar";
+import { createClient } from "@/lib/supabase/server";
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+const liveStatuses = ["requested", "accepted", "paid", "fulfilled", "finished"] as const;
+const livePageSize = 1000;
+const livePageLimit = 5;
 
 const cuisineWeights: { cuisine: DashboardCuisine; weight: number }[] = [
   { cuisine: "French", weight: 26 },
@@ -21,7 +25,30 @@ const cuisineWeights: { cuisine: DashboardCuisine; weight: number }[] = [
   { cuisine: "Thai", weight: 5 },
 ];
 
+const cuisineNames: Record<string, string> = {
+  french: "French",
+  italian: "Italian",
+  japanese: "Japanese",
+  indian: "Indian",
+  chinese: "Chinese",
+  mexican: "Mexican",
+  lebanese: "Lebanese",
+  thai: "Thai",
+  vietnamese: "Vietnamese",
+  mediterranean: "Mediterranean",
+  middle_eastern: "Middle Eastern",
+  american: "American",
+  other: "Other",
+};
+
 export type { AdminDashboard, DashboardDay, DashboardCuisine };
+
+type LiveBooking = {
+  createdAt: string;
+  totalEur: number;
+  commissionEur: number;
+  cuisine: string;
+};
 
 export function readDashboardRange(
   fromValue: string | string[] | undefined,
@@ -39,10 +66,32 @@ export function readDashboardRange(
   return { from, to };
 }
 
-export function readAdminDashboard(from: string, to: string): AdminDashboard {
+export async function readAdminDashboard(from: string, to: string): Promise<AdminDashboard> {
   const daily = eachDay(from, to).map((day) => dayFigures(day));
+  const live = await readLiveBookings(from, to);
+  const cuisineCounts = new Map<string, number>();
+  let liveMeals = 0;
+  let liveVolumeTotal = 0;
+  let liveCommission = 0;
+
+  for (const booking of live) {
+    const dayKey = dateKeyInParis(new Date(booking.createdAt));
+    const day = daily.find((item) => item.day === dayKey);
+    if (!day) {
+      continue;
+    }
+
+    day.meals += 1;
+    day.volume += booking.totalEur;
+    liveMeals += 1;
+    liveVolumeTotal += booking.totalEur;
+    liveCommission += booking.commissionEur;
+    cuisineCounts.set(booking.cuisine, (cuisineCounts.get(booking.cuisine) ?? 0) + 1);
+  }
+
   const meals = daily.reduce((sum, day) => sum + day.meals, 0);
   const volume = daily.reduce((sum, day) => sum + day.volume, 0);
+  const demoMeals = meals - liveMeals;
   const groupedByMonth = daily.length > 45;
 
   return {
@@ -50,11 +99,90 @@ export function readAdminDashboard(from: string, to: string): AdminDashboard {
     to,
     meals,
     volume,
-    commission: Math.round(volume * 0.15),
-    cuisines: cuisineSplit(meals, from),
+    commission: Math.round((volume - liveVolumeTotal) * 0.15) + liveCommission,
+    cuisines: mergeCuisines(cuisineSplit(Math.max(demoMeals, 0), from), cuisineCounts),
     days: groupedByMonth ? groupByMonth(daily) : daily,
     groupedByMonth,
   };
+}
+
+async function readLiveBookings(from: string, to: string): Promise<LiveBooking[]> {
+  const supabase = await createClient();
+  const rows: LiveBooking[] = [];
+
+  for (let page = 0; page < livePageLimit; page += 1) {
+    const offset = page * livePageSize;
+    const { data, error } = await supabase
+      .from("bookings")
+      .select("created_at, total_eur, commission_eur, status, cooks(cuisine_origin)")
+      .in("status", [...liveStatuses])
+      .gte("created_at", `${addDaysKey(from, -1)}T00:00:00.000Z`)
+      .lt("created_at", `${addDaysKey(to, 2)}T00:00:00.000Z`)
+      .order("created_at", { ascending: true })
+      .range(offset, offset + livePageSize - 1);
+
+    if (error || !data) {
+      return rows;
+    }
+
+    for (const row of data) {
+      const createdAt = typeof row.created_at === "string" ? row.created_at : "";
+      const day = createdAt ? dateKeyInParis(new Date(createdAt)) : "";
+      if (!day || day < from || day > to) {
+        continue;
+      }
+
+      rows.push({
+        createdAt,
+        totalEur: money(row.total_eur),
+        commissionEur: money(row.commission_eur),
+        cuisine: cuisineFromCook(row.cooks),
+      });
+    }
+
+    if (data.length < livePageSize) {
+      break;
+    }
+  }
+
+  return rows;
+}
+
+function cuisineFromCook(value: unknown) {
+  const cook = Array.isArray(value) ? value[0] : value;
+  if (!cook || typeof cook !== "object" || !("cuisine_origin" in cook)) {
+    return "Other";
+  }
+
+  const origin = cook.cuisine_origin;
+  if (typeof origin !== "string") {
+    return "Other";
+  }
+
+  return cuisineNames[origin] ?? origin;
+}
+
+function money(value: unknown) {
+  const amount = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(amount) && amount > 0 ? Math.round(amount) : 0;
+}
+
+function mergeCuisines(
+  demo: { cuisine: DashboardCuisine; count: number }[],
+  live: Map<string, number>,
+) {
+  const rows = demo.map((row) => ({
+    cuisine: row.cuisine,
+    count: row.count + (live.get(row.cuisine) ?? 0),
+  }));
+
+  for (const [cuisine, count] of live) {
+    if (!rows.some((row) => row.cuisine === cuisine)) {
+      rows.push({ cuisine, count });
+    }
+  }
+
+  return rows;
 }
 
 function readDate(value: string | string[] | undefined) {

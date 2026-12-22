@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { LanguageSwitch } from "@/components/language-switch";
 import { Logo } from "@/components/logo";
+import { NotificationBell } from "@/components/notification-bell";
 import { SiteNav } from "@/components/site-nav";
 import { getProfile } from "@/lib/auth";
 import { getAccountLinks } from "@/lib/account-nav";
@@ -33,7 +34,10 @@ async function HeaderNav() {
 
   return (
     <HeaderShell>
-      <SiteNav links={links} showSignOut={profile !== null} />
+      <div className="flex flex-wrap items-center justify-end gap-1">
+        {profile ? <NotificationBell /> : null}
+        <SiteNav links={links} showSignOut={profile !== null} />
+      </div>
     </HeaderShell>
   );
 }

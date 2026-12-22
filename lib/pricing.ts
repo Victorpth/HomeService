@@ -14,3 +14,16 @@ export function euroLabel(amount: number, locale = "en") {
 export function euroRangeLabel(minPrice: number, maxPrice: number, locale = "en") {
   return locale === "zh" ? `${minPrice}–${maxPrice} 欧元` : `${minPrice}–${maxPrice} EUR`;
 }
+
+export function yuanLabel(amountEur: number, rate: number, locale = "en") {
+  const yuan = Math.round(amountEur * rate);
+  return locale === "zh" ? `约 ${yuan} 元` : `about ${yuan} CNY`;
+}
+
+export function priceWithYuan(eurLabel: string, amountEur: number, rate: number | null, locale = "en") {
+  if (!rate) {
+    return eurLabel;
+  }
+
+  return `${eurLabel} · ${yuanLabel(amountEur, rate, locale)}`;
+}

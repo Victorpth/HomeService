@@ -24,7 +24,7 @@ export async function DashboardPanel({
   const copy = getCopy(locale);
   const params = await searchParams;
   const range = readDashboardRange(params.from, params.to);
-  const dashboard = readAdminDashboard(range.from, range.to);
+  const dashboard = await readAdminDashboard(range.from, range.to);
 
   return (
     <section className="flex flex-col gap-4">

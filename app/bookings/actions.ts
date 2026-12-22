@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 
+import { verifyBookingAddress } from "@/lib/address-api";
 import { getLiveAccount } from "@/lib/auth";
 import { parisDateTimeToIso } from "@/lib/bookings";
 import { isUuid } from "@/lib/cook-profile";
@@ -64,6 +65,22 @@ export async function createBooking(
   }
 
   const supabase = await createClient();
+  const { data: cook } = await supabase.from("cooks").select("zone").eq("id", cookId).maybeSingle();
+  if (!cook || typeof cook.zone !== "string") {
+    return { message: copy.errors.cookUnavailable };
+  }
+
+  const checked = await verifyBookingAddress(address, cook.zone);
+  if (checked.status === "unavailable") {
+    return { message: copy.errors.addressCheckFailed };
+  }
+  if (checked.status === "wrong-city") {
+    return { message: copy.errors.addressCity };
+  }
+  if (checked.status !== "ok") {
+    return { message: copy.errors.addressUnknown };
+  }
+
   const { error } = await supabase.from("bookings").insert({
     host_id: account.profile.id,
     cook_id: cookId,
@@ -71,7 +88,7 @@ export async function createBooking(
     starts_at: startsAt,
     guests,
     service,
-    address,
+    address: checked.label,
     note,
     client_request_id: requestId,
   });
