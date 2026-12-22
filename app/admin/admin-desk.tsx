@@ -4,6 +4,10 @@ import { surfaceClassName } from "@/components/styles";
 import { requireRole } from "@/lib/auth";
 import { readAdminDesk } from "@/lib/admin-desk";
 import { formatWhen } from "@/lib/bookings";
+import { fill } from "@/lib/i18n/config";
+import { getCopy, roleLabel } from "@/lib/i18n/copy";
+import { getLocale } from "@/lib/i18n/get-locale";
+import { euroLabel } from "@/lib/pricing";
 
 export async function AdminDesk() {
   const result = await requireRole("admin");
@@ -12,30 +16,30 @@ export async function AdminDesk() {
     return null;
   }
 
+  const locale = await getLocale();
+  const copy = getCopy(locale);
   const desk = await readAdminDesk();
 
   if (!desk) {
-    return <p>We could not load the admin desk.</p>;
+    return <p>{copy.couldNotLoadDesk}</p>;
   }
 
   return (
     <div className="flex flex-col gap-8">
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Hosts" value={String(desk.hosts)} />
-        <Stat label="Cooks" value={String(desk.cooks)} featured />
-        <Stat label="Applications waiting" value={String(desk.pending)} />
-        <Stat label="Commission kept" value={`${desk.commission} EUR`} />
+        <Stat label={copy.hosts} value={String(desk.hosts)} />
+        <Stat label={copy.cooks} value={String(desk.cooks)} featured />
+        <Stat label={copy.applicationsWaiting} value={String(desk.pending)} />
+        <Stat label={copy.commissionKept} value={euroLabel(desk.commission, locale)} />
       </section>
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <h2 className="text-xl font-semibold text-navy">Reports</h2>
-          <p className="text-sm text-muted">
-            These cooks are on the homepage. Suspending one removes them from search.
-          </p>
+          <h2 className="text-xl font-semibold text-navy">{copy.reports}</h2>
+          <p className="text-sm text-muted">{copy.reportsBody}</p>
         </div>
         {desk.reports.length === 0 ? (
-          <p>No reports yet.</p>
+          <p>{copy.noReports}</p>
         ) : (
           <ul className="grid gap-3">
             {desk.reports.map((report) => (
@@ -45,14 +49,14 @@ export async function AdminDesk() {
                     <p className="font-semibold text-navy">
                       {report.targetName}
                       <span className="ml-2 text-xs font-medium tracking-wide text-muted uppercase">
-                        {report.targetRole}
+                        {roleLabel(copy, report.targetRole)}
                       </span>
                     </p>
                     <p className="text-sm text-muted">
-                      Reported by {report.reporterName} · {formatWhen(report.createdAt)}
+                      {fill(copy.reportedBy, { name: report.reporterName, when: formatWhen(report.createdAt, locale) })}
                     </p>
                   </div>
-                  {report.suspended ? <Pill>Suspended</Pill> : null}
+                  {report.suspended ? <Pill>{copy.suspended}</Pill> : null}
                 </div>
                 <p className="text-sm leading-6 text-ink">{report.reason}</p>
                 <SuspendForm
@@ -69,13 +73,11 @@ export async function AdminDesk() {
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <h2 className="text-xl font-semibold text-navy">Reviews</h2>
-          <p className="text-sm text-muted">
-            A hidden comment stays off the cook’s public page. You can show it again.
-          </p>
+          <h2 className="text-xl font-semibold text-navy">{copy.reviews}</h2>
+          <p className="text-sm text-muted">{copy.reviewsAdminBody}</p>
         </div>
         {desk.reviews.length === 0 ? (
-          <p>No reviews yet.</p>
+          <p>{copy.noReviews}</p>
         ) : (
           <ul className="grid gap-3">
             {desk.reviews.map((review) => (
@@ -84,12 +86,12 @@ export async function AdminDesk() {
                   <div className="flex flex-col gap-1">
                     <p className="font-semibold text-navy">{review.cookName}</p>
                     <p className="text-sm text-muted">
-                      {review.hostName} · {formatWhen(review.createdAt)}
+                      {review.hostName} · {formatWhen(review.createdAt, locale)}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
                     <Stars value={review.rating} />
-                    {review.status === "hidden" ? <Pill>Hidden</Pill> : null}
+                    {review.status === "hidden" ? <Pill>{copy.hidden}</Pill> : null}
                   </div>
                 </div>
                 <p className="text-sm leading-6 text-ink">{review.comment}</p>

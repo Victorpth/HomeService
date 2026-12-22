@@ -7,6 +7,7 @@ import { requireRole } from "@/lib/auth";
 import { ownsStoragePath } from "@/lib/cook-application";
 import { isUuid, maxDishes } from "@/lib/cook-profile";
 import { isStoredImage } from "@/lib/stored-photo";
+import { serverCopy } from "@/lib/i18n/server-copy";
 import { createClient } from "@/lib/supabase/server";
 import {
   validateCookProfileFields,
@@ -46,20 +47,21 @@ export async function updateCookProfile(
   _state: ProfileState | null,
   formData: FormData,
 ): Promise<ProfileState> {
+  const copy = await serverCopy();
   const profile = await requireCook();
 
   if (!profile) {
-    return { message: "We could not find your profile." };
+    return { message: copy.missingProfile };
   }
 
-  const validated = validateCookProfileFields(formData);
+  const validated = validateCookProfileFields(formData, copy.errors);
   const photoPaths = readPaths(formData);
   const fieldErrors = { ...validated.fieldErrors };
 
   if (photoPaths.length < 1 || photoPaths.length > 3) {
-    fieldErrors.photos = "Keep 1 to 3 photos.";
+    fieldErrors.photos = copy.keepPhotos;
   } else if (photoPaths.some((path) => !ownsStoragePath(path, profile.id))) {
-    fieldErrors.photos = "Use photos from your account.";
+    fieldErrors.photos = copy.errors.ownPhotos;
   }
 
   if (!validated.profile || Object.keys(fieldErrors).length > 0) {
@@ -68,7 +70,7 @@ export async function updateCookProfile(
 
   for (const path of photoPaths) {
     if (!(await isStoredImage("cook-photos", path, profile.id))) {
-      return { fieldErrors: { photos: "Use JPEG, PNG, or WebP photos under 5 MB." } };
+      return { fieldErrors: { photos: copy.errors.photoType } };
     }
   }
 
@@ -87,7 +89,7 @@ export async function updateCookProfile(
     .select("id");
 
   if (error || !saved || saved.length === 0) {
-    return { message: "Could not save your profile. Try again." };
+    return { message: copy.errors.saveProfile };
   }
 
   refresh();
@@ -98,13 +100,14 @@ export async function createDish(
   _state: DishState | null,
   formData: FormData,
 ): Promise<DishState> {
+  const copy = await serverCopy();
   const profile = await requireCook();
 
   if (!profile) {
-    return { message: "We could not find your profile." };
+    return { message: copy.missingProfile };
   }
 
-  const validated = validateDishFields(formData);
+  const validated = validateDishFields(formData, copy.errors);
   const photoPath = readPaths(formData)[0];
 
   if (!validated.dish) {
@@ -112,11 +115,11 @@ export async function createDish(
   }
 
   if (!photoPath || !ownsStoragePath(photoPath, profile.id)) {
-    return { fieldErrors: { ...validated.fieldErrors, photo: "Add a photo." } };
+    return { fieldErrors: { ...validated.fieldErrors, photo: copy.addPhotoRequired } };
   }
 
   if (!(await isStoredImage("dish-photos", photoPath, profile.id))) {
-    return { fieldErrors: { photo: "Use a JPEG, PNG, or WebP photo under 5 MB." } };
+    return { fieldErrors: { photo: copy.errors.photoTypeOne } };
   }
 
   const supabase = await createClient();
@@ -126,11 +129,11 @@ export async function createDish(
     .eq("cook_id", profile.id);
 
   if (countError) {
-    return { message: "Could not add this dish. Try again." };
+    return { message: copy.errors.addDish };
   }
 
   if ((count ?? 0) >= maxDishes) {
-    return { message: "You can add up to 40 dishes." };
+    return { message: copy.errors.maxDishes };
   }
 
   const { error } = await supabase.from("dishes").insert({
@@ -142,10 +145,10 @@ export async function createDish(
 
   if (error) {
     if (error.message.includes("too many dishes")) {
-      return { message: "You can add up to 40 dishes." };
+      return { message: copy.errors.maxDishes };
     }
 
-    return { message: "Could not add this dish. Try again." };
+    return { message: copy.errors.addDish };
   }
 
   refresh();
@@ -156,18 +159,19 @@ export async function updateDish(
   _state: DishState | null,
   formData: FormData,
 ): Promise<DishState> {
+  const copy = await serverCopy();
   const profile = await requireCook();
 
   if (!profile) {
-    return { message: "We could not find your profile." };
+    return { message: copy.missingProfile };
   }
 
   const dishId = formData.get("dishId");
-  const validated = validateDishFields(formData);
+  const validated = validateDishFields(formData, copy.errors);
   const photoPath = readPaths(formData)[0];
 
   if (typeof dishId !== "string" || !isUuid(dishId)) {
-    return { message: "Could not save this dish. Try again." };
+    return { message: copy.errors.saveDish };
   }
 
   if (!validated.dish) {
@@ -175,11 +179,11 @@ export async function updateDish(
   }
 
   if (!photoPath || !ownsStoragePath(photoPath, profile.id)) {
-    return { fieldErrors: { ...validated.fieldErrors, photo: "Add a photo." } };
+    return { fieldErrors: { ...validated.fieldErrors, photo: copy.addPhotoRequired } };
   }
 
   if (!(await isStoredImage("dish-photos", photoPath, profile.id))) {
-    return { fieldErrors: { photo: "Use a JPEG, PNG, or WebP photo under 5 MB." } };
+    return { fieldErrors: { photo: copy.errors.photoTypeOne } };
   }
 
   const supabase = await createClient();
@@ -191,7 +195,7 @@ export async function updateDish(
     .maybeSingle();
 
   if (existingError || !existing || typeof existing.photo_path !== "string") {
-    return { message: "Could not save this dish. Try again." };
+    return { message: copy.errors.saveDish };
   }
 
   const { data: saved, error } = await supabase
@@ -206,7 +210,7 @@ export async function updateDish(
     .select("id");
 
   if (error || !saved || saved.length === 0) {
-    return { message: "Could not save this dish. Try again." };
+    return { message: copy.errors.saveDish };
   }
 
   if (existing.photo_path !== photoPath) {

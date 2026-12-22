@@ -7,6 +7,9 @@ import { secondaryButtonClassName, surfaceClassName, textLinkClassName, primaryB
 import { requireRole } from "@/lib/auth";
 import { storagePublicUrl } from "@/lib/cook-application";
 import { dishPageSize, readCookProfile, readDish, readPage } from "@/lib/cook-profile";
+import { getCopy } from "@/lib/i18n/copy";
+import { getLocale } from "@/lib/i18n/get-locale";
+import { euroLabel } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
 
 export async function CookStudio({
@@ -20,6 +23,8 @@ export async function CookStudio({
     return null;
   }
 
+  const locale = await getLocale();
+  const copy = getCopy(locale);
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("cooks")
@@ -28,25 +33,22 @@ export async function CookStudio({
     .maybeSingle();
 
   if (error) {
-    return <p>We could not load your profile.</p>;
+    return <p>{copy.couldNotLoadProfile}</p>;
   }
 
   const profile = data ? readCookProfile(data) : null;
 
   if (data && !profile) {
-    return <p>We could not load your profile.</p>;
+    return <p>{copy.couldNotLoadProfile}</p>;
   }
 
   if (!profile) {
     return (
       <section className={`flex flex-col gap-3 ${surfaceClassName} p-6`}>
-        <h2 className="text-xl font-semibold text-navy">Your profile is not ready</h2>
-        <p>
-          Your cook profile is created when an admin approves your application. Until
-          then, it is not shown publicly.
-        </p>
+        <h2 className="text-xl font-semibold text-navy">{copy.profileNotReady}</h2>
+        <p>{copy.profileNotReadyBody}</p>
         <Link href="/apply" className={`${primaryButtonClassName} w-fit`}>
-          Complete your application
+          {copy.completeApplication}
         </Link>
       </section>
     );
@@ -70,7 +72,7 @@ export async function CookStudio({
     .range(from, from + dishPageSize - 1);
 
   if (dishError) {
-    return <p>We could not load your dishes.</p>;
+    return <p>{copy.couldNotLoadDishes}</p>;
   }
 
   const dishes = (dishRows ?? []).flatMap((row) => {
@@ -84,19 +86,19 @@ export async function CookStudio({
     <div className="flex flex-col gap-10">
       <section className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h2 className="text-xl font-semibold text-navy">Your profile</h2>
+          <h2 className="text-xl font-semibold text-navy">{copy.yourProfile}</h2>
           <Link href={`/cooks/${profile.id}`} className={`text-sm ${textLinkClassName}`}>
-            View public profile
+            {copy.viewPublicProfile}
           </Link>
         </div>
         <ProfileForm key={profile.photoPaths.join("|")} profile={profile} photos={photos} />
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold text-navy">Your dishes</h2>
+        <h2 className="text-xl font-semibold text-navy">{copy.yourDishes}</h2>
         <AddDishForm dishCount={total} />
         {dishes.length === 0 ? (
-          <p>{page === 1 ? "No dishes yet." : "No dishes on this page."}</p>
+          <p>{page === 1 ? copy.noDishes : copy.noDishesPage}</p>
         ) : (
           <div className="flex flex-col gap-4">
             {dishes.map((dish) => {
@@ -115,12 +117,12 @@ export async function CookStudio({
                       className="aspect-video w-full rounded-lg object-cover sm:max-w-xs"
                     />
                   ) : null}
-                  <p className="text-sm font-medium text-copper">{dish.priceEur} EUR</p>
+                  <p className="text-sm font-medium text-copper">{euroLabel(dish.priceEur, locale)}</p>
                   <EditDishForm dish={dish} />
                   <form action={deleteDish}>
                     <input type="hidden" name="dishId" value={dish.id} />
                     <button type="submit" className={secondaryButtonClassName}>
-                      Delete dish
+                      {copy.deleteDish}
                     </button>
                   </form>
                 </article>
@@ -135,12 +137,12 @@ export async function CookStudio({
                 href={page === 2 ? "/cook" : `/cook?page=${page - 1}`}
                 className={textLinkClassName}
               >
-                Previous
+                {copy.previous}
               </Link>
             ) : null}
             {hasNext ? (
               <Link href={`/cook?page=${page + 1}`} className={textLinkClassName}>
-                Next
+                {copy.next}
               </Link>
             ) : null}
           </div>

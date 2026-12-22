@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { useI18n } from "@/components/i18n/locale-provider";
 import { CookCard } from "@/components/home/cook-card";
 import { CookSearch } from "@/components/home/cook-search";
 import { primaryButtonClassName } from "@/components/styles";
 import { availablePath, defaultCookFilters, resolveFilters, type CookFilters } from "@/lib/cook-filters";
+import { fill } from "@/lib/i18n/config";
+import { cityLabel } from "@/lib/i18n/copy";
 import { sampleZones, topCooksInCity } from "@/lib/sample-cooks";
 
 export function CookShowcase({
@@ -20,12 +23,13 @@ export function CookShowcase({
   city: string;
   hiddenIds: readonly string[];
 }) {
+  const { copy } = useI18n();
   const [filters, setFilters] = useState<CookFilters>({ ...defaultCookFilters, zone: city });
   const { active, unavailable, matches } = resolveFilters(filters, today, hiddenIds);
   const weekly = topCooksInCity(city, 4, hiddenIds);
   const featured = weekly[0];
   const resultLabel =
-    matches.length === 1 ? "See 1 available cook" : `See ${matches.length} available cooks`;
+    matches.length === 1 ? copy.seeOneCook : fill(copy.seeCooks, { count: matches.length });
 
   function changeFilters(next: CookFilters) {
     setFilters(resolveFilters(next, today, hiddenIds).active);
@@ -38,10 +42,8 @@ export function CookShowcase({
           <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="flex max-w-xl flex-col gap-8">
               <div className="flex flex-col gap-4">
-                <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">
-                  Homemade meals, served at your table
-                </h1>
-                <p className="text-lg text-paper/80">A cook comes to your home. You stay with your guests.</p>
+                <h1 className="whitespace-pre-line text-4xl font-semibold tracking-tight sm:text-6xl">{copy.heroTitle}</h1>
+                <p className="text-lg text-paper/80">{copy.heroBody}</p>
               </div>
               <div className="flex flex-wrap gap-3">
                 {links.map((link, index) => (
@@ -59,10 +61,8 @@ export function CookShowcase({
                 ))}
               </div>
               <div className="flex flex-col gap-2">
-                <h2 className="text-2xl font-semibold tracking-tight">Cooks for your table</h2>
-                <p className="text-sm leading-6 text-paper/75">
-                  Set the filters, then open the cooks who are free that day.
-                </p>
+                <h2 className="text-2xl font-semibold tracking-tight">{copy.cooksForTable}</h2>
+                <p className="text-sm leading-6 text-paper/75">{copy.cooksForTableBody}</p>
               </div>
             </div>
             {featured ? <CookCard cook={featured} priority /> : null}
@@ -74,7 +74,7 @@ export function CookShowcase({
             matchCount={matches.length}
             onChange={changeFilters}
             onClear={() => changeFilters(defaultCookFilters)}
-            description="Cuisine, city, price, and a date. Then open the list."
+            description={copy.searchHomeBody}
             cta={
               <Link href={availablePath(active)} className={`${primaryButtonClassName} w-full sm:w-fit`}>
                 {resultLabel}
@@ -87,13 +87,13 @@ export function CookShowcase({
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-14">
         <div className="flex flex-col gap-4">
           <div className="flex max-w-xl flex-col gap-2">
-            <h2 className="text-3xl font-semibold tracking-tight text-navy">Top cooks this week</h2>
+            <h2 className="text-3xl font-semibold tracking-tight text-navy">{copy.topCooks}</h2>
             <span className="h-0.5 w-10 bg-copper" aria-hidden="true" />
             <p className="text-sm leading-6 text-muted">
-              The four highest rated cooks in {city}. They come to your home anywhere in the city.
+              {fill(copy.topCooksBody, { city: cityLabel(copy, city) })}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="City">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={copy.city}>
             {sampleZones.map((zone) => {
               const selected = zone === city;
               return (
@@ -108,7 +108,7 @@ export function CookShowcase({
                       : "border border-navy/15 bg-white text-navy transition duration-200 hover:border-navy"
                   }`}
                 >
-                  {zone}
+                  {cityLabel(copy, zone)}
                 </Link>
               );
             })}

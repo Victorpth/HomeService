@@ -70,8 +70,8 @@ export function serviceLabel(service: BookingService) {
   return bookingServices.find((item) => item.value === service)?.label ?? service;
 }
 
-export function formatWhen(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
+export function formatWhen(value: string, locale = "en") {
+  return new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Europe/Paris",
@@ -81,6 +81,15 @@ export function formatWhen(value: string) {
 export function formatWeekLabel(start: string) {
   const [year, month, day] = start.split("-").map(Number);
   return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+export function formatWeekLabelFor(start: string, locale = "en") {
+  const [year, month, day] = start.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-GB", {
     day: "numeric",
     month: "short",
     timeZone: "UTC",

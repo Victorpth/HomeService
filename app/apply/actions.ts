@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { getLiveAccount, roleHome } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { serverCopy } from "@/lib/i18n/server-copy";
 import { createClient } from "@/lib/supabase/server";
 import {
   validateApplication,
@@ -43,6 +44,7 @@ export async function applyToCook(
   _state: ApplyState | null,
   formData: FormData,
 ): Promise<ApplyState> {
+  const copy = await serverCopy();
   const account = await getLiveAccount();
 
   if (account.status === "anonymous") {
@@ -50,7 +52,7 @@ export async function applyToCook(
   }
 
   if (account.status === "missing") {
-    return { message: "We could not find your profile." };
+    return { message: copy.missingProfile };
   }
 
   if (account.profile.role === "admin") {
@@ -73,7 +75,7 @@ export async function applyToCook(
     redirect(roleHome(account.profile.role));
   }
 
-  const validated = await validateApplication(formData);
+  const validated = await validateApplication(formData, copy.errors);
   if (!validated.application || Object.keys(validated.fieldErrors).length > 0) {
     return { fieldErrors: validated.fieldErrors };
   }
@@ -86,11 +88,11 @@ export async function applyToCook(
     .maybeSingle();
 
   if (pendingError) {
-    return { message: "Could not send your application. Try again." };
+    return { message: copy.errors.applyFailed };
   }
 
   if (pending) {
-    return { message: "You already have an application waiting for review." };
+    return { message: copy.errors.applyPending };
   }
 
   const application = validated.application;
@@ -107,7 +109,7 @@ export async function applyToCook(
 
     if (error) {
       await removeUploaded(uploaded);
-      return { message: "Could not upload your photos. Try again." };
+      return { message: copy.errors.uploadPhotos };
     }
 
     uploaded.push({ bucket: photoBucket, path });
@@ -124,7 +126,7 @@ export async function applyToCook(
 
   if (cvError) {
     await removeUploaded(uploaded);
-    return { message: "Could not upload your CV. Try again." };
+    return { message: copy.errors.uploadCv };
   }
 
   uploaded.push({ bucket: cvBucket, path: cvPath });
@@ -146,10 +148,10 @@ export async function applyToCook(
     await removeUploaded(uploaded);
 
     if (insertError.code === "23505") {
-      return { message: "You already have an application waiting for review." };
+      return { message: copy.errors.applyPending };
     }
 
-    return { message: "Could not send your application. Try again." };
+    return { message: copy.errors.applyFailed };
   }
 
   refresh();

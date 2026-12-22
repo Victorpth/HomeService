@@ -7,6 +7,7 @@ import {
   unavailableDateKeys,
   type SampleCook,
 } from "@/lib/sample-cooks";
+import { cuisineSearchText } from "@/lib/i18n/samples-zh";
 
 export type CookFilters = {
   cuisine: string;
@@ -39,7 +40,11 @@ export function filtersAreDefault(filters: CookFilters) {
 export function cookMatches(cook: SampleCook, filters: CookFilters, today: string) {
   const cuisine = filters.cuisine.trim().toLowerCase();
 
-  if (cuisine !== "any" && !cook.cuisine.toLowerCase().includes(cuisine)) {
+  if (
+    cuisine !== "any" &&
+    !cook.cuisine.toLowerCase().includes(cuisine) &&
+    !cuisineSearchText(cook.cuisine).toLowerCase().includes(cuisine)
+  ) {
     return false;
   }
 

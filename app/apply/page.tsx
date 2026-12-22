@@ -4,11 +4,14 @@ import { Suspense } from "react";
 import { signOut } from "@/app/actions/sign-out";
 import { ApplyForm } from "@/app/apply/apply-form";
 import { ApplicationSummary } from "@/components/application-summary";
+import { LoadingText } from "@/components/loading-text";
 import { PageHeader, PageMain } from "@/components/page-header";
 import { primaryButtonClassName, surfaceClassName } from "@/components/styles";
 import { getLiveAccount, roleHome } from "@/lib/auth";
 import { readCookApplication } from "@/lib/cook-application";
 import { signCvUrl } from "@/lib/cv-url";
+import { getCopy } from "@/lib/i18n/copy";
+import { getLocale } from "@/lib/i18n/get-locale";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
@@ -18,7 +21,7 @@ export const metadata = {
 export default function ApplyPage() {
   return (
     <PageMain width="xl">
-      <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<LoadingText />}>
         <ApplyPanel />
       </Suspense>
     </PageMain>
@@ -26,6 +29,7 @@ export default function ApplyPage() {
 }
 
 async function ApplyPanel() {
+  const copy = getCopy(await getLocale());
   const account = await getLiveAccount();
 
   if (account.status === "anonymous") {
@@ -35,10 +39,10 @@ async function ApplyPanel() {
   if (account.status === "missing") {
     return (
       <div className={`flex flex-col gap-4 ${surfaceClassName} p-6`}>
-        <p>We could not find your profile.</p>
+        <p>{copy.missingProfile}</p>
         <form action={signOut}>
           <button type="submit" className={primaryButtonClassName}>
-            Sign out
+            {copy.signOut}
           </button>
         </form>
       </div>
@@ -79,8 +83,8 @@ async function ApplyPanel() {
   if (error) {
     return (
       <>
-        <PageHeader title="Apply to cook" backHref={backHref} backLabel="Back to my page" />
-        <p>We could not load your application.</p>
+        <PageHeader title={copy.applyTitle} backHref={backHref} backLabel={copy.backToPage} />
+        <p>{copy.couldNotLoadApplication}</p>
       </>
     );
   }
@@ -90,8 +94,8 @@ async function ApplyPanel() {
   if (data && !application) {
     return (
       <>
-        <PageHeader title="Apply to cook" backHref={backHref} backLabel="Back to my page" />
-        <p>We could not load your application.</p>
+        <PageHeader title={copy.applyTitle} backHref={backHref} backLabel={copy.backToPage} />
+        <p>{copy.couldNotLoadApplication}</p>
       </>
     );
   }
@@ -100,7 +104,7 @@ async function ApplyPanel() {
     const cvUrl = await signCvUrl(application.cvPath);
     return (
       <>
-        <PageHeader title="Apply to cook" backHref={backHref} backLabel="Back to my page" />
+        <PageHeader title={copy.applyTitle} backHref={backHref} backLabel={copy.backToPage} />
         <ApplicationSummary application={application} cvUrl={cvUrl} />
       </>
     );
@@ -108,11 +112,11 @@ async function ApplyPanel() {
 
   return (
     <>
-      <PageHeader title="Apply to cook" backHref={backHref} backLabel="Back to my page" />
+      <PageHeader title={copy.applyTitle} backHref={backHref} backLabel={copy.backToPage} />
       <div className="flex flex-col gap-6">
         {application?.status === "rejected" ? (
           <p className={`${surfaceClassName} p-5 text-sm`}>
-            Your last application was rejected. You can send a new one.
+            {copy.rejectedApplication}
           </p>
         ) : null}
         <ApplyForm />

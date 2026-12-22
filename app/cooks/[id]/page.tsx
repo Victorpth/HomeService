@@ -4,13 +4,17 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { RequestForm } from "@/components/bookings/request-form";
+import { LoadingText } from "@/components/loading-text";
 import { PageHeader, PageMain } from "@/components/page-header";
 import { Stars } from "@/components/rating";
 import { surfaceClassName, textLinkClassName } from "@/components/styles";
 import { getLiveAccount } from "@/lib/auth";
 import { dateKeyInParis } from "@/lib/calendar";
-import { cuisineLabel, storagePublicUrl } from "@/lib/cook-application";
+import { storagePublicUrl } from "@/lib/cook-application";
 import { dishPageSize, isUuid, readCookProfile, readDish, readPage } from "@/lib/cook-profile";
+import { fill } from "@/lib/i18n/config";
+import { cuisineLabelFor, getCopy } from "@/lib/i18n/copy";
+import { getLocale } from "@/lib/i18n/get-locale";
 import { forFourLabel } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
 
@@ -23,7 +27,7 @@ export default function PublicCookPage({
 }) {
   return (
     <PageMain width="3xl">
-      <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<LoadingText />}>
         <PublicCook params={params} searchParams={searchParams} />
       </Suspense>
     </PageMain>
@@ -44,6 +48,8 @@ async function PublicCook({
   }
 
   await connection();
+  const locale = await getLocale();
+  const copy = getCopy(locale);
   const today = dateKeyInParis();
   const account = await getLiveAccount();
 
@@ -56,7 +62,7 @@ async function PublicCook({
   const profile = data ? readCookProfile(data) : null;
 
   if (error) {
-    return <p>We could not load this cook.</p>;
+    return <p>{copy.couldNotLoadCook}</p>;
   }
 
   if (!profile) {
@@ -80,7 +86,7 @@ async function PublicCook({
   const reviews = readCookReviews(reviewsResult.data);
 
   if (dishError || reviewsResult.error || !reviews) {
-    return <p>We could not load this cook.</p>;
+    return <p>{copy.couldNotLoadCook}</p>;
   }
 
   const dishes = (dishRows ?? []).flatMap((row) => {
@@ -109,29 +115,29 @@ async function PublicCook({
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title={profile.fullName} description={cuisineLabel(profile.cuisineOrigin)} />
+      <PageHeader title={profile.fullName} description={cuisineLabelFor(copy, profile.cuisineOrigin)} />
       <p className="text-sm text-muted">{profile.zone}</p>
-      <p className="text-sm font-medium text-copper">{forFourLabel(profile.basePriceEur)}</p>
+      <p className="text-sm font-medium text-copper">{forFourLabel(profile.basePriceEur, locale)}</p>
       <p className="whitespace-pre-wrap">{profile.bio}</p>
       <p>{profile.specialties}</p>
       {account.status === "ok" && account.profile.role === "host" ? (
         <RequestForm cookId={profile.id} today={today} dishes={menu} />
       ) : account.status === "anonymous" ? (
         <section className={`flex flex-col gap-3 ${surfaceClassName} p-6`}>
-          <h2 className="text-xl font-semibold text-navy">Request this cook</h2>
+          <h2 className="text-xl font-semibold text-navy">{copy.requestThisCook}</h2>
           <Link href="/login" className={`text-sm ${textLinkClassName}`}>
-            Log in as a host to request this cook.
+            {copy.loginHostRequest}
           </Link>
         </section>
       ) : account.status === "ok" && account.profile.id === profile.id ? (
-        <p className="text-sm text-muted">Hosts request you from this page.</p>
+        <p className="text-sm text-muted">{copy.hostsRequestYou}</p>
       ) : (
-        <p className="text-sm text-muted">Only a host can request a cook.</p>
+        <p className="text-sm text-muted">{copy.onlyHost}</p>
       )}
       <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold text-navy">Reviews</h2>
+        <h2 className="text-xl font-semibold text-navy">{copy.reviews}</h2>
         {reviews.length === 0 ? (
-          <p>No reviews yet.</p>
+          <p>{copy.noReviews}</p>
         ) : (
           <ul className="grid gap-3">
             {reviews.map((review) => (
@@ -150,7 +156,7 @@ async function PublicCook({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={url}
-                alt={`Photo ${index + 1}`}
+                alt={fill(copy.photoN, { n: index + 1 })}
                 className="aspect-square w-full rounded-lg object-cover"
               />
             </li>
@@ -158,9 +164,9 @@ async function PublicCook({
         </ul>
       ) : null}
       <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold text-navy">Dishes</h2>
+        <h2 className="text-xl font-semibold text-navy">{copy.dishes}</h2>
         {dishes.length === 0 ? (
-          <p>{page === 1 ? "No dishes yet." : "No dishes on this page."}</p>
+          <p>{page === 1 ? copy.noDishes : copy.noDishesPage}</p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2">
             {dishes.map((dish) => {
@@ -180,7 +186,7 @@ async function PublicCook({
                     />
                   ) : null}
                   <h3 className="text-lg font-semibold text-navy">{dish.name}</h3>
-                  <p className="text-sm font-medium text-copper">{forFourLabel(dish.priceEur)}</p>
+                  <p className="text-sm font-medium text-copper">{forFourLabel(dish.priceEur, locale)}</p>
                 </li>
               );
             })}
@@ -193,7 +199,7 @@ async function PublicCook({
                 href={page === 2 ? `/cooks/${profile.id}` : `/cooks/${profile.id}?page=${page - 1}`}
                 className={textLinkClassName}
               >
-                Previous
+                {copy.previous}
               </Link>
             ) : null}
             {hasNext ? (
@@ -201,7 +207,7 @@ async function PublicCook({
                 href={`/cooks/${profile.id}?page=${page + 1}`}
                 className={textLinkClassName}
               >
-                Next
+                {copy.next}
               </Link>
             ) : null}
           </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { useI18n } from "@/components/i18n/locale-provider";
 import {
   addMonthsKey,
   daysInMonth,
@@ -9,8 +10,6 @@ import {
   formatWeekdayKey,
   monthKeyFromDate,
 } from "@/lib/calendar";
-
-const weekdays = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
 export function MonthCalendar({
   today,
@@ -25,6 +24,7 @@ export function MonthCalendar({
   onChange: (date: string) => void;
   legend: string;
 }) {
+  const { locale, copy } = useI18n();
   const [visibleMonth, setVisibleMonth] = useState(monthKeyFromDate(value ?? today));
   const lastMonth = addMonthsKey(monthKeyFromDate(today), 3);
   const cells = daysInMonth(visibleMonth);
@@ -35,14 +35,14 @@ export function MonthCalendar({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-base font-semibold text-navy">{formatMonthKey(visibleMonth)}</p>
+        <p className="text-base font-semibold text-navy">{formatMonthKey(visibleMonth, locale)}</p>
         <div className="flex gap-2">
           <button
             type="button"
             className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-navy/15 text-lg text-navy disabled:opacity-30"
             onClick={() => setVisibleMonth(addMonthsKey(visibleMonth, -1))}
             disabled={atStart}
-            aria-label="Previous month"
+            aria-label={copy.previousMonth}
           >
             ‹
           </button>
@@ -51,14 +51,14 @@ export function MonthCalendar({
             className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-navy/15 text-lg text-navy disabled:opacity-30"
             onClick={() => setVisibleMonth(addMonthsKey(visibleMonth, 1))}
             disabled={atEnd}
-            aria-label="Next month"
+            aria-label={copy.nextMonth}
           >
             ›
           </button>
         </div>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted">
-        {weekdays.map((day) => (
+        {copy.weekdays.map((day) => (
           <span key={day} className="flex h-8 items-center justify-center">
             {day}
           </span>
@@ -73,7 +73,7 @@ export function MonthCalendar({
           const past = date < today;
           const booked = blocked.has(date);
           const selected = date === value;
-          const label = formatWeekdayKey(date);
+          const label = formatWeekdayKey(date, locale);
 
           return (
             <button
@@ -81,7 +81,7 @@ export function MonthCalendar({
               type="button"
               aria-disabled={past || booked}
               aria-pressed={selected}
-              aria-label={booked ? `${label}, unavailable` : past ? `${label}, past` : label}
+              aria-label={booked ? `${label}, ${copy.unavailable}` : past ? `${label}, ${copy.past}` : label}
               onClick={() => {
                 if (!past && !booked) {
                   onChange(date);

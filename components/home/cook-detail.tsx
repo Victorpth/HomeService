@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { useI18n } from "@/components/i18n/locale-provider";
 import { BookingPanel, type BookingViewer } from "@/components/home/booking-panel";
 import { DishGallery } from "@/components/home/dish-gallery";
 import { Stars } from "@/components/rating";
 import { surfaceClassName, textLinkClassName } from "@/components/styles";
+import { fill } from "@/lib/i18n/config";
+import { cityLabel, cuisineLabelFor } from "@/lib/i18n/copy";
+import { localizeCook, localizeReview } from "@/lib/i18n/samples-zh";
 import { reviewsForCook, type SampleCook } from "@/lib/sample-cooks";
 import { forFourLabel } from "@/lib/pricing";
 
@@ -19,46 +23,48 @@ export function CookDetail({
   cook: SampleCook;
   viewer: BookingViewer;
 }) {
-  const reviews = reviewsForCook(cook.id);
-  const [dish, setDish] = useState(cook.dishes[0]?.name ?? "");
+  const { locale, copy } = useI18n();
+  const shown = localizeCook(cook, locale);
+  const reviews = reviewsForCook(cook.id).map((review) => localizeReview(review, locale));
+  const [dish, setDish] = useState(shown.dishes[0]?.name ?? "");
   const index = Math.max(
     0,
-    cook.dishes.findIndex((item) => item.name === dish),
+    shown.dishes.findIndex((item) => item.name === dish),
   );
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
       <Link href="/available" className={textLinkClassName}>
-        Available cooks
+        {copy.availableCooks}
       </Link>
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <h1 className="text-4xl font-semibold tracking-tight text-navy">{cook.name}</h1>
             <p className="text-sm text-muted">
-              {cook.cuisine} · Comes to homes in {cook.zone}
+              {cuisineLabelFor(copy, cook.cuisine)} · {fill(copy.comesTo, { city: cityLabel(copy, cook.zone) })}
             </p>
             <p className="text-sm text-ink">
-              {cook.rating.toFixed(1)} average · {cook.completedOrders} meals cooked
+              {fill(copy.ratingLine, { rating: cook.rating.toFixed(1), count: cook.completedOrders })}
             </p>
-            <p className="text-base text-ink">{cook.specialty}</p>
+            <p className="text-base text-ink">{shown.specialty}</p>
             <div className="flex flex-col gap-2">
-              <h2 className="text-sm font-medium text-navy">About</h2>
-              <p className="text-base leading-7 text-ink">{cook.bio}</p>
+              <h2 className="text-sm font-medium text-navy">{copy.about}</h2>
+              <p className="text-base leading-7 text-ink">{shown.bio}</p>
             </div>
           </div>
           <DishGallery
-            dishes={cook.dishes}
+            dishes={shown.dishes}
             cookName={cook.name}
             index={index}
-            onIndex={(next) => setDish(cook.dishes[next]?.name ?? dish)}
+            onIndex={(next) => setDish(shown.dishes[next]?.name ?? dish)}
           />
           <div className="flex flex-col gap-2">
-            <h2 className="text-sm font-medium text-navy">Dishes</h2>
+            <h2 className="text-sm font-medium text-navy">{copy.dishes}</h2>
             <div className="flex flex-col gap-2">
-              {cook.dishes.map((item) => (
+              {shown.dishes.map((item) => (
                 <button
-                  key={item.name}
+                  key={item.photo}
                   type="button"
                   aria-pressed={item.name === dish}
                   onClick={() => setDish(item.name)}
@@ -68,7 +74,7 @@ export function CookDetail({
                 >
                   <span>{item.name}</span>
                   <span className={item.name === dish ? "text-paper" : "font-medium text-copper"}>
-                    {forFourLabel(item.priceEur)}
+                    {forFourLabel(item.priceEur, locale)}
                   </span>
                 </button>
               ))}
@@ -86,7 +92,7 @@ export function CookDetail({
             </ul>
           ) : null}
         </div>
-        <BookingPanel today={today} cook={cook} viewer={viewer} dish={dish} onDish={setDish} />
+        <BookingPanel today={today} cook={shown} viewer={viewer} dish={dish} onDish={setDish} />
       </div>
     </div>
   );

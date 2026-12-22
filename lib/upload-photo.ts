@@ -1,7 +1,13 @@
 "use client";
 
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { getCopy } from "@/lib/i18n/copy";
 import { imageExtension, photoMaxBytes } from "@/lib/validation";
+
+function clientCopy() {
+  const zh = document.cookie.split(";").some((part) => part.trim() === "hs_locale=zh");
+  return getCopy(zh ? "zh" : "en");
+}
 
 export async function uploadPublicPhoto(
   file: File,
@@ -10,7 +16,7 @@ export async function uploadPublicPhoto(
   const extension = imageExtension(file.type);
 
   if (!extension || file.size > photoMaxBytes) {
-    throw new Error("Use a JPEG, PNG, or WebP photo under 5 MB.");
+    throw new Error(clientCopy().errors.photoTypeOne);
   }
 
   const supabase = createBrowserSupabase();
@@ -18,7 +24,7 @@ export async function uploadPublicPhoto(
   const userId = data?.claims.sub;
 
   if (error || typeof userId !== "string") {
-    throw new Error("Sign in again to upload a photo.");
+    throw new Error(clientCopy().errors.signInPhoto);
   }
 
   const path = `${userId}/${crypto.randomUUID()}/photo.${extension}`;
@@ -28,7 +34,7 @@ export async function uploadPublicPhoto(
   });
 
   if (uploaded.error) {
-    throw new Error("Could not upload that photo. Try again.");
+    throw new Error(clientCopy().errors.uploadPhoto);
   }
 
   return path;

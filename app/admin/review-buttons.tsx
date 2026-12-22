@@ -8,12 +8,14 @@ import {
   primaryButtonClassName,
   secondaryButtonClassName,
 } from "@/components/styles";
+import { useI18n } from "@/components/i18n/locale-provider";
 
 export function ReviewButtons({ applicationId }: { applicationId: string }) {
   const [state, formAction, pending] = useActionState<ReviewState | null, FormData>(
     reviewApplication,
     null,
   );
+  const { copy } = useI18n();
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
@@ -26,7 +28,7 @@ export function ReviewButtons({ applicationId }: { applicationId: string }) {
           disabled={pending}
           className={primaryButtonClassName}
         >
-          Approve
+          {copy.approve}
         </button>
         <button
           type="submit"
@@ -35,7 +37,7 @@ export function ReviewButtons({ applicationId }: { applicationId: string }) {
           disabled={pending}
           className={secondaryButtonClassName}
         >
-          Reject
+          {copy.reject}
         </button>
       </div>
       {state?.message ? (

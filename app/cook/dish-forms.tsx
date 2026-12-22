@@ -10,6 +10,7 @@ import {
   secondaryButtonClassName,
   surfaceClassName,
 } from "@/components/styles";
+import { useI18n } from "@/components/i18n/locale-provider";
 import type { Dish } from "@/lib/cook-profile";
 import { uploadPublicPhoto } from "@/lib/upload-photo";
 
@@ -24,11 +25,13 @@ function DishFields({
   busy: boolean;
   fileRequired: boolean;
 }) {
+  const { copy } = useI18n();
+
   return (
     <>
       {dish ? <input type="hidden" name="dishId" value={dish.id} /> : null}
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor={dish ? `name-${dish.id}` : "dish-name"}>
-        Name
+        {copy.name}
         <input
           id={dish ? `name-${dish.id}` : "dish-name"}
           name="name"
@@ -47,7 +50,7 @@ function DishFields({
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor={dish ? `price-${dish.id}` : "dish-price"}>
-        Price for 4 (EUR)
+        {copy.priceFour}
         <input
           id={dish ? `price-${dish.id}` : "dish-price"}
           name="price"
@@ -67,7 +70,7 @@ function DishFields({
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor={dish ? `photo-${dish.id}` : "dish-photo"}>
-        Photo
+        {copy.photo}
         <input
           id={dish ? `photo-${dish.id}` : "dish-photo"}
           name="photo"
@@ -88,7 +91,7 @@ function DishFields({
         </p>
       ) : null}
       <button type="submit" disabled={busy} className={dish ? secondaryButtonClassName : primaryButtonClassName}>
-        {busy ? "Saving…" : dish ? "Save dish" : "Add dish"}
+        {busy ? copy.saving : dish ? copy.saveDish : copy.addDish}
       </button>
     </>
   );
@@ -100,6 +103,8 @@ async function submitDish(
   formAction: (formData: FormData) => void,
   setUploadError: (message: string | null) => void,
   setUploading: (uploading: boolean) => void,
+  missingPhoto: string,
+  uploadFailed: string,
 ) {
   event.preventDefault();
   setUploadError(null);
@@ -117,7 +122,7 @@ async function submitDish(
     }
 
     if (!path) {
-      setUploadError("Add a photo.");
+      setUploadError(missingPhoto);
       return;
     }
 
@@ -126,7 +131,7 @@ async function submitDish(
       formAction(formData);
     });
   } catch (error) {
-    setUploadError(error instanceof Error ? error.message : "Could not upload that photo.");
+    setUploadError(error instanceof Error ? error.message : uploadFailed);
   } finally {
     setUploading(false);
   }
@@ -139,16 +144,17 @@ export function AddDishForm({ dishCount }: { dishCount: number }) {
   );
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const { copy } = useI18n();
 
   return (
     <form
       key={dishCount}
       onSubmit={(event) =>
-        submitDish(event, null, formAction, setUploadError, setUploading)
+        submitDish(event, null, formAction, setUploadError, setUploading, copy.addPhotoRequired, copy.uploadFailed)
       }
       className={`flex flex-col gap-4 ${surfaceClassName} p-5`}
     >
-      <h3 className="text-lg font-semibold text-navy">Add a dish</h3>
+      <h3 className="text-lg font-semibold text-navy">{copy.addADish}</h3>
       <DishFields state={state} busy={pending || uploading} fileRequired />
       {uploadError ? (
         <p className={alertClassName} role="alert">
@@ -166,11 +172,20 @@ export function EditDishForm({ dish }: { dish: Dish }) {
   );
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const { copy } = useI18n();
 
   return (
     <form
       onSubmit={(event) =>
-        submitDish(event, dish.photoPath, formAction, setUploadError, setUploading)
+        submitDish(
+          event,
+          dish.photoPath,
+          formAction,
+          setUploadError,
+          setUploading,
+          copy.addPhotoRequired,
+          copy.uploadFailed,
+        )
       }
       className="flex flex-col gap-4"
     >

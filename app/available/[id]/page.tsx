@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { CookDetail } from "@/components/home/cook-detail";
+import { LoadingText } from "@/components/loading-text";
 import type { BookingViewer } from "@/components/home/booking-panel";
 import { getProfile } from "@/lib/auth";
 import { dateKeyInParis } from "@/lib/calendar";
@@ -24,7 +25,7 @@ export async function generateMetadata({
 export default function AvailableCookPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main className="flex flex-1 flex-col">
-      <Suspense fallback={<p className="px-6 py-12 text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<LoadingText className="px-6 py-12 text-sm text-muted" />}>
         <Cook params={params} />
       </Suspense>
     </main>

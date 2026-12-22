@@ -4,13 +4,16 @@ import { BookingActions } from "@/components/bookings/booking-actions";
 import { surfaceClassName, textLinkClassName } from "@/components/styles";
 import {
   bookingPageSize,
-  bookingStatusLabel,
   formatWhen,
-  serviceLabel,
   type BookingRow,
+  type BookingService,
+  type BookingStatus,
 } from "@/lib/bookings";
+import { fill } from "@/lib/i18n/config";
+import { getCopy, type Copy } from "@/lib/i18n/copy";
+import { getLocale } from "@/lib/i18n/get-locale";
 
-export function BookingList({
+export async function BookingList({
   side,
   rows,
   total,
@@ -23,10 +26,12 @@ export function BookingList({
   page: number;
   pageParam: string;
 }) {
+  const locale = await getLocale();
+  const copy = getCopy(locale);
   const hasNext = page * bookingPageSize < total;
 
   if (rows.length === 0) {
-    return <p>{page === 1 ? "No bookings yet." : "No bookings on this page."}</p>;
+    return <p>{page === 1 ? copy.noBookings : copy.noBookingsPage}</p>;
   }
 
   return (
@@ -39,26 +44,29 @@ export function BookingList({
               <div className="flex flex-col gap-1">
                 <h3 className="text-lg font-semibold text-navy">{booking.dishName}</h3>
                 <p className="text-sm text-muted">
-                  {side === "host" ? booking.otherName : `Host · ${booking.otherName}`}
+                  {side === "host" ? booking.otherName : fill(copy.hostPrefix, { name: booking.otherName })}
                 </p>
               </div>
               <p className="rounded-full bg-navy px-3 py-1 text-xs font-medium text-paper">
-                {bookingStatusLabel(booking.status)}
+                {statusLabel(copy, booking.status)}
               </p>
             </div>
-            {step >= 0 ? <StepRail active={step} /> : null}
+            {step >= 0 ? <StepRail active={step} copy={copy} /> : null}
             <div className="grid gap-2 rounded-xl bg-navy/5 px-4 py-3 text-sm text-ink sm:grid-cols-2">
-              <p>{formatWhen(booking.startsAt)}</p>
+              <p>{formatWhen(booking.startsAt, locale)}</p>
               <p>
-                {booking.guests} guests · {serviceLabel(booking.service)}
+                {fill(copy.guestsService, {
+                  count: booking.guests,
+                  service: serviceLabel(copy, booking.service),
+                })}
               </p>
               <p className="sm:col-span-2">{booking.address}</p>
             </div>
             {booking.note ? <p className="text-sm text-muted">{booking.note}</p> : null}
             <p className="text-sm font-medium text-navy">
               {side === "cook"
-                ? `You keep ${booking.netEur} EUR of ${booking.totalEur} EUR`
-                : `Total ${booking.totalEur} EUR`}
+                ? fill(copy.youKeep, { net: booking.netEur, total: booking.totalEur })
+                : fill(copy.totalEur, { total: booking.totalEur })}
             </p>
             <BookingActions booking={booking} side={side} />
           </article>
@@ -68,12 +76,12 @@ export function BookingList({
         <div className="flex gap-4 text-sm">
           {page > 1 ? (
             <Link href={pageHref(pageParam, page - 1)} className={textLinkClassName}>
-              Previous
+              {copy.previous}
             </Link>
           ) : null}
           {hasNext ? (
             <Link href={pageHref(pageParam, page + 1)} className={textLinkClassName}>
-              Next
+              {copy.next}
             </Link>
           ) : null}
         </div>
@@ -90,8 +98,6 @@ function pageHref(pageParam: string, page: number) {
   return pageParam === "orders" ? `/cook?orders=${page}` : `/host?page=${page}`;
 }
 
-const steps = ["Request", "Accepted", "Paid", "Review"] as const;
-
 function stepIndex(status: BookingRow["status"]) {
   if (status === "requested") return 0;
   if (status === "accepted") return 1;
@@ -100,7 +106,9 @@ function stepIndex(status: BookingRow["status"]) {
   return -1;
 }
 
-function StepRail({ active }: { active: number }) {
+function StepRail({ active, copy }: { active: number; copy: Copy }) {
+  const steps = [copy.stepRequest, copy.stepAccepted, copy.stepPaid, copy.stepReview];
+
   return (
     <ol className="grid grid-cols-4 gap-2">
       {steps.map((label, index) => {
@@ -114,4 +122,18 @@ function StepRail({ active }: { active: number }) {
       })}
     </ol>
   );
+}
+
+function statusLabel(copy: Copy, status: BookingStatus) {
+  if (status === "requested") return copy.statusRequested;
+  if (status === "accepted") return copy.statusAccepted;
+  if (status === "paid") return copy.statusPaid;
+  if (status === "fulfilled") return copy.statusFulfilled;
+  if (status === "finished") return copy.statusFinished;
+  if (status === "declined") return copy.statusDeclined;
+  return copy.statusCancelled;
+}
+
+function serviceLabel(copy: Copy, service: BookingService) {
+  return service === "cooking_and_groceries" ? copy.cookingGroceries : copy.cookingOnly;
 }

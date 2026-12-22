@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 
 import { getLiveAccount } from "@/lib/auth";
+import { serverCopy } from "@/lib/i18n/server-copy";
 import { createClient } from "@/lib/supabase/server";
 
 const applicationIdPattern =
@@ -16,21 +17,22 @@ export async function reviewApplication(
   _state: ReviewState | null,
   formData: FormData,
 ): Promise<ReviewState> {
+  const copy = await serverCopy();
   const account = await getLiveAccount();
 
   if (account.status !== "ok" || account.profile.role !== "admin") {
-    return { message: "We could not find your profile." };
+    return { message: copy.missingProfile };
   }
 
   const decision = formData.get("decision");
   const applicationId = formData.get("applicationId");
 
   if (decision !== "approved" && decision !== "rejected") {
-    return { message: "Could not update this application. Try again." };
+    return { message: copy.errors.updateApplication };
   }
 
   if (typeof applicationId !== "string" || !applicationIdPattern.test(applicationId)) {
-    return { message: "This application is no longer waiting for review." };
+    return { message: copy.errors.applicationGone };
   }
 
   const supabase = await createClient();
@@ -42,10 +44,10 @@ export async function reviewApplication(
 
   if (error) {
     if (error.message?.includes("not pending")) {
-      return { message: "This application is no longer waiting for review." };
+      return { message: copy.errors.applicationGone };
     }
 
-    return { message: "Could not update this application. Try again." };
+    return { message: copy.errors.updateApplication };
   }
 
   refresh();

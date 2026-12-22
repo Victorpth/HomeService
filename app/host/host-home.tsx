@@ -4,8 +4,10 @@ import { BookingList } from "@/components/bookings/booking-list";
 import { surfaceClassName, textLinkClassName } from "@/components/styles";
 import { requireRole } from "@/lib/auth";
 import { bookingPageSize, readBookingRows } from "@/lib/bookings";
-import { cuisineLabel, isCuisineOrigin, storagePublicUrl } from "@/lib/cook-application";
+import { isCuisineOrigin, storagePublicUrl } from "@/lib/cook-application";
 import { readPage } from "@/lib/cook-profile";
+import { cuisineLabelFor, getCopy } from "@/lib/i18n/copy";
+import { getLocale } from "@/lib/i18n/get-locale";
 import { forFourLabel } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,6 +22,8 @@ export async function HostHome({
     return null;
   }
 
+  const locale = await getLocale();
+  const copy = getCopy(locale);
   const page = readPage((await searchParams).page);
   const supabase = await createClient();
   const [bookingsResult, cooksResult] = await Promise.all([
@@ -37,7 +41,7 @@ export async function HostHome({
   const bookings = readBookingRows(bookingsResult.data);
 
   if (bookingsResult.error || !bookings || cooksResult.error) {
-    return <p>We could not load your bookings.</p>;
+    return <p>{copy.couldNotLoadBookings}</p>;
   }
 
   const cooks = (cooksResult.data ?? []).flatMap((cook) => {
@@ -50,8 +54,8 @@ export async function HostHome({
     }
 
     const cuisine = isCuisineOrigin(cook.cuisine_origin)
-      ? cuisineLabel(cook.cuisine_origin)
-      : "Home cooking";
+      ? cuisineLabelFor(copy, cook.cuisine_origin)
+      : copy.homeCooking;
 
     const photoPath = Array.isArray(cook.photo_paths) ? cook.photo_paths[0] : null;
     const photo = typeof photoPath === "string" ? storagePublicUrl("cook-photos", photoPath) : null;
@@ -64,8 +68,8 @@ export async function HostHome({
     <div className="flex flex-col gap-10">
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <h2 className="text-xl font-semibold text-navy">Your bookings</h2>
-          <p className="text-sm text-muted">Request, pay, then review the meal.</p>
+          <h2 className="text-xl font-semibold text-navy">{copy.yourBookings}</h2>
+          <p className="text-sm text-muted">{copy.bookingFlow}</p>
         </div>
         <BookingList
           side="host"
@@ -76,9 +80,9 @@ export async function HostHome({
         />
       </section>
       <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold text-navy">Request a cook</h2>
+        <h2 className="text-xl font-semibold text-navy">{copy.requestACook}</h2>
         {cooks.length === 0 ? (
-          <p>No cooks are available yet.</p>
+          <p>{copy.noCooksYet}</p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {cooks.map((cook) => (
@@ -104,10 +108,10 @@ export async function HostHome({
                       {cook.cuisine} · {cook.zone}
                     </span>
                     {cook.price ? (
-                      <span className="text-sm font-medium text-copper">{forFourLabel(cook.price)}</span>
+                      <span className="text-sm font-medium text-copper">{forFourLabel(cook.price, locale)}</span>
                     ) : null}
                   </span>
-                  <span className={`shrink-0 text-sm ${textLinkClassName}`}>Request</span>
+                  <span className={`shrink-0 text-sm ${textLinkClassName}`}>{copy.request}</span>
                 </Link>
               </li>
             ))}

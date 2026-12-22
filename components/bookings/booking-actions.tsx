@@ -16,6 +16,8 @@ import {
   secondaryButtonClassName,
   textareaClassName,
 } from "@/components/styles";
+import { useI18n } from "@/components/i18n/locale-provider";
+import { fill } from "@/lib/i18n/config";
 import type { BookingRow } from "@/lib/bookings";
 
 export function BookingActions({
@@ -25,6 +27,8 @@ export function BookingActions({
   booking: BookingRow;
   side: "host" | "cook";
 }) {
+  const { copy } = useI18n();
+
   if (side === "cook" && booking.status === "requested") {
     return <DecisionForm bookingId={booking.id} />;
   }
@@ -41,7 +45,7 @@ export function BookingActions({
     return <ReviewForm bookingId={booking.id} />;
   }
 
-  return <p className="text-sm text-muted">{waitingCopy(booking, side)}</p>;
+  return <p className="text-sm text-muted">{waitingCopy(booking, side, copy)}</p>;
 }
 
 function DecisionForm({ bookingId }: { bookingId: string }) {
@@ -49,6 +53,7 @@ function DecisionForm({ bookingId }: { bookingId: string }) {
     respondToBooking,
     null,
   );
+  const { copy } = useI18n();
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
@@ -61,7 +66,7 @@ function DecisionForm({ bookingId }: { bookingId: string }) {
           disabled={pending}
           className={primaryButtonClassName}
         >
-          Accept
+          {copy.accept}
         </button>
         <button
           type="submit"
@@ -70,7 +75,7 @@ function DecisionForm({ bookingId }: { bookingId: string }) {
           disabled={pending}
           className={secondaryButtonClassName}
         >
-          Decline
+          {copy.decline}
         </button>
       </div>
       <StatusMessage state={state} />
@@ -83,13 +88,14 @@ function PaymentForm({ bookingId, totalEur }: { bookingId: string; totalEur: num
     confirmPayment,
     null,
   );
+  const { copy } = useI18n();
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="bookingId" value={bookingId} />
-      <p className="text-sm text-muted">Simulated payment. Nothing is charged to a card.</p>
+      <p className="text-sm text-muted">{copy.simulatedPay}</p>
       <button type="submit" disabled={pending} className={`${primaryButtonClassName} w-fit`}>
-        {pending ? "Saving…" : `Confirm payment of ${totalEur} EUR`}
+        {pending ? copy.saving : fill(copy.confirmPay, { total: totalEur })}
       </button>
       <StatusMessage state={state} />
     </form>
@@ -101,12 +107,13 @@ function MealForm({ bookingId }: { bookingId: string }) {
     markMealDone,
     null,
   );
+  const { copy } = useI18n();
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="bookingId" value={bookingId} />
       <button type="submit" disabled={pending} className={`${primaryButtonClassName} w-fit`}>
-        {pending ? "Saving…" : "The meal took place"}
+        {pending ? copy.saving : copy.mealTookPlace}
       </button>
       <StatusMessage state={state} />
     </form>
@@ -118,25 +125,26 @@ function ReviewForm({ bookingId }: { bookingId: string }) {
     leaveReview,
     null,
   );
+  const { copy } = useI18n();
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="bookingId" value={bookingId} />
       <RatingGauge id={`rating-${bookingId}`} name="rating" />
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor={`comment-${bookingId}`}>
-        Comment
+        {copy.comment}
         <textarea
           id={`comment-${bookingId}`}
           name="comment"
           required
           minLength={2}
           maxLength={800}
-          placeholder="How was the meal?"
+          placeholder={copy.howWasMeal}
           className={textareaClassName}
         />
       </label>
       <button type="submit" disabled={pending} className={`${primaryButtonClassName} w-fit`}>
-        {pending ? "Saving…" : "Save review"}
+        {pending ? copy.saving : copy.saveReview}
       </button>
       <StatusMessage state={state} />
     </form>
@@ -155,33 +163,33 @@ function StatusMessage({ state }: { state: BookingState | null }) {
   );
 }
 
-function waitingCopy(booking: BookingRow, side: "host" | "cook") {
+function waitingCopy(booking: BookingRow, side: "host" | "cook", copy: ReturnType<typeof useI18n>["copy"]) {
   if (side === "host" && booking.status === "requested") {
-    return "Waiting for the cook to accept.";
+    return copy.waitCook;
   }
 
   if (side === "cook" && booking.status === "accepted") {
-    return "Accepted. Waiting for the host to pay.";
+    return copy.waitPay;
   }
 
   if (side === "host" && booking.status === "paid") {
-    return "Paid. The cook marks the meal when it is done.";
+    return copy.waitMeal;
   }
 
   if (booking.status === "finished" && booking.hasReview) {
-    return "Reviewed.";
+    return copy.reviewed;
   }
 
   if (booking.status === "finished") {
-    return "Finished. The host can leave a review.";
+    return copy.finishedReview;
   }
 
   if (booking.status === "declined") {
-    return "You declined this request.";
+    return copy.declinedRequest;
   }
 
   if (booking.status === "cancelled") {
-    return "Cancelled.";
+    return copy.cancelled;
   }
 
   return "";

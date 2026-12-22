@@ -1,4 +1,7 @@
 import { isCuisineOrigin, type CuisineOrigin } from "@/lib/cook-application";
+import { en, type Copy } from "@/lib/i18n/en";
+
+type ErrorCopy = Copy["errors"];
 
 export type FieldErrors = {
   fullName?: string;
@@ -51,7 +54,7 @@ export function validateCredentials(input: {
   email: string;
   password: string;
   fullName?: string;
-}) {
+}, errors: ErrorCopy = en.errors) {
   const fieldErrors: FieldErrors = {};
   const email = input.email.trim().toLowerCase();
   const password = input.password;
@@ -59,18 +62,18 @@ export function validateCredentials(input: {
   if (input.fullName !== undefined) {
     const fullName = input.fullName.trim();
     if (fullName.length < 2 || fullName.length > 80) {
-      fieldErrors.fullName = "Enter your full name (2 to 80 characters).";
+      fieldErrors.fullName = errors.fullName;
     }
   }
 
   if (!emailPattern.test(email)) {
-    fieldErrors.email = "Enter a valid email address.";
+    fieldErrors.email = errors.email;
   }
 
   if (password.length < 8) {
-    fieldErrors.password = "Password must be at least 8 characters.";
+    fieldErrors.password = errors.passwordShort;
   } else if (password.length > 72) {
-    fieldErrors.password = "Password must be at most 72 characters.";
+    fieldErrors.password = errors.passwordLong;
   }
 
   return {
@@ -135,7 +138,7 @@ function isPhotoType(value: string): value is PhotoType {
   return value === "image/jpeg" || value === "image/png" || value === "image/webp";
 }
 
-export async function validateApplication(formData: FormData) {
+export async function validateApplication(formData: FormData, errors: ErrorCopy = en.errors) {
   const fieldErrors: ApplicationFieldErrors = {};
   const bio = readText(formData, "bio").trim();
   const specialties = readText(formData, "specialties").trim();
@@ -146,38 +149,38 @@ export async function validateApplication(formData: FormData) {
   const cvs = readFiles(formData, "cv");
 
   if (bio.length < 20 || bio.length > 1000) {
-    fieldErrors.bio = "Enter a bio (20 to 1000 characters).";
+    fieldErrors.bio = errors.bio;
   }
 
   if (specialties.length < 2 || specialties.length > 120) {
-    fieldErrors.specialties = "Enter your specialties (2 to 120 characters).";
+    fieldErrors.specialties = errors.specialties;
   }
 
   if (!isCuisineOrigin(cuisineOrigin)) {
-    fieldErrors.cuisineOrigin = "Select a cuisine.";
+    fieldErrors.cuisineOrigin = errors.cuisine;
   }
 
   if (zone.length < 2 || zone.length > 80) {
-    fieldErrors.zone = "Enter your area (2 to 80 characters).";
+    fieldErrors.zone = errors.zone;
   }
 
   const basePriceEur = Number(basePriceRaw);
   if (!/^\d+$/.test(basePriceRaw) || basePriceEur < 1 || basePriceEur > 10000) {
-    fieldErrors.basePrice = "Enter a base price from 1 to 10000 euros.";
+    fieldErrors.basePrice = errors.basePrice;
   }
 
   const preparedPhotos: PreparedPhoto[] = [];
   if (photos.length < 1 || photos.length > 3) {
-    fieldErrors.photos = "Add 1 to 3 photos.";
+    fieldErrors.photos = errors.photos;
   } else {
     for (const photo of photos) {
       if (!isPhotoType(photo.type) || photo.size > photoMaxBytes) {
-        fieldErrors.photos = "Use JPEG, PNG, or WebP photos under 5 MB.";
+        fieldErrors.photos = errors.photoType;
         break;
       }
 
       if (!(await matchesType(photo, photo.type))) {
-        fieldErrors.photos = "Use JPEG, PNG, or WebP photos under 5 MB.";
+        fieldErrors.photos = errors.photoType;
         break;
       }
 
@@ -192,9 +195,9 @@ export async function validateApplication(formData: FormData) {
   let preparedCv: PreparedCv | undefined;
   const cv = cvs[0];
   if (cvs.length !== 1 || !cv || cv.type !== "application/pdf" || cv.size > cvMaxBytes) {
-    fieldErrors.cv = "Add one PDF CV under 10 MB.";
+    fieldErrors.cv = errors.cv;
   } else if (!(await matchesType(cv, "application/pdf"))) {
-    fieldErrors.cv = "Add one PDF CV under 10 MB.";
+    fieldErrors.cv = errors.cv;
   } else {
     preparedCv = { file: cv, contentType: "application/pdf", extension: "pdf" };
   }
@@ -260,7 +263,7 @@ export type CookProfileFieldErrors = {
   photos?: string;
 };
 
-export function validateCookProfileFields(formData: FormData) {
+export function validateCookProfileFields(formData: FormData, errors: ErrorCopy = en.errors) {
   const fieldErrors: CookProfileFieldErrors = {};
   const bio = readText(formData, "bio").trim();
   const specialties = readText(formData, "specialties").trim();
@@ -269,24 +272,24 @@ export function validateCookProfileFields(formData: FormData) {
   const basePriceRaw = readText(formData, "basePrice").trim();
 
   if (bio.length < 20 || bio.length > 1000) {
-    fieldErrors.bio = "Enter a bio (20 to 1000 characters).";
+    fieldErrors.bio = errors.bio;
   }
 
   if (specialties.length < 2 || specialties.length > 120) {
-    fieldErrors.specialties = "Enter your specialties (2 to 120 characters).";
+    fieldErrors.specialties = errors.specialties;
   }
 
   if (!isCuisineOrigin(cuisineOrigin)) {
-    fieldErrors.cuisineOrigin = "Select a cuisine.";
+    fieldErrors.cuisineOrigin = errors.cuisine;
   }
 
   if (zone.length < 2 || zone.length > 80) {
-    fieldErrors.zone = "Enter your area (2 to 80 characters).";
+    fieldErrors.zone = errors.zone;
   }
 
   const basePriceEur = Number(basePriceRaw);
   if (!/^\d+$/.test(basePriceRaw) || basePriceEur < 1 || basePriceEur > 10000) {
-    fieldErrors.basePrice = "Enter a base price from 1 to 10000 euros.";
+    fieldErrors.basePrice = errors.basePrice;
   }
 
   if (Object.keys(fieldErrors).length > 0 || !isCuisineOrigin(cuisineOrigin)) {
@@ -311,18 +314,18 @@ export type DishFieldErrors = {
   photo?: string;
 };
 
-export function validateDishFields(formData: FormData) {
+export function validateDishFields(formData: FormData, errors: ErrorCopy = en.errors) {
   const fieldErrors: DishFieldErrors = {};
   const name = readText(formData, "name").trim();
   const priceRaw = readText(formData, "price").trim();
 
   if (name.length < 2 || name.length > 80) {
-    fieldErrors.name = "Enter a dish name (2 to 80 characters).";
+    fieldErrors.name = errors.dishName;
   }
 
   const priceEur = Number(priceRaw);
   if (!/^\d+$/.test(priceRaw) || priceEur < 1 || priceEur > 10000) {
-    fieldErrors.price = "Enter a price from 1 to 10000 euros.";
+    fieldErrors.price = errors.dishPrice;
   }
 
   if (Object.keys(fieldErrors).length > 0) {

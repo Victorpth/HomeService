@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { AvailableResults } from "@/components/home/available-results";
+import { LoadingText } from "@/components/loading-text";
 import { dateKeyInParis } from "@/lib/calendar";
 import { suspendedCatalogKeys } from "@/lib/catalog";
 import { filtersFromSearchParams } from "@/lib/cook-filters";
@@ -17,7 +18,7 @@ export default function AvailablePage({
 }) {
   return (
     <main className="flex flex-1 flex-col">
-      <Suspense fallback={<p className="px-6 py-12 text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<LoadingText className="px-6 py-12 text-sm text-muted" />}>
         <Available searchParams={searchParams} />
       </Suspense>
     </main>

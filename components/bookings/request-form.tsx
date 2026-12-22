@@ -10,6 +10,8 @@ import {
   surfaceClassName,
   textareaClassName,
 } from "@/components/styles";
+import { useI18n } from "@/components/i18n/locale-provider";
+import { fill } from "@/lib/i18n/config";
 import { forFourLabel, priceForGuests } from "@/lib/pricing";
 import { bookingServices, mealTimes } from "@/lib/bookings";
 
@@ -30,6 +32,7 @@ export function RequestForm({
   const [dishId, setDishId] = useState(dishes[0]?.id ?? "");
   const [guests, setGuests] = useState(4);
   const [service, setService] = useState<(typeof bookingServices)[number]["value"]>("cooking_only");
+  const { locale, copy } = useI18n();
   const dish = dishes.find((item) => item.id === dishId);
   const groceries = service === "cooking_and_groceries" ? 15 : 0;
   const total = dish ? priceForGuests(dish.priceEur, guests) + groceries : 0;
@@ -37,8 +40,8 @@ export function RequestForm({
   if (dishes.length === 0) {
     return (
       <section className={`${surfaceClassName} p-6`}>
-        <h2 className="text-xl font-semibold text-navy">Request this cook</h2>
-        <p className="mt-2 text-sm text-muted">This cook has not added a dish yet.</p>
+        <h2 className="text-xl font-semibold text-navy">{copy.requestThisCook}</h2>
+        <p className="mt-2 text-sm text-muted">{copy.noDishYet}</p>
       </section>
     );
   }
@@ -46,17 +49,14 @@ export function RequestForm({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold text-navy">Request this cook</h2>
-        <p className="text-sm text-muted">
-          The price shown is for 4 people, then it follows the size of the group. Groceries add 15
-          EUR. A 15% commission stays in the total.
-        </p>
+        <h2 className="text-xl font-semibold text-navy">{copy.requestThisCook}</h2>
+        <p className="text-sm text-muted">{copy.requestPriceNote}</p>
       </div>
       <form action={formAction} className={`flex flex-col gap-4 ${surfaceClassName} p-6`}>
         <input type="hidden" name="cookId" value={cookId} />
         <input type="hidden" name="clientRequestId" value={requestId} />
         <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="dishId">
-          Dish
+          {copy.dish}
           <select
             id="dishId"
             name="dishId"
@@ -67,18 +67,18 @@ export function RequestForm({
           >
             {dishes.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name} · {forFourLabel(item.priceEur)}
+                {item.name} · {forFourLabel(item.priceEur, locale)}
               </option>
             ))}
           </select>
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="date">
-            Date
+            {copy.date}
             <input id="date" name="date" type="date" required min={today} className={fieldClassName} />
           </label>
           <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="time">
-            Time
+            {copy.time}
             <select id="time" name="time" required defaultValue="19:00" className={fieldClassName}>
               {mealTimes.map((time) => (
                 <option key={time.value} value={time.value}>
@@ -90,7 +90,7 @@ export function RequestForm({
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="guests">
-            Guests
+            {copy.guests}
             <input
               id="guests"
               name="guests"
@@ -104,7 +104,7 @@ export function RequestForm({
             />
           </label>
           <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="service">
-            Service
+            {copy.service}
             <select
               id="service"
               name="service"
@@ -115,16 +115,13 @@ export function RequestForm({
               }
               className={fieldClassName}
             >
-              {bookingServices.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
+              <option value="cooking_only">{copy.cookingOnly}</option>
+              <option value="cooking_and_groceries">{copy.cookingGroceries}</option>
             </select>
           </label>
         </div>
         <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="address">
-          Address
+          {copy.address}
           <input
             id="address"
             name="address"
@@ -132,16 +129,20 @@ export function RequestForm({
             required
             minLength={5}
             maxLength={200}
-            placeholder="12 rue des Martyrs, Paris"
+            placeholder={copy.addressPlaceholder}
             className={fieldClassName}
           />
         </label>
         <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="note">
-          Note
+          {copy.note}
           <textarea id="note" name="note" maxLength={500} className={textareaClassName} />
         </label>
         <p className="text-sm font-medium text-navy">
-          {total} EUR for {guests} {guests === 1 ? "guest" : "guests"}
+          {fill(copy.totalForGuests, {
+            total,
+            count: guests,
+            guests: guests === 1 ? copy.guestOne : copy.guestMany,
+          })}
         </p>
         {state?.message ? (
           <p className={state.ok ? "text-sm text-ink" : alertClassName} role="status">
@@ -149,7 +150,7 @@ export function RequestForm({
           </p>
         ) : null}
         <button type="submit" disabled={pending} className={`${primaryButtonClassName} w-fit`}>
-          {pending ? "Sending…" : "Send request"}
+          {pending ? copy.sending : copy.sendRequest}
         </button>
       </form>
     </section>

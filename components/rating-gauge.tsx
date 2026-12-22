@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 
+import { useI18n } from "@/components/i18n/locale-provider";
 import { Stars } from "@/components/rating";
 
 export function RatingGauge({ id, name }: { id: string; name: string }) {
+  const { copy } = useI18n();
   const [value, setValue] = useState(4.8);
   const fill = ((value - 1) / 4) * 100;
 
@@ -12,7 +14,7 @@ export function RatingGauge({ id, name }: { id: string; name: string }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <span className="text-sm text-ink">Rating</span>
+          <span className="text-sm text-ink">{copy.rating}</span>
           <Stars value={value} />
         </div>
         <p className="text-4xl font-semibold tracking-tight text-navy">{value.toFixed(1)}</p>
@@ -33,7 +35,7 @@ export function RatingGauge({ id, name }: { id: string; name: string }) {
           aria-valuemin={1}
           aria-valuemax={5}
           aria-valuenow={value}
-          aria-label="Rating from 1 to 5"
+          aria-label={copy.ratingAria}
           onChange={(event) => setValue(Number(event.target.value))}
         />
       </div>

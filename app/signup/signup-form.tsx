@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { signup, type SignupState } from "@/app/signup/actions";
+import { useI18n } from "@/components/i18n/locale-provider";
 import {
   alertClassName,
   fieldClassName,
@@ -15,21 +16,22 @@ export function SignupForm({ initialRole }: { initialRole?: "host" | "cook" }) {
     signup,
     null,
   );
+  const { copy } = useI18n();
 
   return (
     <form action={formAction} className={`flex flex-col gap-6 ${surfaceClassName} p-6`}>
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm text-ink">How do you want to join?</legend>
+        <legend className="text-sm text-ink">{copy.howJoin}</legend>
         <RoleChoice
           value="host"
-          title="Connect as a host"
-          detail="Book a cook for a meal at home."
+          title={copy.connectHost}
+          detail={copy.hostDetail}
           defaultChecked={initialRole === "host"}
         />
         <RoleChoice
           value="cook"
-          title="Connect as a cook"
-          detail="Apply to cook at someone's home."
+          title={copy.connectCook}
+          detail={copy.cookDetail}
           defaultChecked={initialRole === "cook"}
         />
       </fieldset>
@@ -39,7 +41,7 @@ export function SignupForm({ initialRole }: { initialRole?: "host" | "cook" }) {
         </p>
       ) : null}
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="fullName">
-        Full name
+        {copy.fullName}
         <input
           id="fullName"
           name="fullName"
@@ -56,7 +58,7 @@ export function SignupForm({ initialRole }: { initialRole?: "host" | "cook" }) {
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="email">
-        Email
+        {copy.email}
         <input
           id="email"
           name="email"
@@ -73,7 +75,7 @@ export function SignupForm({ initialRole }: { initialRole?: "host" | "cook" }) {
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="password">
-        Password
+        {copy.password}
         <input
           id="password"
           name="password"
@@ -97,7 +99,7 @@ export function SignupForm({ initialRole }: { initialRole?: "host" | "cook" }) {
       ) : null}
 
       <button type="submit" disabled={pending} className={primaryButtonClassName}>
-        {pending ? "Creating account…" : "Create account"}
+        {pending ? copy.creatingAccount : copy.createAccountBtn}
       </button>
     </form>
   );

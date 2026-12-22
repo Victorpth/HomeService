@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { roleHome, type Role } from "@/lib/auth";
+import { serverCopy } from "@/lib/i18n/server-copy";
 import { createClient } from "@/lib/supabase/server";
 import { readText, validateCredentials, type FieldErrors } from "@/lib/validation";
 
@@ -20,16 +21,17 @@ export async function signup(
   _state: SignupState | null,
   formData: FormData,
 ): Promise<SignupState> {
+  const copy = await serverCopy();
   const validated = validateCredentials({
     fullName: readText(formData, "fullName"),
     email: readText(formData, "email"),
     password: readText(formData, "password"),
-  });
+  }, copy.errors);
 
   const accountRole = signupRole(readText(formData, "accountRole"));
 
   if (!accountRole) {
-    validated.fieldErrors.accountRole = "Choose a host account or a cook account.";
+    validated.fieldErrors.accountRole = copy.errors.accountRole;
   }
 
   if (Object.keys(validated.fieldErrors).length > 0) {
@@ -50,22 +52,22 @@ export async function signup(
 
   if (error) {
     if (error.code === "email_address_invalid") {
-      return { fieldErrors: { email: "Enter a valid email address." } };
+      return { fieldErrors: { email: copy.errors.email } };
     }
 
     if (error.code === "weak_password") {
       return {
-        fieldErrors: { password: "Choose a stronger password." },
+        fieldErrors: { password: copy.errors.weakPassword },
       };
     }
 
     if (error.code === "over_email_send_rate_limit") {
       return {
-        message: "We could not send the confirmation email right now. Try again in a few minutes.",
+        message: copy.errors.emailRate,
       };
     }
 
-    return { message: "Could not create the account. Try again." };
+    return { message: copy.errors.signupFailed };
   }
 
   if (data.session) {
@@ -73,6 +75,6 @@ export async function signup(
   }
 
   return {
-    message: "Check your email to confirm your account. If you already have an account, log in.",
+    message: copy.errors.checkEmail,
   };
 }

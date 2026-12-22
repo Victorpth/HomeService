@@ -8,6 +8,7 @@ import {
   primaryButtonClassName,
   secondaryButtonClassName,
 } from "@/components/styles";
+import { useI18n } from "@/components/i18n/locale-provider";
 
 export function SuspendForm({
   targetId,
@@ -24,6 +25,7 @@ export function SuspendForm({
     setAccountSuspended,
     null,
   );
+  const { copy } = useI18n();
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
@@ -40,12 +42,12 @@ export function SuspendForm({
           disabled={pending}
           className={secondaryButtonClassName}
         >
-          Restore
+          {copy.restore}
         </button>
       ) : (
         <>
           <label className="flex flex-col gap-2 text-sm text-ink">
-            Why this account is suspended
+            {copy.suspendWhy}
             <textarea
               name="reason"
               required
@@ -62,7 +64,7 @@ export function SuspendForm({
             disabled={pending}
             className={primaryButtonClassName}
           >
-            Suspend
+            {copy.suspend}
           </button>
         </>
       )}
@@ -86,6 +88,7 @@ export function ReviewVisibilityForm({
     setReviewHidden,
     null,
   );
+  const { copy } = useI18n();
 
   return (
     <form action={formAction} className="flex flex-col gap-2">
@@ -97,7 +100,7 @@ export function ReviewVisibilityForm({
         disabled={pending}
         className={hidden ? secondaryButtonClassName : primaryButtonClassName}
       >
-        {hidden ? "Show again" : "Hide comment"}
+        {hidden ? copy.showAgain : copy.hideComment}
       </button>
       {state?.message ? (
         <p className={alertClassName} role="alert">

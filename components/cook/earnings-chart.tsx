@@ -1,16 +1,21 @@
-import { formatWeekLabel } from "@/lib/bookings";
+"use client";
+
+import { useI18n } from "@/components/i18n/locale-provider";
+import { formatWeekLabelFor } from "@/lib/bookings";
+import { euroLabel } from "@/lib/pricing";
 
 export function EarningsChart({ weeks }: { weeks: { start: string; net: number }[] }) {
+  const { locale, copy } = useI18n();
   const peak = Math.max(1, ...weeks.map((week) => week.net));
   const width = Math.max(weeks.length, 1) * 48;
 
   return (
     <figure className="flex flex-col gap-4">
-      <figcaption className="text-sm font-medium text-navy">Earnings by week</figcaption>
+      <figcaption className="text-sm font-medium text-navy">{copy.earningsByWeek}</figcaption>
       <svg
         viewBox={`0 0 ${width} 128`}
         role="img"
-        aria-label="Weekly earnings in euros for the last eight weeks"
+        aria-label={copy.earningsAria}
         className="h-36 w-full"
       >
         <line x1="0" y1="96" x2={width} y2="96" stroke="currentColor" className="text-navy/15" />
@@ -30,7 +35,7 @@ export function EarningsChart({ weeks }: { weeks: { start: string; net: number }
                 opacity={week.net === 0 ? 0.28 : 1}
               >
                 <title>
-                  {formatWeekLabel(week.start)}: {week.net} EUR
+                  {formatWeekLabelFor(week.start, locale)}: {euroLabel(week.net, locale)}
                 </title>
               </rect>
               <text
@@ -40,14 +45,14 @@ export function EarningsChart({ weeks }: { weeks: { start: string; net: number }
                 fill="var(--muted)"
                 fontSize="9"
               >
-                {formatWeekLabel(week.start)}
+                {formatWeekLabelFor(week.start, locale)}
               </text>
             </g>
           );
         })}
       </svg>
       <p className="text-sm text-muted">
-        Each bar is what you keep that week, after the 15% commission. The dark bar is this week.
+        {copy.earningsNote}
       </p>
     </figure>
   );

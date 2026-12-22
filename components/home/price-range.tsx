@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/components/i18n/locale-provider";
+import { euroLabel, euroRangeLabel } from "@/lib/pricing";
 import { priceBounds } from "@/lib/sample-cooks";
 
 export function PriceRange({
@@ -11,6 +13,7 @@ export function PriceRange({
   maxPrice: number;
   onChange: (minPrice: number, maxPrice: number) => void;
 }) {
+  const { locale, copy } = useI18n();
   const span = priceBounds.max - priceBounds.min;
   const start = ((minPrice - priceBounds.min) / span) * 100;
   const end = ((maxPrice - priceBounds.min) / span) * 100;
@@ -19,9 +22,9 @@ export function PriceRange({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-sm text-ink">Price for 4 people</span>
+        <span className="text-sm text-ink">{copy.priceForFour}</span>
         <span className="text-sm font-medium text-navy">
-          {fullRange ? "Any price" : `${minPrice}–${maxPrice} EUR`}
+          {fullRange ? copy.anyPrice : euroRangeLabel(minPrice, maxPrice, locale)}
         </span>
       </div>
       <div className="relative h-11">
@@ -38,7 +41,7 @@ export function PriceRange({
           max={priceBounds.max}
           step={1}
           value={minPrice}
-          aria-label="Minimum price"
+          aria-label={copy.minPrice}
           aria-valuemin={priceBounds.min}
           aria-valuemax={maxPrice}
           aria-valuenow={minPrice}
@@ -52,7 +55,7 @@ export function PriceRange({
           max={priceBounds.max}
           step={1}
           value={maxPrice}
-          aria-label="Maximum price"
+          aria-label={copy.maxPrice}
           aria-valuemin={minPrice}
           aria-valuemax={priceBounds.max}
           aria-valuenow={maxPrice}
@@ -60,8 +63,8 @@ export function PriceRange({
         />
       </div>
       <div className="flex justify-between text-xs text-muted">
-        <span>{priceBounds.min} EUR</span>
-        <span>{priceBounds.max} EUR</span>
+        <span>{euroLabel(priceBounds.min, locale)}</span>
+        <span>{euroLabel(priceBounds.max, locale)}</span>
       </div>
     </div>
   );

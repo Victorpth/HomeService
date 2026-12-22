@@ -11,7 +11,9 @@ import {
   surfaceClassName,
   textareaClassName,
 } from "@/components/styles";
+import { useI18n } from "@/components/i18n/locale-provider";
 import { cuisineOrigins } from "@/lib/cook-application";
+import { cuisineLabelFor } from "@/lib/i18n/copy";
 import type { CookProfile } from "@/lib/cook-profile";
 import { uploadPublicPhoto } from "@/lib/upload-photo";
 
@@ -26,6 +28,7 @@ export function ProfileForm({
     updateCookProfile,
     null,
   );
+  const { copy } = useI18n();
   const [kept, setKept] = useState(photos);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -41,7 +44,7 @@ export function ProfileForm({
     formData.delete("newPhotos");
 
     if (kept.length + files.length < 1 || kept.length + files.length > 3) {
-      setUploadError("Keep 1 to 3 photos.");
+      setUploadError(copy.keepPhotos);
       return;
     }
 
@@ -65,7 +68,7 @@ export function ProfileForm({
         formAction(formData);
       });
     } catch (error) {
-      setUploadError(error instanceof Error ? error.message : "Could not upload that photo.");
+      setUploadError(error instanceof Error ? error.message : copy.uploadFailed);
     } finally {
       setUploading(false);
     }
@@ -76,7 +79,7 @@ export function ProfileForm({
   return (
     <form onSubmit={onSubmit} className={`flex flex-col gap-6 ${surfaceClassName} p-6`}>
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="bio">
-        Bio
+        {copy.bio}
         <textarea
           id="bio"
           name="bio"
@@ -94,7 +97,7 @@ export function ProfileForm({
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="specialties">
-        Specialties
+        {copy.specialties}
         <input
           id="specialties"
           name="specialties"
@@ -113,7 +116,7 @@ export function ProfileForm({
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="cuisineOrigin">
-        Cuisine
+        {copy.cuisine}
         <select
           id="cuisineOrigin"
           name="cuisineOrigin"
@@ -123,7 +126,7 @@ export function ProfileForm({
         >
           {cuisineOrigins.map((cuisine) => (
             <option key={cuisine.value} value={cuisine.value}>
-              {cuisine.label}
+              {cuisineLabelFor(copy, cuisine.value)}
             </option>
           ))}
         </select>
@@ -135,7 +138,7 @@ export function ProfileForm({
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="zone">
-        Area
+        {copy.area}
         <input
           id="zone"
           name="zone"
@@ -154,7 +157,7 @@ export function ProfileForm({
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="basePrice">
-        Base price for 4 (EUR)
+        {copy.basePriceFour}
         <input
           id="basePrice"
           name="basePrice"
@@ -174,7 +177,7 @@ export function ProfileForm({
       ) : null}
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm text-ink">Photos (1 to 3)</legend>
+        <legend className="text-sm text-ink">{copy.photosRange}</legend>
         {kept.length > 0 ? (
           <ul className="grid grid-cols-3 gap-3">
             {kept.map((photo, index) => (
@@ -190,13 +193,13 @@ export function ProfileForm({
                   className={secondaryButtonClassName}
                   onClick={() => setKept((current) => current.filter((item) => item.path !== photo.path))}
                 >
-                  Remove
+                  {copy.remove}
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted">Add at least one photo.</p>
+          <p className="text-sm text-muted">{copy.addPhoto}</p>
         )}
         <input
           name="newPhotos"
@@ -223,7 +226,7 @@ export function ProfileForm({
       ) : null}
 
       <button type="submit" disabled={busy} className={primaryButtonClassName}>
-        {busy ? "Saving…" : "Save profile"}
+        {busy ? copy.saving : copy.saveProfile}
       </button>
     </form>
   );

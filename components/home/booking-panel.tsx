@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
+import { useI18n } from "@/components/i18n/locale-provider";
 import { MonthCalendar } from "@/components/home/month-calendar";
 import {
   alertClassName,
@@ -13,7 +14,8 @@ import {
   textareaClassName,
 } from "@/components/styles";
 import { formatDateKey } from "@/lib/calendar";
-import { priceForGuests } from "@/lib/pricing";
+import { fill } from "@/lib/i18n/config";
+import { euroLabel, forFourLabel, priceForGuests } from "@/lib/pricing";
 import { isCookFreeOn, lowestPrice, unavailableDateKeys, type SampleCook } from "@/lib/sample-cooks";
 
 export type BookingViewer = "anonymous" | "host" | "member";
@@ -47,6 +49,7 @@ export function BookingPanel({
   dish: string;
   onDish: (dish: string) => void;
 }) {
+  const { locale, copy } = useI18n();
   const unavailable = unavailableDateKeys(cook.id, today);
   const [date, setDate] = useState<string | null>(null);
   const [guests, setGuests] = useState(4);
@@ -63,19 +66,19 @@ export function BookingPanel({
     const nextErrors: FieldErrors = {};
 
     if (!cook.dishes.some((item) => item.name === dish)) {
-      nextErrors.dish = "Choose a dish.";
+      nextErrors.dish = copy.chooseDish;
     }
 
     if (!date || !isCookFreeOn(cook.id, date, today)) {
-      nextErrors.date = "Choose a date that is not crossed out.";
+      nextErrors.date = copy.chooseDate;
     }
 
     if (!guestOptions.includes(guests)) {
-      nextErrors.guests = "Choose the number of guests.";
+      nextErrors.guests = copy.chooseGuests;
     }
 
     if (message.length > 400) {
-      nextErrors.message = "Keep the note under 400 characters.";
+      nextErrors.message = copy.noteTooLong;
     }
 
     if (nextErrors.dish || nextErrors.date || nextErrors.guests || nextErrors.message || !date) {
@@ -88,41 +91,43 @@ export function BookingPanel({
   }
 
   return (
-    <section aria-label={`Book ${cook.name}`} className={`${raisedCardClassName} p-5 sm:p-6`}>
+    <section aria-label={fill(copy.bookCook, { cook: cook.name })} className={`${raisedCardClassName} p-5 sm:p-6`}>
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h2 className="text-2xl font-semibold tracking-tight text-navy">Request {cook.name}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-navy">
+            {fill(copy.requestCook, { cook: cook.name })}
+          </h2>
           <p className="text-sm text-muted">
-            {cook.specialty} · From {lowestPrice(cook)} EUR for 4
+            {cook.specialty} · {fill(copy.fromPrice, { price: forFourLabel(lowestPrice(cook), locale) })}
           </p>
         </div>
         {viewer === "anonymous" ? (
           <Link href="/login" className={`${primaryButtonClassName} w-fit`}>
-            Log in to request this cook
+            {copy.loginToRequest}
           </Link>
         ) : viewer === "member" ? (
-          <p className="text-sm text-ink">Only a host can request a cook.</p>
+          <p className="text-sm text-ink">{copy.onlyHost}</p>
         ) : note ? (
           <div className="flex flex-col gap-3" role="status">
-            <h3 className="text-lg font-semibold text-navy">Request noted</h3>
+            <h3 className="text-lg font-semibold text-navy">{copy.requestNoted}</h3>
             <p className="text-sm text-ink">
-              {cook.name} · {note.dish} · {formatDateKey(note.date)} · {note.guests}{" "}
-              {note.guests === 1 ? "guest" : "guests"}
+              {cook.name} · {note.dish} · {formatDateKey(note.date, locale)} · {note.guests}{" "}
+              {note.guests === 1 ? copy.guestOne : copy.guestMany}
             </p>
             {note.message ? <p className="text-sm text-muted">{note.message}</p> : null}
-            <p className="text-sm text-muted">This sample request is not saved, and nothing is charged.</p>
+            <p className="text-sm text-muted">{copy.sampleNotSaved}</p>
             <button
               type="button"
               onClick={() => setNote(null)}
               className={secondaryButtonClassName}
             >
-              Change request
+              {copy.changeRequest}
             </button>
           </div>
         ) : (
           <form onSubmit={submit} className="flex flex-col gap-4">
             <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="booking-dish">
-              Dish
+              {copy.dish}
               <select
                 id="booking-dish"
                 name="dish"
@@ -132,7 +137,7 @@ export function BookingPanel({
               >
                 {cook.dishes.map((item) => (
                   <option key={item.name} value={item.name}>
-                    {item.name} · {item.priceEur} EUR
+                    {item.name} · {euroLabel(item.priceEur, locale)}
                   </option>
                 ))}
               </select>
@@ -143,13 +148,16 @@ export function BookingPanel({
               </p>
             ) : null}
             <div className="flex w-full flex-col gap-2">
-              <p className="text-sm text-ink">Date{date ? ` · ${formatDateKey(date)}` : ""}</p>
+              <p className="text-sm text-ink">
+                {copy.date}
+                {date ? ` · ${formatDateKey(date, locale)}` : ""}
+              </p>
               <MonthCalendar
                 today={today}
                 value={date}
                 unavailable={unavailable}
                 onChange={setDate}
-                legend="Red dates are already booked."
+                legend={copy.redDatesBooked}
               />
             </div>
             {errors.date ? (
@@ -158,7 +166,7 @@ export function BookingPanel({
               </p>
             ) : null}
             <label className="flex max-w-xs flex-col gap-2 text-sm text-ink" htmlFor="booking-guests">
-              Guests
+              {copy.guests}
               <select
                 id="booking-guests"
                 name="guests"
@@ -180,17 +188,21 @@ export function BookingPanel({
             ) : null}
             {quoted ? (
               <p className="text-sm font-medium text-navy">
-                {quoted} EUR for {guests} {guests === 1 ? "guest" : "guests"}. The menu price is for 4.
+                {fill(copy.quoteLine, {
+                  total: quoted,
+                  count: guests,
+                  guests: guests === 1 ? copy.guestOne : copy.guestMany,
+                })}
               </p>
             ) : null}
             <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="booking-message">
-              Note for the cook
+              {copy.noteForCook}
               <textarea
                 id="booking-message"
                 name="message"
                 maxLength={400}
                 className={textareaClassName}
-                placeholder="Allergies, timing, or the kind of evening you want."
+                placeholder={copy.notePlaceholder}
               />
             </label>
             {errors.message ? (
@@ -199,7 +211,7 @@ export function BookingPanel({
               </p>
             ) : null}
             <button type="submit" className={`${primaryButtonClassName} w-fit`}>
-              Request booking
+              {copy.requestBooking}
             </button>
           </form>
         )}

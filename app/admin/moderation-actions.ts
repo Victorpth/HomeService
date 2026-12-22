@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 
 import { getLiveAccount } from "@/lib/auth";
+import { serverCopy } from "@/lib/i18n/server-copy";
 import { createClient } from "@/lib/supabase/server";
 
 const uuidPattern =
@@ -16,6 +17,7 @@ export async function setAccountSuspended(
   _state: ModerationState | null,
   formData: FormData,
 ): Promise<ModerationState> {
+  const copy = await serverCopy();
   const account = await requireAdmin();
   if (typeof account === "string") {
     return { message: account };
@@ -28,15 +30,15 @@ export async function setAccountSuspended(
 
   if (catalogKey) {
     if (!/^[a-z0-9-]{2,40}$/.test(catalogKey)) {
-      return { message: "Could not update this account. Try again." };
+      return { message: copy.errors.updateAccount };
     }
 
     if (decision !== "suspend" && decision !== "restore") {
-      return { message: "Could not update this account. Try again." };
+      return { message: copy.errors.updateAccount };
     }
 
     if (decision === "suspend" && (reason.length < 2 || reason.length > 240)) {
-      return { message: "Say why you are suspending this account." };
+      return { message: copy.errors.suspendWhy };
     }
 
     const supabase = await createClient();
@@ -47,7 +49,7 @@ export async function setAccountSuspended(
     });
 
     if (error) {
-      return { message: friendly(error.message) };
+      return { message: friendly(error.message, copy) };
     }
 
     refresh();
@@ -55,15 +57,15 @@ export async function setAccountSuspended(
   }
 
   if (typeof targetId !== "string" || !uuidPattern.test(targetId)) {
-    return { message: "Could not update this account. Try again." };
+    return { message: copy.errors.updateAccount };
   }
 
   if (decision !== "suspend" && decision !== "restore") {
-    return { message: "Could not update this account. Try again." };
+    return { message: copy.errors.updateAccount };
   }
 
   if (decision === "suspend" && (reason.length < 2 || reason.length > 240)) {
-    return { message: "Say why you are suspending this account." };
+    return { message: copy.errors.suspendWhy };
   }
 
   const supabase = await createClient();
@@ -74,7 +76,7 @@ export async function setAccountSuspended(
   });
 
   if (error) {
-    return { message: friendly(error.message) };
+    return { message: friendly(error.message, copy) };
   }
 
   refresh();
@@ -85,6 +87,7 @@ export async function setReviewHidden(
   _state: ModerationState | null,
   formData: FormData,
 ): Promise<ModerationState> {
+  const copy = await serverCopy();
   const account = await requireAdmin();
   if (typeof account === "string") {
     return { message: account };
@@ -94,11 +97,11 @@ export async function setReviewHidden(
   const decision = formData.get("decision");
 
   if (typeof reviewId !== "string" || !uuidPattern.test(reviewId)) {
-    return { message: "Could not update this review. Try again." };
+    return { message: copy.errors.updateReview };
   }
 
   if (decision !== "hide" && decision !== "show") {
-    return { message: "Could not update this review. Try again." };
+    return { message: copy.errors.updateReview };
   }
 
   const supabase = await createClient();
@@ -108,7 +111,7 @@ export async function setReviewHidden(
   });
 
   if (error) {
-    return { message: friendly(error.message) };
+    return { message: friendly(error.message, copy) };
   }
 
   refresh();
@@ -118,24 +121,24 @@ export async function setReviewHidden(
 async function requireAdmin() {
   const account = await getLiveAccount();
   if (account.status !== "ok" || account.profile.role !== "admin") {
-    return "We could not find your profile.";
+    return (await serverCopy()).missingProfile;
   }
 
   return account;
 }
 
-function friendly(message: string) {
+function friendly(message: string, copy: Awaited<ReturnType<typeof serverCopy>>) {
   if (message.includes("say why")) {
-    return "Say why you are suspending this account.";
+    return copy.errors.suspendWhy;
   }
 
   if (message.includes("host or a cook") || message.includes("homepage")) {
-    return "Choose a cook from the homepage.";
+    return copy.errors.chooseHomepageCook;
   }
 
   if (message.includes("no longer available")) {
-    return "This review is no longer available.";
+    return copy.errors.reviewGone;
   }
 
-  return "Could not save this change. Try again.";
+  return copy.errors.saveChange;
 }

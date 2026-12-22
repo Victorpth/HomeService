@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { signOut } from "@/app/actions/sign-out";
+import { useI18n } from "@/components/i18n/locale-provider";
 import type { AccountLink } from "@/lib/account-nav";
 
 const linkClassName =
@@ -17,6 +18,7 @@ export function SiteNav({
   showSignOut: boolean;
 }) {
   const pathname = usePathname();
+  const { copy } = useI18n();
 
   return (
     <nav aria-label="Account" className="flex flex-wrap items-center justify-end gap-1">
@@ -42,7 +44,7 @@ export function SiteNav({
             type="submit"
             className={`${linkClassName} text-paper/75 hover:border-paper/40 hover:text-paper`}
           >
-            Sign out
+            {copy.signOut}
           </button>
         </form>
       ) : null}

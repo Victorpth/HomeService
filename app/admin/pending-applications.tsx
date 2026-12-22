@@ -6,6 +6,8 @@ import { surfaceClassName, textLinkClassName } from "@/components/styles";
 import { requireRole } from "@/lib/auth";
 import { readCookApplication } from "@/lib/cook-application";
 import { signCvUrl } from "@/lib/cv-url";
+import { getCopy } from "@/lib/i18n/copy";
+import { getLocale } from "@/lib/i18n/get-locale";
 import { createClient } from "@/lib/supabase/server";
 
 const pageSize = 20;
@@ -32,6 +34,7 @@ export async function PendingApplications({
     return null;
   }
 
+  const copy = getCopy(await getLocale());
   const page = readPage((await searchParams).page);
   const from = (page - 1) * pageSize;
   const supabase = await createClient();
@@ -46,7 +49,7 @@ export async function PendingApplications({
     .range(from, from + pageSize - 1);
 
   if (error) {
-    return <p>We could not load applications.</p>;
+    return <p>{copy.couldNotLoadApplications}</p>;
   }
 
   const applications = (data ?? []).flatMap((row) => {
@@ -57,14 +60,14 @@ export async function PendingApplications({
   if (applications.length === 0) {
     return (
       <div className={`flex flex-col gap-3 ${surfaceClassName} p-6`}>
-        <h2 className="text-xl font-semibold text-navy">Pending applications</h2>
-        <p>{page === 1 ? "No applications waiting." : "No applications on this page."}</p>
+        <h2 className="text-xl font-semibold text-navy">{copy.pendingApplications}</h2>
+        <p>{page === 1 ? copy.noApplications : copy.noApplicationsPage}</p>
         {page > 1 ? (
           <Link
             href={page === 2 ? "/admin" : `/admin?page=${page - 1}`}
             className={`text-sm ${textLinkClassName}`}
           >
-            Previous
+            {copy.previous}
           </Link>
         ) : null}
       </div>
@@ -82,7 +85,7 @@ export async function PendingApplications({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-navy">Pending applications</h2>
+      <h2 className="text-xl font-semibold text-navy">{copy.pendingApplications}</h2>
       <div className="flex flex-col gap-4">
         {cards.map(({ application, cvUrl }) => (
           <ApplicationSummary
@@ -100,12 +103,12 @@ export async function PendingApplications({
               href={page === 2 ? "/admin" : `/admin?page=${page - 1}`}
               className={textLinkClassName}
             >
-              Previous
+              {copy.previous}
             </Link>
           ) : null}
           {hasNext ? (
             <Link href={`/admin?page=${page + 1}`} className={textLinkClassName}>
-              Next
+              {copy.next}
             </Link>
           ) : null}
         </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useI18n } from "@/components/i18n/locale-provider";
 import { CookCard } from "@/components/home/cook-card";
 import { CookSearch } from "@/components/home/cook-search";
 import { raisedCardClassName, textLinkClassName } from "@/components/styles";
@@ -14,6 +15,7 @@ import {
   resolveFilters,
   type CookFilters,
 } from "@/lib/cook-filters";
+import { fill } from "@/lib/i18n/config";
 
 export function AvailableResults({
   today,
@@ -24,9 +26,12 @@ export function AvailableResults({
   initialFilters: CookFilters;
   hiddenIds: readonly string[];
 }) {
+  const { locale, copy } = useI18n();
   const router = useRouter();
   const [filters, setFilters] = useState(initialFilters);
   const { active, unavailable, matches } = resolveFilters(filters, today, hiddenIds);
+  const freeLabel =
+    matches.length === 1 ? copy.cooksFreeOne : fill(copy.cooksFreeMany, { count: matches.length });
 
   function changeFilters(next: CookFilters) {
     const resolved = resolveFilters(next, today, hiddenIds).active;
@@ -38,12 +43,13 @@ export function AvailableResults({
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
       <div className="flex flex-col gap-3">
         <Link href="/" className={`${textLinkClassName} w-fit`}>
-          Home
+          {copy.home}
         </Link>
-        <h1 className="text-4xl font-semibold tracking-tight text-navy">Available cooks</h1>
+        <h1 className="text-4xl font-semibold tracking-tight text-navy">{copy.availableCooks}</h1>
         <p className="max-w-2xl text-sm leading-6 text-muted">
-          {matches.length} {matches.length === 1 ? "cook is" : "cooks are"} free
-          {active.date ? ` on ${formatDateKey(active.date)}` : ""}. These are examples. A request is not saved.
+          {active.date ? fill(copy.cooksFreeOn, { free: freeLabel, date: formatDateKey(active.date, locale) }) : freeLabel}
+          {copy.afterFree}
+          {copy.examplesNote}
         </p>
       </div>
       <CookSearch
@@ -64,8 +70,8 @@ export function AvailableResults({
         </ul>
       ) : (
         <div className={`${raisedCardClassName} flex flex-col gap-3 p-6`}>
-          <h2 className="text-lg font-semibold text-navy">No cook is free</h2>
-          <p className="text-sm leading-6 text-muted">Widen the price, change the city, or pick another date.</p>
+          <h2 className="text-lg font-semibold text-navy">{copy.noCookFree}</h2>
+          <p className="text-sm leading-6 text-muted">{copy.widenSearch}</p>
         </div>
       )}
     </div>

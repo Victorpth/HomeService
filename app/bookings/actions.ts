@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { getLiveAccount } from "@/lib/auth";
 import { parisDateTimeToIso } from "@/lib/bookings";
 import { isUuid } from "@/lib/cook-profile";
+import { serverCopy } from "@/lib/i18n/server-copy";
 import { createClient } from "@/lib/supabase/server";
 
 export type BookingState = {
@@ -16,10 +17,11 @@ export async function createBooking(
   _state: BookingState | null,
   formData: FormData,
 ): Promise<BookingState> {
+  const copy = await serverCopy();
   const account = await getLiveAccount();
 
   if (account.status !== "ok" || account.profile.role !== "host") {
-    return { message: "Only a host can request a cook." };
+    return { message: copy.onlyHost };
   }
 
   const cookId = formData.get("cookId");
@@ -49,16 +51,16 @@ export async function createBooking(
     address.length > 200 ||
     note.length > 500
   ) {
-    return { message: "Check the date, dish, guests, and address." };
+    return { message: copy.errors.bookingCheck };
   }
 
   const startsAt = parisDateTimeToIso(date, time);
   if (!startsAt) {
-    return { message: "Choose a date in the next four months." };
+    return { message: copy.errors.bookingWindow };
   }
 
   if (cookId === account.profile.id) {
-    return { message: "You cannot book yourself." };
+    return { message: copy.errors.bookSelf };
   }
 
   const supabase = await createClient();
@@ -76,14 +78,14 @@ export async function createBooking(
 
   if (error) {
     if (error.code === "23505") {
-      return { ok: true, message: "This request was already sent." };
+      return { ok: true, message: copy.errors.alreadySent };
     }
 
-    return { message: friendlyMessage(error.message) };
+    return { message: friendlyMessage(error.message, copy) };
   }
 
   refresh();
-  return { ok: true, message: "Request sent. The cook can accept it from their page." };
+  return { ok: true, message: copy.errors.requestSent };
 }
 
 export async function respondToBooking(
@@ -92,7 +94,7 @@ export async function respondToBooking(
 ): Promise<BookingState> {
   const decision = formData.get("decision");
   if (decision !== "accepted" && decision !== "declined") {
-    return { message: "Could not update this booking. Try again." };
+    return { message: (await serverCopy()).errors.saveFailed };
   }
 
   return changeStatus(formData, "cook", decision, "requested");
@@ -109,6 +111,7 @@ export async function markMealDone(
   _state: BookingState | null,
   formData: FormData,
 ): Promise<BookingState> {
+  const copy = await serverCopy();
   const account = await requireSide("cook");
   if ("message" in account) {
     return account;
@@ -116,7 +119,7 @@ export async function markMealDone(
 
   const bookingId = readBookingId(formData);
   if (!bookingId) {
-    return { message: "This booking is no longer available." };
+    return { message: copy.errors.bookingGone };
   }
 
   const supabase = await createClient();
@@ -137,7 +140,7 @@ export async function markMealDone(
       .select("id");
 
     if (step.error || !step.data?.length) {
-      return { message: friendlyMessage(step.error?.message ?? "") };
+      return { message: friendlyMessage(step.error?.message ?? "", copy) };
     }
   }
 
@@ -150,7 +153,7 @@ export async function markMealDone(
     .select("id");
 
   if (done.error || !done.data?.length) {
-    return { message: "This booking is no longer waiting for the meal." };
+    return { message: copy.errors.mealGone };
   }
 
   refresh();
@@ -161,6 +164,7 @@ export async function leaveReview(
   _state: BookingState | null,
   formData: FormData,
 ): Promise<BookingState> {
+  const copy = await serverCopy();
   const account = await requireSide("host");
   if ("message" in account) {
     return account;
@@ -172,7 +176,7 @@ export async function leaveReview(
   const comment = String(formData.get("comment") ?? "").trim();
 
   if (!bookingId || !Number.isFinite(rating) || rating < 1 || rating > 5 || comment.length < 2 || comment.length > 800) {
-    return { message: "Add a rating and a short comment." };
+    return { message: copy.errors.reviewFields };
   }
 
   const supabase = await createClient();
@@ -184,7 +188,7 @@ export async function leaveReview(
     .maybeSingle();
 
   if (!booking || booking.status !== "finished" || typeof booking.cook_id !== "string") {
-    return { message: "You can review a finished booking only." };
+    return { message: copy.errors.reviewFinished };
   }
 
   const { error } = await supabase.from("reviews").insert({
@@ -197,14 +201,14 @@ export async function leaveReview(
 
   if (error) {
     if (error.code === "23505") {
-      return { ok: true, message: "You already reviewed this meal." };
+      return { ok: true, message: copy.errors.alreadyReviewed };
     }
 
-    return { message: friendlyMessage(error.message) };
+    return { message: friendlyMessage(error.message, copy) };
   }
 
   refresh();
-  return { ok: true, message: "Review saved." };
+  return { ok: true, message: copy.errors.reviewSaved };
 }
 
 async function changeStatus(
@@ -213,6 +217,7 @@ async function changeStatus(
   status: "accepted" | "declined" | "paid",
   from: "requested" | "accepted",
 ) {
+  const copy = await serverCopy();
   const account = await requireSide(side);
   if ("message" in account) {
     return account;
@@ -220,7 +225,7 @@ async function changeStatus(
 
   const bookingId = readBookingId(formData);
   if (!bookingId) {
-    return { message: "This booking is no longer available." };
+    return { message: copy.errors.bookingGone };
   }
 
   const supabase = await createClient();
@@ -234,7 +239,7 @@ async function changeStatus(
     .select("id");
 
   if (error || !data?.length) {
-    return { message: friendlyMessage(error?.message ?? "") };
+    return { message: friendlyMessage(error?.message ?? "", copy) };
   }
 
   refresh();
@@ -245,7 +250,7 @@ async function requireSide(side: "host" | "cook") {
   const account = await getLiveAccount();
 
   if (account.status !== "ok" || account.profile.role !== side) {
-    return { message: "We could not find your profile." };
+    return { message: (await serverCopy()).missingProfile };
   }
 
   return account;
@@ -256,30 +261,30 @@ function readBookingId(formData: FormData) {
   return typeof bookingId === "string" && isUuid(bookingId) ? bookingId : null;
 }
 
-function friendlyMessage(message: string) {
+function friendlyMessage(message: string, copy: Awaited<ReturnType<typeof serverCopy>>) {
   if (message.includes("future date")) {
-    return "Choose a future date and time.";
+    return copy.errors.futureDate;
   }
 
   if (message.includes("dish")) {
-    return "Choose a dish from this cook.";
+    return copy.errors.dishFromCook;
   }
 
   if (message.includes("not available")) {
-    return "This cook is not available.";
+    return copy.errors.cookUnavailable;
   }
 
   if (message.includes("yourself")) {
-    return "You cannot book yourself.";
+    return copy.errors.bookSelf;
   }
 
   if (message.includes("review")) {
-    return "You can review a finished booking only.";
+    return copy.errors.reviewFinished;
   }
 
   if (message.includes("slot") || message.includes("already")) {
-    return "This cook is already booked at that time.";
+    return copy.errors.alreadyBooked;
   }
 
-  return "Could not save this. Try again.";
+  return copy.errors.saveFailed;
 }

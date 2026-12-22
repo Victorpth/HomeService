@@ -3,18 +3,19 @@
 import { useActionState, useState } from "react";
 
 import { login, type LoginState } from "@/app/login/actions";
+import { useI18n } from "@/components/i18n/locale-provider";
 import { alertClassName, fieldClassName, primaryButtonClassName, surfaceClassName } from "@/components/styles";
 
 const savedAccounts = [
   {
     id: "host",
-    label: "Demo host",
+    label: "host",
     email: "host.demo.homeservice@mailinator.com",
     password: "HostTable2026!",
   },
   {
     id: "cook",
-    label: "Demo cook",
+    label: "cook",
     email: "cook.demo.homeservice@mailinator.com",
     password: "CookTable2026!",
   },
@@ -43,6 +44,7 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [open, setOpen] = useState(false);
+  const { copy } = useI18n();
 
   function choose(account: (typeof savedAccounts)[number]) {
     setEmail(account.email);
@@ -52,7 +54,7 @@ export function LoginForm() {
   return (
     <form action={formAction} className={`flex flex-col gap-6 ${surfaceClassName} p-6`}>
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="email">
-        Email
+        {copy.email}
         <span className="group relative block w-full">
           <input
             id="email"
@@ -97,7 +99,9 @@ export function LoginForm() {
                     }, 0);
                   }}
                 >
-                  <span className="text-sm font-medium text-navy">{account.label}</span>
+                  <span className="text-sm font-medium text-navy">
+                    {account.label === "host" ? copy.demoHost : copy.demoCook}
+                  </span>
                   <span className="text-xs text-muted">{account.email}</span>
                 </button>
               </li>
@@ -112,7 +116,7 @@ export function LoginForm() {
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="password">
-        Password
+        {copy.password}
         <input
           id="password"
           name="password"
@@ -138,7 +142,7 @@ export function LoginForm() {
       ) : null}
 
       <button type="submit" disabled={pending} className={primaryButtonClassName}>
-        {pending ? "Logging in…" : "Log in"}
+        {pending ? copy.loggingIn : copy.logIn}
       </button>
       <script dangerouslySetInnerHTML={{ __html: fillSavedAccount }} />
     </form>

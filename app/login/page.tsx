@@ -4,9 +4,12 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { LoginForm } from "@/app/login/login-form";
+import { LoadingText } from "@/components/loading-text";
 import { PageHeader, PageMain } from "@/components/page-header";
 import { textLinkClassName } from "@/components/styles";
 import { getProfile, roleHome } from "@/lib/auth";
+import { getCopy } from "@/lib/i18n/copy";
+import { getLocale } from "@/lib/i18n/get-locale";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -19,8 +22,7 @@ export default function LoginPage({
 }) {
   return (
     <PageMain>
-      <PageHeader title="Log in" />
-      <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<LoadingText />}>
         <LoginBody searchParams={searchParams} />
       </Suspense>
     </PageMain>
@@ -37,25 +39,27 @@ async function LoginBody({
     redirect(roleHome(profile.role));
   }
 
+  const copy = getCopy(await getLocale());
   const params = await searchParams;
   const error = Array.isArray(params.error) ? params.error[0] : params.error;
 
   return (
     <>
+      <PageHeader title={copy.logIn} />
       {error === "confirm" ? (
         <p className="text-sm text-danger" role="alert">
-          That confirmation link is invalid or expired.
+          {copy.confirmInvalid}
         </p>
       ) : null}
       <LoginForm />
       <p className="flex flex-col gap-2 text-sm text-ink">
-        <span>No account yet?</span>
+        <span>{copy.noAccount}</span>
         <span className="flex flex-wrap gap-x-4 gap-y-2">
           <Link href="/signup?as=host" className={textLinkClassName}>
-            Connect as a host
+            {copy.connectHost}
           </Link>
           <Link href="/signup?as=cook" className={textLinkClassName}>
-            Connect as a cook
+            {copy.connectCook}
           </Link>
         </span>
       </p>

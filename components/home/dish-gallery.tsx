@@ -3,6 +3,9 @@
 import Image from "next/image";
 import { useLayoutEffect, useRef } from "react";
 
+import { useI18n } from "@/components/i18n/locale-provider";
+import { fill } from "@/lib/i18n/config";
+import { euroLabel } from "@/lib/pricing";
 import type { SampleDish } from "@/lib/sample-cooks";
 
 export function DishGallery({
@@ -16,6 +19,7 @@ export function DishGallery({
   index: number;
   onIndex: (index: number) => void;
 }) {
+  const { locale, copy } = useI18n();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const scrolled = useRef(-1);
   const moving = useRef(false);
@@ -73,7 +77,7 @@ export function DishGallery({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted">Swipe the photos to see each dish.</p>
+      <p className="text-sm text-muted">{copy.swipePhotos}</p>
       <div className="relative">
         <div
           ref={scrollerRef}
@@ -141,14 +145,14 @@ export function DishGallery({
             }
           }}
           tabIndex={0}
-          aria-label={`Dishes by ${cookName}`}
+          aria-label={fill(copy.dishesBy, { cook: cookName })}
           className="flex cursor-grab snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-3xl select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-navy active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {dishes.map((item) => (
             <div key={item.name} className="relative aspect-[4/3] w-full shrink-0 snap-center">
               <Image
                 src={item.photo}
-                alt={`${item.name}, prepared by ${cookName}`}
+                alt={fill(copy.dishAlt, { dish: item.name, cook: cookName })}
                 fill
                 sizes="(min-width: 1024px) 640px, 100vw"
                 className="pointer-events-none object-cover"
@@ -161,7 +165,7 @@ export function DishGallery({
           <>
             <button
               type="button"
-              aria-label="Previous dish"
+              aria-label={copy.previousDish}
               onClick={() => go(index - 1)}
               disabled={index === 0}
               className="absolute top-1/2 left-3 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-paper text-lg text-navy shadow disabled:opacity-40"
@@ -170,7 +174,7 @@ export function DishGallery({
             </button>
             <button
               type="button"
-              aria-label="Next dish"
+              aria-label={copy.nextDish}
               onClick={() => go(index + 1)}
               disabled={index === dishes.length - 1}
               className="absolute top-1/2 right-3 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-paper text-lg text-navy shadow disabled:opacity-40"
@@ -182,9 +186,9 @@ export function DishGallery({
       </div>
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium text-navy" aria-live="polite">
-          {dish.name} · {dish.priceEur} EUR
+          {dish.name} · {euroLabel(dish.priceEur, locale)}
         </p>
-        <div className="flex gap-2" aria-label="Choose a dish photo">
+        <div className="flex gap-2" aria-label={copy.chooseDishPhoto}>
           {dishes.map((item, itemIndex) => (
             <button
               key={item.name}

@@ -4,11 +4,13 @@ import { surfaceClassName } from "@/components/styles";
 import { requireRole } from "@/lib/auth";
 import {
   bookingPageSize,
-  mealCount,
   readBookingRows,
   readOrderSummary,
 } from "@/lib/bookings";
 import { readPage } from "@/lib/cook-profile";
+import { fill } from "@/lib/i18n/config";
+import { getCopy } from "@/lib/i18n/copy";
+import { getLocale } from "@/lib/i18n/get-locale";
 import { createClient } from "@/lib/supabase/server";
 
 export async function OrdersPanel({
@@ -33,6 +35,7 @@ export async function OrdersPanel({
     return null;
   }
 
+  const copy = getCopy(await getLocale());
   const page = readPage((await searchParams).orders);
   const [summaryResult, bookingsResult] = await Promise.all([
     supabase.rpc("cook_order_summary"),
@@ -46,27 +49,27 @@ export async function OrdersPanel({
   const bookings = readBookingRows(bookingsResult.data);
 
   if (summaryResult.error || bookingsResult.error || !summary || !bookings) {
-    return <p>We could not load your orders.</p>;
+    return <p>{copy.couldNotLoadOrders}</p>;
   }
 
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold text-navy">Your orders</h2>
-        <p className="text-sm text-muted">Finished meals, and what you keep after the 15% commission.</p>
+        <h2 className="text-xl font-semibold text-navy">{copy.yourOrders}</h2>
+        <p className="text-sm text-muted">{copy.ordersBody}</p>
       </div>
       <div className="grid gap-4 lg:grid-cols-5">
         <div className="grid gap-3 sm:grid-cols-3 lg:col-span-2 lg:grid-cols-1">
-          <Stat label="All time" count={summary.allCount} net={summary.allNet} featured />
-          <Stat label="This month" count={summary.monthCount} net={summary.monthNet} />
-          <Stat label="This week" count={summary.weekCount} net={summary.weekNet} />
+          <Stat label={copy.allTime} count={summary.allCount} net={summary.allNet} featured copy={copy} />
+          <Stat label={copy.thisMonth} count={summary.monthCount} net={summary.monthNet} copy={copy} />
+          <Stat label={copy.thisWeek} count={summary.weekCount} net={summary.weekNet} copy={copy} />
         </div>
         <div className={`${surfaceClassName} p-5 sm:p-6 lg:col-span-3`}>
           <EarningsChart weeks={summary.weeks} />
         </div>
       </div>
       <div className="flex flex-col gap-3">
-        <h3 className="text-lg font-semibold text-navy">Bookings</h3>
+        <h3 className="text-lg font-semibold text-navy">{copy.bookings}</h3>
         <BookingList
           side="cook"
           rows={bookings.rows}
@@ -84,11 +87,13 @@ function Stat({
   count,
   net,
   featured = false,
+  copy,
 }: {
   label: string;
   count: number;
   net: number;
   featured?: boolean;
+  copy: ReturnType<typeof getCopy>;
 }) {
   return (
     <div
@@ -96,9 +101,11 @@ function Stat({
     >
       <p className={`text-sm ${featured ? "text-paper/70" : "text-muted"}`}>{label}</p>
       <p className={`text-3xl font-semibold tracking-tight ${featured ? "text-paper" : "text-navy"}`}>
-        {mealCount(count)}
+        {count === 1 ? copy.mealOne : fill(copy.mealMany, { count })}
       </p>
-      <p className={`text-sm font-medium ${featured ? "text-copper" : "text-copper"}`}>{net} EUR kept</p>
+      <p className={`text-sm font-medium ${featured ? "text-copper" : "text-copper"}`}>
+        {fill(copy.keptEur, { amount: net })}
+      </p>
     </div>
   );
 }

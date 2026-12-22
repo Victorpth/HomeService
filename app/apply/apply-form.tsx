@@ -10,18 +10,21 @@ import {
   surfaceClassName,
   textareaClassName,
 } from "@/components/styles";
+import { useI18n } from "@/components/i18n/locale-provider";
 import { cuisineOrigins } from "@/lib/cook-application";
+import { cuisineLabelFor } from "@/lib/i18n/copy";
 
 export function ApplyForm() {
   const [state, formAction, pending] = useActionState<ApplyState | null, FormData>(
     applyToCook,
     null,
   );
+  const { copy } = useI18n();
 
   return (
     <form action={formAction} className={`flex flex-col gap-6 ${surfaceClassName} p-6`}>
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="bio">
-        Bio
+        {copy.bio}
         <textarea
           id="bio"
           name="bio"
@@ -38,7 +41,7 @@ export function ApplyForm() {
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="specialties">
-        Specialties
+        {copy.specialties}
         <input
           id="specialties"
           name="specialties"
@@ -56,7 +59,7 @@ export function ApplyForm() {
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="cuisineOrigin">
-        Cuisine
+        {copy.cuisine}
         <select
           id="cuisineOrigin"
           name="cuisineOrigin"
@@ -65,11 +68,11 @@ export function ApplyForm() {
           className={fieldClassName}
         >
           <option value="" disabled>
-            Select a cuisine
+            {copy.selectCuisine}
           </option>
           {cuisineOrigins.map((cuisine) => (
             <option key={cuisine.value} value={cuisine.value}>
-              {cuisine.label}
+              {cuisineLabelFor(copy, cuisine.value)}
             </option>
           ))}
         </select>
@@ -81,7 +84,7 @@ export function ApplyForm() {
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="zone">
-        Area
+        {copy.area}
         <input
           id="zone"
           name="zone"
@@ -99,7 +102,7 @@ export function ApplyForm() {
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="basePrice">
-        Base price (EUR)
+        {copy.basePriceEur}
         <input
           id="basePrice"
           name="basePrice"
@@ -118,7 +121,7 @@ export function ApplyForm() {
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="photos">
-        Photos (1 to 3)
+        {copy.photosRange}
         <input
           id="photos"
           name="photos"
@@ -136,7 +139,7 @@ export function ApplyForm() {
       ) : null}
 
       <label className="flex flex-col gap-2 text-sm text-ink" htmlFor="cv">
-        CV (PDF)
+        {copy.cvPdf}
         <input
           id="cv"
           name="cv"
@@ -159,7 +162,7 @@ export function ApplyForm() {
       ) : null}
 
       <button type="submit" disabled={pending} className={primaryButtonClassName}>
-        {pending ? "Sending…" : "Send application"}
+        {pending ? copy.sending : copy.sendApplication}
       </button>
     </form>
   );

@@ -40,8 +40,12 @@ export function daysInMonth(monthKey: string) {
   return cells;
 }
 
-export function formatDateKey(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
+function dateLocale(locale: string) {
+  return locale === "zh" ? "zh-CN" : "en-GB";
+}
+
+export function formatDateKey(value: string, locale = "en") {
+  return new Intl.DateTimeFormat(dateLocale(locale), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -49,16 +53,16 @@ export function formatDateKey(value: string) {
   }).format(new Date(`${value}T00:00:00Z`));
 }
 
-export function formatMonthKey(monthKey: string) {
-  return new Intl.DateTimeFormat("en-GB", {
+export function formatMonthKey(monthKey: string, locale = "en") {
+  return new Intl.DateTimeFormat(dateLocale(locale), {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(`${monthKey}T00:00:00Z`));
 }
 
-export function formatWeekdayKey(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
+export function formatWeekdayKey(value: string, locale = "en") {
+  return new Intl.DateTimeFormat(dateLocale(locale), {
     weekday: "long",
     day: "numeric",
     month: "long",
