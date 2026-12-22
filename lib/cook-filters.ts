@@ -2,6 +2,7 @@ import {
   cookHasDishInRange,
   isCookFreeOn,
   priceBounds,
+  priceBoundsFromCooks,
   unavailableDateKeys,
   type SampleCook,
 } from "@/lib/sample-cooks";
@@ -15,22 +16,30 @@ export type CookFilters = {
   date: string | null;
 };
 
-export const defaultCookFilters: CookFilters = {
-  cuisine: "any",
-  zone: "any",
-  minPrice: priceBounds.min,
-  maxPrice: priceBounds.max,
-  date: null,
+export type PriceBounds = {
+  min: number;
+  max: number;
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-export function filtersAreDefault(filters: CookFilters) {
+export function defaultFiltersFor(cooks: SampleCook[]): CookFilters {
+  const bounds = priceBoundsFromCooks(cooks);
+  return {
+    cuisine: "any",
+    zone: "any",
+    minPrice: bounds.min,
+    maxPrice: bounds.max,
+    date: null,
+  };
+}
+
+export function filtersAreDefault(filters: CookFilters, bounds: PriceBounds = priceBounds) {
   return (
     filters.cuisine === "any" &&
     filters.zone === "any" &&
-    filters.minPrice === priceBounds.min &&
-    filters.maxPrice === priceBounds.max &&
+    filters.minPrice === bounds.min &&
+    filters.maxPrice === bounds.max &&
     filters.date === null
   );
 }
@@ -54,15 +63,15 @@ export function cookMatches(cook: SampleCook, filters: CookFilters, today: strin
     return false;
   }
 
-  if (filters.date && !isCookFreeOn(cook.id, filters.date, today)) {
+  if (filters.date && !isCookFreeOn(cook, filters.date, today)) {
     return false;
   }
 
   return true;
 }
 
-export function datesFullyBooked(cookIds: string[], today: string) {
-  const [first, ...rest] = cookIds.map((cookId) => new Set(unavailableDateKeys(cookId, today)));
+export function datesFullyBooked(cooks: SampleCook[], today: string) {
+  const [first, ...rest] = cooks.map((cook) => new Set(unavailableDateKeys(cook, today)));
 
   if (!first) {
     return [];
@@ -81,20 +90,17 @@ export function resolveFilters(
   const pool = cooks.filter(
     (cook) => !hidden.has(cook.id) && cookMatches(cook, { ...filters, date: null }, today),
   );
-  const unavailable = datesFullyBooked(
-    pool.map((cook) => cook.id),
-    today,
-  );
+  const unavailable = datesFullyBooked(pool, today);
   const active =
     filters.date && unavailable.includes(filters.date) ? { ...filters, date: null } : filters;
   const matches = active.date
-    ? pool.filter((cook) => isCookFreeOn(cook.id, active.date ?? "", today))
+    ? pool.filter((cook) => isCookFreeOn(cook, active.date ?? "", today))
     : pool;
 
   return { active, unavailable, matches };
 }
 
-export function availablePath(filters: CookFilters, page = 1) {
+export function availablePath(filters: CookFilters, page = 1, bounds: PriceBounds = priceBounds) {
   const params = new URLSearchParams();
   const cuisine = filters.cuisine.trim();
 
@@ -106,11 +112,11 @@ export function availablePath(filters: CookFilters, page = 1) {
     params.set("zone", filters.zone);
   }
 
-  if (filters.minPrice !== priceBounds.min) {
+  if (filters.minPrice !== bounds.min) {
     params.set("min", String(filters.minPrice));
   }
 
-  if (filters.maxPrice !== priceBounds.max) {
+  if (filters.maxPrice !== bounds.max) {
     params.set("max", String(filters.maxPrice));
   }
 
@@ -126,11 +132,15 @@ export function availablePath(filters: CookFilters, page = 1) {
   return query ? `/available?${query}` : "/available";
 }
 
-export function filtersFromSearchParams(params: SearchParams, zones: readonly string[]): CookFilters {
+export function filtersFromSearchParams(
+  params: SearchParams,
+  zones: readonly string[],
+  bounds: PriceBounds = priceBounds,
+): CookFilters {
   const cuisine = readQuery(params.cuisine);
   const zone = readQuery(params.zone);
-  const minPrice = readPrice(readQuery(params.min), priceBounds.min);
-  const maxPrice = readPrice(readQuery(params.max), priceBounds.max);
+  const minPrice = readPrice(readQuery(params.min), bounds.min, bounds);
+  const maxPrice = readPrice(readQuery(params.max), bounds.max, bounds);
   const [low, high] = minPrice <= maxPrice ? [minPrice, maxPrice] : [maxPrice, minPrice];
 
   return {
@@ -157,13 +167,13 @@ function readQuery(value: string | string[] | undefined) {
   return raw?.trim() ?? "";
 }
 
-function readPrice(value: string, fallback: number) {
+function readPrice(value: string, fallback: number, bounds: PriceBounds) {
   if (!/^\d+$/.test(value)) {
     return fallback;
   }
 
   const price = Number(value);
-  if (price < priceBounds.min || price > priceBounds.max) {
+  if (price < bounds.min || price > bounds.max) {
     return fallback;
   }
 

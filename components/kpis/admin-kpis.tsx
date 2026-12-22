@@ -31,8 +31,8 @@ export function AdminKpis({
         <p className="text-sm text-muted">{copy.adminKpiBody}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard featured label={copy.hosts} value={String(Math.max(hosts, demo.hosts))} hint={copy.hostsHint} />
-        <KpiCard label={copy.cooks} value={String(Math.max(cooks, demo.cooks))} hint={copy.cooksHint} />
+        <KpiCard featured label={copy.hosts} value={String(demo.hosts + Math.max(0, hosts - 1))} hint={copy.hostsHint} />
+        <KpiCard label={copy.cooks} value={String(demo.cooks + Math.max(0, cooks - 1))} hint={copy.cooksHint} />
         <KpiCard label={copy.applicationsWaiting} value={String(pending)} hint={copy.pendingHint} />
         <KpiCard
           label={copy.commissionKept}

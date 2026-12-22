@@ -4,9 +4,9 @@ import { Suspense } from "react";
 import { AvailableResults } from "@/components/home/available-results";
 import { LoadingText } from "@/components/loading-text";
 import { dateKeyInParis } from "@/lib/calendar";
-import { readCatalogCooks, suspendedCatalogKeys } from "@/lib/catalog";
+import { readListedCooks, suspendedCatalogKeys } from "@/lib/catalog";
 import { filtersFromSearchParams, pageFromSearchParams } from "@/lib/cook-filters";
-import { zonesFromCooks } from "@/lib/sample-cooks";
+import { priceBoundsFromCooks, zonesFromCooks } from "@/lib/sample-cooks";
 
 export const metadata = {
   title: "Available cooks",
@@ -33,13 +33,13 @@ async function Available({
 }) {
   await connection();
   const params = await searchParams;
-  const cooks = await readCatalogCooks();
+  const cooks = await readListedCooks();
 
   return (
     <AvailableResults
       today={dateKeyInParis()}
       cooks={cooks}
-      initialFilters={filtersFromSearchParams(params, zonesFromCooks(cooks))}
+      initialFilters={filtersFromSearchParams(params, zonesFromCooks(cooks), priceBoundsFromCooks(cooks))}
       initialPage={pageFromSearchParams(params)}
       hiddenIds={await suspendedCatalogKeys()}
     />

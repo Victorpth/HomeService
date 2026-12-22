@@ -44,7 +44,7 @@ export function CookCard({
         <div className="flex flex-1 flex-col gap-3 p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-col gap-1">
-              {cook.profileHref ? (
+              {cook.demo ? (
                 <span className="w-fit rounded-full bg-copper/15 px-2 py-0.5 text-xs font-medium text-copper">
                   {copy.demoCook}
                 </span>

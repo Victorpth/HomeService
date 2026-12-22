@@ -50,7 +50,7 @@ export function BookingPanel({
   onDish: (dish: string) => void;
 }) {
   const { locale, copy } = useI18n();
-  const unavailable = unavailableDateKeys(cook.id, today);
+  const unavailable = unavailableDateKeys(cook, today);
   const [date, setDate] = useState<string | null>(null);
   const [guests, setGuests] = useState(4);
   const [note, setNote] = useState<RequestNote | null>(null);
@@ -69,7 +69,7 @@ export function BookingPanel({
       nextErrors.dish = copy.chooseDish;
     }
 
-    if (!date || !isCookFreeOn(cook.id, date, today)) {
+    if (!date || !isCookFreeOn(cook, date, today)) {
       nextErrors.date = copy.chooseDate;
     }
 

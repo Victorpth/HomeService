@@ -2,22 +2,24 @@
 
 import { useI18n } from "@/components/i18n/locale-provider";
 import { euroLabel, euroRangeLabel } from "@/lib/pricing";
-import { priceBounds } from "@/lib/sample-cooks";
+import type { PriceBounds } from "@/lib/cook-filters";
 
 export function PriceRange({
   minPrice,
   maxPrice,
+  bounds,
   onChange,
 }: {
   minPrice: number;
   maxPrice: number;
+  bounds: PriceBounds;
   onChange: (minPrice: number, maxPrice: number) => void;
 }) {
   const { locale, copy } = useI18n();
-  const span = priceBounds.max - priceBounds.min;
-  const start = ((minPrice - priceBounds.min) / span) * 100;
-  const end = ((maxPrice - priceBounds.min) / span) * 100;
-  const fullRange = minPrice === priceBounds.min && maxPrice === priceBounds.max;
+  const span = Math.max(1, bounds.max - bounds.min);
+  const start = ((minPrice - bounds.min) / span) * 100;
+  const end = ((maxPrice - bounds.min) / span) * 100;
+  const fullRange = minPrice === bounds.min && maxPrice === bounds.max;
 
   return (
     <div className="flex flex-col gap-3">
@@ -35,14 +37,14 @@ export function PriceRange({
         />
         <input
           className="price-slider"
-          style={{ zIndex: minPrice > priceBounds.min + span / 2 ? 5 : 3 }}
+          style={{ zIndex: minPrice > bounds.min + span / 2 ? 5 : 3 }}
           type="range"
-          min={priceBounds.min}
-          max={priceBounds.max}
+          min={bounds.min}
+          max={bounds.max}
           step={1}
           value={minPrice}
           aria-label={copy.minPrice}
-          aria-valuemin={priceBounds.min}
+          aria-valuemin={bounds.min}
           aria-valuemax={maxPrice}
           aria-valuenow={minPrice}
           onChange={(event) => onChange(Math.min(Number(event.target.value), maxPrice), maxPrice)}
@@ -51,20 +53,20 @@ export function PriceRange({
           className="price-slider"
           style={{ zIndex: 4 }}
           type="range"
-          min={priceBounds.min}
-          max={priceBounds.max}
+          min={bounds.min}
+          max={bounds.max}
           step={1}
           value={maxPrice}
           aria-label={copy.maxPrice}
           aria-valuemin={minPrice}
-          aria-valuemax={priceBounds.max}
+          aria-valuemax={bounds.max}
           aria-valuenow={maxPrice}
           onChange={(event) => onChange(minPrice, Math.max(Number(event.target.value), minPrice))}
         />
       </div>
       <div className="flex justify-between text-xs text-muted">
-        <span>{euroLabel(priceBounds.min, locale)}</span>
-        <span>{euroLabel(priceBounds.max, locale)}</span>
+        <span>{euroLabel(bounds.min, locale)}</span>
+        <span>{euroLabel(bounds.max, locale)}</span>
       </div>
     </div>
   );

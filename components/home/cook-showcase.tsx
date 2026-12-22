@@ -7,10 +7,10 @@ import { useI18n } from "@/components/i18n/locale-provider";
 import { CookCard } from "@/components/home/cook-card";
 import { CookSearch } from "@/components/home/cook-search";
 import { primaryButtonClassName } from "@/components/styles";
-import { availablePath, defaultCookFilters, resolveFilters, type CookFilters } from "@/lib/cook-filters";
+import { availablePath, defaultFiltersFor, resolveFilters, type CookFilters } from "@/lib/cook-filters";
 import { fill } from "@/lib/i18n/config";
 import { cityLabel } from "@/lib/i18n/copy";
-import { topCooksInCity, zonesFromCooks, type SampleCook } from "@/lib/sample-cooks";
+import { priceBoundsFromCooks, topCooksInCity, zonesFromCooks, type SampleCook } from "@/lib/sample-cooks";
 
 export function CookShowcase({
   today,
@@ -26,7 +26,9 @@ export function CookShowcase({
   hiddenIds: readonly string[];
 }) {
   const { copy } = useI18n();
-  const [filters, setFilters] = useState<CookFilters>({ ...defaultCookFilters, zone: city });
+  const bounds = priceBoundsFromCooks(cooks);
+  const cleared = defaultFiltersFor(cooks);
+  const [filters, setFilters] = useState<CookFilters>({ ...cleared, zone: city });
   const { active, unavailable, matches } = resolveFilters(filters, today, cooks, hiddenIds);
   const weekly = topCooksInCity(cooks, city, 4, hiddenIds);
   const zones = zonesFromCooks(cooks);
@@ -77,10 +79,10 @@ export function CookShowcase({
             matchCount={matches.length}
             cooks={cooks}
             onChange={changeFilters}
-            onClear={() => changeFilters(defaultCookFilters)}
+            onClear={() => changeFilters(cleared)}
             description={copy.searchHomeBody}
             cta={
-              <Link href={availablePath(active)} className={`${primaryButtonClassName} w-full sm:w-fit`}>
+              <Link href={availablePath(active, 1, bounds)} className={`${primaryButtonClassName} w-full sm:w-fit`}>
                 {resultLabel}
               </Link>
             }

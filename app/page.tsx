@@ -7,7 +7,7 @@ import { PlatformKpis } from "@/components/home/platform-kpis";
 import { Stars } from "@/components/rating";
 import { surfaceClassName } from "@/components/styles";
 import { getAccountLinks } from "@/lib/account-nav";
-import { readCatalogCooks, readCatalogReviews, suspendedCatalogKeys } from "@/lib/catalog";
+import { readCatalogReviews, readListedCooks, suspendedCatalogKeys } from "@/lib/catalog";
 import { dateKeyInParis } from "@/lib/calendar";
 import { getCopy } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -39,13 +39,13 @@ async function Home({
   const copy = getCopy(locale);
   const requested = readQuery((await searchParams).city);
   const [cooks, reviews, hiddenIds, links] = await Promise.all([
-    readCatalogCooks(),
+    readListedCooks(),
     readCatalogReviews(),
     suspendedCatalogKeys(),
     getAccountLinks(),
   ]);
   const zones = zonesFromCooks(cooks);
-  const city = zones.includes(requested as (typeof zones)[number]) ? requested : (zones[0] ?? "Paris");
+  const city = zones.includes(requested) ? requested : (zones[0] ?? "Paris");
   const hidden = new Set(hiddenIds);
   const highlights = cooks
     .filter((cook) => !hidden.has(cook.id))

@@ -9,7 +9,7 @@ import { fieldClassName, secondaryButtonClassName } from "@/components/styles";
 import { formatDateKey } from "@/lib/calendar";
 import { filtersAreDefault, type CookFilters } from "@/lib/cook-filters";
 import { cityLabel, cuisineLabelFor } from "@/lib/i18n/copy";
-import { cuisinesFromCooks, zonesFromCooks, type SampleCook } from "@/lib/sample-cooks";
+import { cuisinesFromCooks, priceBoundsFromCooks, zonesFromCooks, type SampleCook } from "@/lib/sample-cooks";
 
 export function CookSearch({
   today,
@@ -34,6 +34,7 @@ export function CookSearch({
 }) {
   const cuisines = cuisinesFromCooks(cooks);
   const zones = zonesFromCooks(cooks);
+  const bounds = priceBoundsFromCooks(cooks);
   const { locale, copy } = useI18n();
 
   return (
@@ -101,9 +102,10 @@ export function CookSearch({
           <PriceRange
             minPrice={filters.minPrice}
             maxPrice={filters.maxPrice}
+            bounds={bounds}
             onChange={(minPrice, maxPrice) => onChange({ ...filters, minPrice, maxPrice })}
           />
-          {filtersAreDefault(filters) ? null : (
+          {filtersAreDefault(filters, bounds) ? null : (
             <button type="button" onClick={onClear} className={`${secondaryButtonClassName} w-fit`}>
               {copy.clearFilters}
             </button>

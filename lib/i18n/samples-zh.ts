@@ -39,6 +39,10 @@ export function cuisineSearchText(cuisine: string) {
     Turkish: "土耳其菜",
     Peruvian: "秘鲁菜",
     Ethiopian: "埃塞俄比亚菜",
+    Mediterranean: "地中海菜",
+    "Middle Eastern": "中东菜",
+    American: "美式菜",
+    Other: "其他",
   };
 
   return labels[cuisine] ?? "";

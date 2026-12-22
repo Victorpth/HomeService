@@ -86,7 +86,10 @@ export function platformKpis(listed: SampleCook[], hiddenIds: readonly string[] 
   const meals = cooks.reduce((sum, cook) => sum + cook.completedOrders, 0);
   const rating =
     cooks.length === 0 ? 0 : cooks.reduce((sum, cook) => sum + cook.rating, 0) / cooks.length;
-  const cities = catalogZones.map((city) => ({
+  const extraCities = [...new Set(cooks.map((cook) => cook.zone))]
+    .filter((city) => !catalogZones.includes(city as (typeof catalogZones)[number]))
+    .sort();
+  const cities = [...catalogZones, ...extraCities].map((city) => ({
     city,
     cooks: cooks.filter((cook) => cook.zone === city).length,
   }));

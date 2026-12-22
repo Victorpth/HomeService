@@ -11,12 +11,12 @@ import { raisedCardClassName, textLinkClassName } from "@/components/styles";
 import { formatDateKey } from "@/lib/calendar";
 import {
   availablePath,
-  defaultCookFilters,
+  defaultFiltersFor,
   resolveFilters,
   type CookFilters,
 } from "@/lib/cook-filters";
 import { fill } from "@/lib/i18n/config";
-import { catalogPageSize, type SampleCook } from "@/lib/sample-cooks";
+import { catalogPageSize, priceBoundsFromCooks, type SampleCook } from "@/lib/sample-cooks";
 
 export function AvailableResults({
   today,
@@ -35,6 +35,7 @@ export function AvailableResults({
   const router = useRouter();
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(initialPage);
+  const bounds = priceBoundsFromCooks(cooks);
   const { active, unavailable, matches } = resolveFilters(filters, today, cooks, hiddenIds);
   const pageCount = Math.max(1, Math.ceil(matches.length / catalogPageSize));
   const currentPage = Math.min(page, pageCount);
@@ -46,12 +47,12 @@ export function AvailableResults({
     const resolved = resolveFilters(next, today, cooks, hiddenIds).active;
     setFilters(resolved);
     setPage(1);
-    router.replace(availablePath(resolved), { scroll: false });
+    router.replace(availablePath(resolved, 1, bounds), { scroll: false });
   }
 
   function changePage(next: number) {
     setPage(next);
-    router.replace(availablePath(active, next), { scroll: false });
+    router.replace(availablePath(active, next, bounds), { scroll: false });
   }
 
   return (
@@ -74,7 +75,7 @@ export function AvailableResults({
         matchCount={matches.length}
         cooks={cooks}
         onChange={changeFilters}
-        onClear={() => changeFilters(defaultCookFilters)}
+        onClear={() => changeFilters(defaultFiltersFor(cooks))}
       />
       {cooks.length === 0 ? (
         <p className="text-sm text-muted">{copy.couldNotLoadCatalog}</p>

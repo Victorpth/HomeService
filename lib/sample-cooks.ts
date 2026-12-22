@@ -20,6 +20,8 @@ export type SampleCook = {
   completedOrders: number;
   dishes: SampleDish[];
   profileHref?: string;
+  demo?: boolean;
+  bookedDates?: string[];
 };
 
 export type SampleReview = {
@@ -50,6 +52,10 @@ export const catalogCuisines = [
   "Turkish",
   "Peruvian",
   "Ethiopian",
+  "Mediterranean",
+  "Middle Eastern",
+  "American",
+  "Other",
 ] as const;
 
 export const priceBounds = { min: 40, max: 80 };
@@ -94,6 +100,10 @@ export function topCooksInCity(
 }
 
 export function lowestPrice(cook: SampleCook) {
+  if (cook.dishes.length === 0) {
+    return 0;
+  }
+
   return Math.min(...cook.dishes.map((dish) => dish.priceEur));
 }
 
@@ -101,20 +111,43 @@ export function cookHasDishInRange(cook: SampleCook, minPrice: number, maxPrice:
   return cook.dishes.some((dish) => dish.priceEur >= minPrice && dish.priceEur <= maxPrice);
 }
 
-export function unavailableDateKeys(cookId: string, today: string) {
-  return (blockedDayOffsets[cookId] ?? []).map((offset) => addDaysKey(today, offset));
+export function unavailableDateKeys(cook: SampleCook, today: string) {
+  if (cook.bookedDates) {
+    return cook.bookedDates.filter((date) => date >= today);
+  }
+
+  return (blockedDayOffsets[cook.id] ?? []).map((offset) => addDaysKey(today, offset));
 }
 
-export function isCookFreeOn(cookId: string, date: string, today: string) {
-  return date >= today && !unavailableDateKeys(cookId, today).includes(date);
+export function isCookFreeOn(cook: SampleCook, date: string, today: string) {
+  return date >= today && !unavailableDateKeys(cook, today).includes(date);
+}
+
+export function priceBoundsFromCooks(cooks: SampleCook[]) {
+  const prices = cooks.flatMap((cook) => cook.dishes.map((dish) => dish.priceEur));
+
+  if (prices.length === 0) {
+    return priceBounds;
+  }
+
+  return {
+    min: Math.min(priceBounds.min, ...prices),
+    max: Math.max(priceBounds.max, ...prices),
+  };
 }
 
 export function zonesFromCooks(cooks: SampleCook[]) {
   const present = new Set(cooks.map((cook) => cook.zone));
-  return catalogZones.filter((zone) => present.has(zone));
+  const known = catalogZones.filter((zone) => present.has(zone));
+  const extras = [...present].filter((zone) => !catalogZones.includes(zone as (typeof catalogZones)[number])).sort();
+  return [...known, ...extras];
 }
 
 export function cuisinesFromCooks(cooks: SampleCook[]) {
   const present = new Set(cooks.map((cook) => cook.cuisine));
-  return catalogCuisines.filter((cuisine) => present.has(cuisine));
+  const known = catalogCuisines.filter((cuisine) => present.has(cuisine));
+  const extras = [...present]
+    .filter((cuisine) => !catalogCuisines.includes(cuisine as (typeof catalogCuisines)[number]))
+    .sort();
+  return [...known, ...extras];
 }
