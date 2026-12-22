@@ -21,6 +21,11 @@ export function DashboardCharts({ dashboard }: { dashboard: AdminDashboard }) {
         points={points.map((day) => ({ key: day.day, value: day.meals }))}
         formatValue={(value) => fill(copy.mealMany, { count: value })}
         formatLabel={(key) => shortLabel(key, locale)}
+        formatTick={
+          dashboard.groupedByMonth
+            ? undefined
+            : (key, index) => dayTick(key, index, points.map((day) => day.day), locale)
+        }
       />
       <PieChart
         title={copy.dashboardPieTitle}
@@ -38,6 +43,11 @@ export function DashboardCharts({ dashboard }: { dashboard: AdminDashboard }) {
           points={points.map((day) => ({ key: day.day, value: day.volume }))}
           formatValue={(value) => euroLabel(value, locale)}
           formatLabel={(key) => shortLabel(key, locale)}
+          formatTick={
+            dashboard.groupedByMonth
+              ? undefined
+              : (key, index) => dayTick(key, index, points.map((day) => day.day), locale)
+          }
         />
       </div>
     </div>
@@ -50,4 +60,20 @@ function shortLabel(key: string, locale: string) {
     day: key.length === 7 ? undefined : "numeric",
     month: "short",
   }).format(date);
+}
+
+function dayTick(key: string, index: number, keys: string[], locale: string) {
+  const date = new Date(`${key}T12:00:00Z`);
+  const monthChanged = index === 0 || key.slice(0, 7) !== keys[index - 1]?.slice(0, 7);
+
+  return {
+    label: new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-GB", {
+      day: "numeric",
+    }).format(date),
+    caption: monthChanged
+      ? new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-GB", {
+          month: "short",
+        }).format(date)
+      : undefined,
+  };
 }

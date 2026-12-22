@@ -31,7 +31,6 @@ export async function AdminDesk() {
         hosts={desk.hosts}
         cooks={desk.cooks}
         pending={desk.pending}
-        commission={desk.commission}
         openReports={desk.reports.filter((report) => !report.suspended).length}
       />
 
