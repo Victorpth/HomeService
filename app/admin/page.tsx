@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { ActivityLog } from "@/app/admin/activity-log";
 import { AdminDesk } from "@/app/admin/admin-desk";
 import { PendingApplications } from "@/app/admin/pending-applications";
 import { LoadingText } from "@/components/loading-text";
@@ -15,7 +16,7 @@ export const metadata = {
 export default function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<{ page?: string | string[]; audit?: string | string[] }>;
 }) {
   return (
     <PageMain width="5xl">
@@ -27,6 +28,9 @@ export default function AdminPage({
       </Suspense>
       <Suspense fallback={<LoadingText />}>
         <AdminDesk />
+      </Suspense>
+      <Suspense fallback={<LoadingText />}>
+        <ActivityLog searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<LoadingText />}>
         <PendingApplications searchParams={searchParams} />
