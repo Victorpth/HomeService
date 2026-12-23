@@ -1,11 +1,11 @@
-import { readEuroCnyRate } from "@/lib/fx-api";
+import { readFxRates } from "@/lib/fx-api";
 
 export async function GET() {
-  const rate = await readEuroCnyRate();
+  const rates = await readFxRates();
 
-  if (!rate) {
+  if (!rates.cny && !rates.twd) {
     return Response.json({ error: "unavailable" }, { status: 502 });
   }
 
-  return Response.json(rate);
+  return Response.json(rates);
 }

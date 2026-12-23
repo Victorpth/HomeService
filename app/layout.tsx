@@ -7,7 +7,7 @@ import { CurrencyProvider } from "@/components/currency-provider";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { readEuroCnyRate } from "@/lib/fx-api";
+import { readFxRates } from "@/lib/fx-api";
 import { getCurrency } from "@/lib/get-currency";
 import { getCopy } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -50,11 +50,11 @@ async function LocalizedApp({ children }: { children: React.ReactNode }) {
   await connection();
   const locale = await getLocale();
   const copy = getCopy(locale);
-  const [preferred, fx] = await Promise.all([getCurrency(), readEuroCnyRate()]);
+  const [preferred, rates] = await Promise.all([getCurrency(), readFxRates()]);
 
   return (
     <LocaleProvider locale={locale} copy={copy}>
-      <CurrencyProvider preferred={preferred} fx={fx}>
+      <CurrencyProvider preferred={preferred} rates={rates}>
         <SiteHeader />
         {children}
         <SiteFooter />

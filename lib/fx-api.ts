@@ -1,44 +1,55 @@
 import "server-only";
 
-import type { EuroCnyRate } from "@/lib/currency";
+import type { FxRate, FxRates } from "@/lib/currency";
 
-export type { EuroCnyRate };
+export type { FxRate, FxRates };
 
-const endpoint = "https://api.frankfurter.dev/v2/rate/eur/cny";
 const cacheMs = 60 * 60 * 1000;
 
-let cached: { expiresAt: number; value: EuroCnyRate } | null = null;
+const cached: {
+  cny: { expiresAt: number; value: FxRate } | null;
+  twd: { expiresAt: number; value: FxRate } | null;
+} = {
+  cny: null,
+  twd: null,
+};
 
-export async function readEuroCnyRate(): Promise<EuroCnyRate | null> {
-  if (cached && cached.expiresAt > Date.now()) {
-    return cached.value;
+export async function readFxRates(): Promise<FxRates> {
+  const [cny, twd] = await Promise.all([readRate("cny"), readRate("twd")]);
+  return { cny, twd };
+}
+
+async function readRate(quote: "cny" | "twd"): Promise<FxRate | null> {
+  const current = cached[quote];
+
+  if (current && current.expiresAt > Date.now()) {
+    return current.value;
   }
 
   try {
-    const response = await fetch(endpoint, {
+    const response = await fetch(`https://api.frankfurter.dev/v2/rate/eur/${quote}`, {
       headers: { Accept: "application/json" },
       cache: "no-store",
     });
 
     if (!response.ok) {
-      return cached?.value ?? null;
+      return current?.value ?? null;
     }
 
     const payload: unknown = await response.json();
-    const parsed = readRate(payload);
+    const parsed = parseRate(payload);
     if (!parsed) {
-      return cached?.value ?? null;
+      return current?.value ?? null;
     }
 
-    cached = { expiresAt: Date.now() + cacheMs, value: parsed };
+    cached[quote] = { expiresAt: Date.now() + cacheMs, value: parsed };
     return parsed;
   } catch {
-    return cached?.value ?? null;
+    return current?.value ?? null;
   }
 }
 
-
-function readRate(payload: unknown): EuroCnyRate | null {
+function parseRate(payload: unknown): FxRate | null {
   if (!payload || typeof payload !== "object") {
     return null;
   }

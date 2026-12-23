@@ -5,16 +5,23 @@ import { useTransition } from "react";
 import { setCurrency } from "@/app/actions/set-currency";
 import { useCurrency } from "@/components/currency-provider";
 import { useI18n } from "@/components/i18n/locale-provider";
-import type { Currency } from "@/lib/currency";
+import { rateFor, type Currency } from "@/lib/currency";
 
 export function CurrencySwitch({ tone = "header" }: { tone?: "header" | "price" }) {
   const { copy } = useI18n();
-  const { preferred, rate } = useCurrency();
+  const { preferred, rates } = useCurrency();
   const [pending, startTransition] = useTransition();
-  const yuanReady = rate !== null;
+  const cnyReady = rateFor("cny", rates) !== null;
+  const twdReady = rateFor("twd", rates) !== null;
+  const selected =
+    preferred === "cny" && cnyReady ? "cny" : preferred === "twd" && twdReady ? "twd" : "eur";
 
   function choose(next: Currency) {
-    if (next === preferred || pending || (next === "cny" && !yuanReady)) {
+    if (next === preferred || pending) {
+      return;
+    }
+
+    if ((next === "cny" && !cnyReady) || (next === "twd" && !twdReady)) {
       return;
     }
 
@@ -30,7 +37,7 @@ export function CurrencySwitch({ tone = "header" }: { tone?: "header" | "price" 
       aria-label={copy.currency}
     >
       <FlagButton
-        active={preferred === "eur" || !yuanReady}
+        active={selected === "eur"}
         disabled={pending}
         label={copy.euro}
         tone={tone}
@@ -39,13 +46,22 @@ export function CurrencySwitch({ tone = "header" }: { tone?: "header" | "price" 
         <EuropeFlag />
       </FlagButton>
       <FlagButton
-        active={preferred === "cny" && yuanReady}
-        disabled={pending || !yuanReady}
+        active={selected === "cny"}
+        disabled={pending || !cnyReady}
         label={copy.yuan}
         tone={tone}
         onClick={() => choose("cny")}
       >
         <ChinaFlag />
+      </FlagButton>
+      <FlagButton
+        active={selected === "twd"}
+        disabled={pending || !twdReady}
+        label={copy.taiwanDollar}
+        tone={tone}
+        onClick={() => choose("twd")}
+      >
+        <TaiwanFlag />
       </FlagButton>
     </div>
   );
@@ -115,6 +131,24 @@ function ChinaFlag() {
       <circle cx="9.6" cy="3.7" r="0.55" fill="#FFDE00" />
       <circle cx="9.6" cy="5.5" r="0.55" fill="#FFDE00" />
       <circle cx="8.3" cy="6.8" r="0.55" fill="#FFDE00" />
+    </svg>
+  );
+}
+
+function TaiwanFlag() {
+  return (
+    <svg viewBox="0 0 24 16" className="h-3.5 w-5 rounded-[2px]" aria-hidden="true">
+      <rect width="24" height="16" fill="#FE0000" />
+      <rect width="12" height="8" fill="#000095" />
+      {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((angle) => {
+        const rad = ((angle - 90) * Math.PI) / 180;
+        const x = Number((6 + Math.cos(rad) * 2.15).toFixed(3));
+        const y = Number((4 + Math.sin(rad) * 2.15).toFixed(3));
+        return <circle key={angle} cx={x} cy={y} r="0.38" fill="#FFFFFF" />;
+      })}
+      <circle cx="6" cy="4" r="1.15" fill="#FFFFFF" />
+      <circle cx="6" cy="4" r="0.72" fill="#000095" />
+      <circle cx="6" cy="4" r="0.42" fill="#FFFFFF" />
     </svg>
   );
 }

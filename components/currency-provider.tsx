@@ -2,35 +2,35 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
-import { activeCurrency, type Currency, type EuroCnyRate } from "@/lib/currency";
+import { activeCurrency, rateFor, type Currency, type FxRates } from "@/lib/currency";
 
 type CurrencyContextValue = {
   preferred: Currency;
   currency: Currency;
   rate: number | null;
-  fx: EuroCnyRate | null;
+  rates: FxRates;
 };
 
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
 export function CurrencyProvider({
   preferred,
-  fx,
+  rates,
   children,
 }: {
   preferred: Currency;
-  fx: EuroCnyRate | null;
+  rates: FxRates;
   children: ReactNode;
 }) {
-  const rate = fx?.rate ?? null;
+  const currency = activeCurrency(preferred, rates);
 
   return (
     <CurrencyContext.Provider
       value={{
         preferred,
-        currency: activeCurrency(preferred, rate),
-        rate,
-        fx,
+        currency,
+        rate: rateFor(currency, rates),
+        rates,
       }}
     >
       {children}

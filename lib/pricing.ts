@@ -5,7 +5,7 @@ export function priceForGuests(priceForFour: number, guests: number) {
   return Math.max(1, Math.round((priceForFour * party) / 4));
 }
 
-export function yuanAmount(amountEur: number, rate: number) {
+export function convertAmount(amountEur: number, rate: number) {
   return Math.round(amountEur * rate);
 }
 
@@ -21,9 +21,14 @@ export function euroRangeLabel(minPrice: number, maxPrice: number, locale = "en"
   return locale === "zh" ? `${minPrice}–${maxPrice} 欧元` : `${minPrice}–${maxPrice} EUR`;
 }
 
-export function yuanLabel(amountEur: number, rate: number, locale = "en") {
-  const yuan = yuanAmount(amountEur, rate);
-  return locale === "zh" ? `${yuan} 元` : `${yuan} CNY`;
+export function convertedLabel(amountEur: number, rate: number, currency: Exclude<Currency, "eur">, locale = "en") {
+  const amount = convertAmount(amountEur, rate);
+
+  if (currency === "twd") {
+    return locale === "zh" ? `${amount} 新台币` : `${amount} TWD`;
+  }
+
+  return locale === "zh" ? `${amount} 元` : `${amount} CNY`;
 }
 
 export function displayAmount(
@@ -32,8 +37,8 @@ export function displayAmount(
   rate: number | null,
   locale = "en",
 ) {
-  if (currency === "cny" && rate) {
-    return yuanLabel(amountEur, rate, locale);
+  if ((currency === "cny" || currency === "twd") && rate) {
+    return convertedLabel(amountEur, rate, currency, locale);
   }
 
   return euroLabel(amountEur, locale);
@@ -45,9 +50,13 @@ export function displayForFour(
   rate: number | null,
   locale = "en",
 ) {
-  if (currency === "cny" && rate) {
-    const yuan = yuanAmount(priceForFour, rate);
-    return locale === "zh" ? `${yuan} 元 / 4人` : `${yuan} CNY for 4`;
+  if ((currency === "cny" || currency === "twd") && rate) {
+    const amount = convertAmount(priceForFour, rate);
+    if (currency === "twd") {
+      return locale === "zh" ? `${amount} 新台币 / 4人` : `${amount} TWD for 4`;
+    }
+
+    return locale === "zh" ? `${amount} 元 / 4人` : `${amount} CNY for 4`;
   }
 
   return forFourLabel(priceForFour, locale);
@@ -60,10 +69,14 @@ export function displayRange(
   rate: number | null,
   locale = "en",
 ) {
-  if (currency === "cny" && rate) {
-    const minYuan = yuanAmount(minPrice, rate);
-    const maxYuan = yuanAmount(maxPrice, rate);
-    return locale === "zh" ? `${minYuan}–${maxYuan} 元` : `${minYuan}–${maxYuan} CNY`;
+  if ((currency === "cny" || currency === "twd") && rate) {
+    const minAmount = convertAmount(minPrice, rate);
+    const maxAmount = convertAmount(maxPrice, rate);
+    if (currency === "twd") {
+      return locale === "zh" ? `${minAmount}–${maxAmount} 新台币` : `${minAmount}–${maxAmount} TWD`;
+    }
+
+    return locale === "zh" ? `${minAmount}–${maxAmount} 元` : `${minAmount}–${maxAmount} CNY`;
   }
 
   return euroRangeLabel(minPrice, maxPrice, locale);
