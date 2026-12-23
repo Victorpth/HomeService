@@ -1,6 +1,12 @@
+import type { Currency } from "@/lib/currency";
+
 export function priceForGuests(priceForFour: number, guests: number) {
   const party = Math.min(20, Math.max(1, guests));
   return Math.max(1, Math.round((priceForFour * party) / 4));
+}
+
+export function yuanAmount(amountEur: number, rate: number) {
+  return Math.round(amountEur * rate);
 }
 
 export function forFourLabel(priceForFour: number, locale = "en") {
@@ -16,14 +22,49 @@ export function euroRangeLabel(minPrice: number, maxPrice: number, locale = "en"
 }
 
 export function yuanLabel(amountEur: number, rate: number, locale = "en") {
-  const yuan = Math.round(amountEur * rate);
-  return locale === "zh" ? `约 ${yuan} 元` : `about ${yuan} CNY`;
+  const yuan = yuanAmount(amountEur, rate);
+  return locale === "zh" ? `${yuan} 元` : `${yuan} CNY`;
 }
 
-export function priceWithYuan(eurLabel: string, amountEur: number, rate: number | null, locale = "en") {
-  if (!rate) {
-    return eurLabel;
+export function displayAmount(
+  amountEur: number,
+  currency: Currency,
+  rate: number | null,
+  locale = "en",
+) {
+  if (currency === "cny" && rate) {
+    return yuanLabel(amountEur, rate, locale);
   }
 
-  return `${eurLabel} · ${yuanLabel(amountEur, rate, locale)}`;
+  return euroLabel(amountEur, locale);
+}
+
+export function displayForFour(
+  priceForFour: number,
+  currency: Currency,
+  rate: number | null,
+  locale = "en",
+) {
+  if (currency === "cny" && rate) {
+    const yuan = yuanAmount(priceForFour, rate);
+    return locale === "zh" ? `${yuan} 元 / 4人` : `${yuan} CNY for 4`;
+  }
+
+  return forFourLabel(priceForFour, locale);
+}
+
+export function displayRange(
+  minPrice: number,
+  maxPrice: number,
+  currency: Currency,
+  rate: number | null,
+  locale = "en",
+) {
+  if (currency === "cny" && rate) {
+    const minYuan = yuanAmount(minPrice, rate);
+    const maxYuan = yuanAmount(maxPrice, rate);
+    return locale === "zh" ? `${minYuan}–${maxYuan} 元` : `${minYuan}–${maxYuan} CNY`;
+  }
+
+  return euroRangeLabel(minPrice, maxPrice, locale);
 }

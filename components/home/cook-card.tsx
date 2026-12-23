@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { useCurrency } from "@/components/currency-provider";
 import { useI18n } from "@/components/i18n/locale-provider";
 import { Stars } from "@/components/rating";
 import { primaryButtonClassName, raisedCardClassName } from "@/components/styles";
@@ -10,7 +11,7 @@ import { formatDateKey } from "@/lib/calendar";
 import { fill } from "@/lib/i18n/config";
 import { cityLabel, cuisineLabelFor } from "@/lib/i18n/copy";
 import { localizeCook } from "@/lib/i18n/samples-zh";
-import { forFourLabel } from "@/lib/pricing";
+import { displayForFour } from "@/lib/pricing";
 import { lowestPrice, type SampleCook } from "@/lib/sample-cooks";
 
 export function CookCard({
@@ -23,6 +24,7 @@ export function CookCard({
   freeOn?: string | null;
 }) {
   const { locale, copy } = useI18n();
+  const { currency, rate } = useCurrency();
   const shown = localizeCook(cook, locale);
   const cover = shown.dishes[0];
 
@@ -67,12 +69,12 @@ export function CookCard({
             {shown.dishes.map((dish) => (
               <li key={dish.photo} className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="text-navy">{dish.name}</span>
-                <span className="shrink-0 font-medium text-copper">{forFourLabel(dish.priceEur, locale)}</span>
+                <span className="shrink-0 font-medium text-copper">{displayForFour(dish.priceEur, currency, rate, locale)}</span>
               </li>
             ))}
           </ul>
           <p className="mt-auto text-sm font-medium text-copper">
-            {fill(copy.fromPrice, { price: forFourLabel(lowestPrice(cook), locale) })}
+            {fill(copy.fromPrice, { price: displayForFour(lowestPrice(cook), currency, rate, locale) })}
           </p>
           <span className={`${primaryButtonClassName} w-full`}>{copy.viewCook}</span>
         </div>

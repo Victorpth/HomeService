@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
+import { CurrencySwitch } from "@/components/currency-switch";
+import { useCurrency } from "@/components/currency-provider";
 import { useI18n } from "@/components/i18n/locale-provider";
 import { MonthCalendar } from "@/components/home/month-calendar";
 import {
@@ -15,7 +17,7 @@ import {
 } from "@/components/styles";
 import { formatDateKey } from "@/lib/calendar";
 import { fill } from "@/lib/i18n/config";
-import { euroLabel, forFourLabel, priceForGuests } from "@/lib/pricing";
+import { displayAmount, displayForFour, priceForGuests } from "@/lib/pricing";
 import { isCookFreeOn, lowestPrice, unavailableDateKeys, type SampleCook } from "@/lib/sample-cooks";
 
 export type BookingViewer = "anonymous" | "host" | "member";
@@ -50,6 +52,7 @@ export function BookingPanel({
   onDish: (dish: string) => void;
 }) {
   const { locale, copy } = useI18n();
+  const { currency, rate } = useCurrency();
   const unavailable = unavailableDateKeys(cook, today);
   const [date, setDate] = useState<string | null>(null);
   const [guests, setGuests] = useState(4);
@@ -97,9 +100,12 @@ export function BookingPanel({
           <h2 className="text-2xl font-semibold tracking-tight text-navy">
             {fill(copy.requestCook, { cook: cook.name })}
           </h2>
-          <p className="text-sm text-muted">
-            {cook.specialty} · {fill(copy.fromPrice, { price: forFourLabel(lowestPrice(cook), locale) })}
-          </p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-muted">
+              {cook.specialty} · {fill(copy.fromPrice, { price: displayForFour(lowestPrice(cook), currency, rate, locale) })}
+            </p>
+            <CurrencySwitch tone="price" />
+          </div>
         </div>
         {viewer === "anonymous" ? (
           <Link href="/login" className={`${primaryButtonClassName} w-fit`}>
@@ -137,7 +143,7 @@ export function BookingPanel({
               >
                 {cook.dishes.map((item) => (
                   <option key={item.name} value={item.name}>
-                    {item.name} · {euroLabel(item.priceEur, locale)}
+                    {item.name} · {displayAmount(item.priceEur, currency, rate, locale)}
                   </option>
                 ))}
               </select>
@@ -189,7 +195,7 @@ export function BookingPanel({
             {quoted ? (
               <p className="text-sm font-medium text-navy">
                 {fill(copy.quoteLine, {
-                  total: quoted,
+                  price: displayAmount(quoted, currency, rate, locale),
                   count: guests,
                   guests: guests === 1 ? copy.guestOne : copy.guestMany,
                 })}

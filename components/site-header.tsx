@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 
+import { CurrencySwitch } from "@/components/currency-switch";
 import { LanguageSwitch } from "@/components/language-switch";
 import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
@@ -22,6 +23,7 @@ function HeaderShell({ children }: { children?: ReactNode }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Logo />
           <LanguageSwitch />
+          <CurrencySwitch />
         </div>
         {children}
       </div>

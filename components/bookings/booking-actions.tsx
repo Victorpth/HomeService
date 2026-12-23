@@ -16,9 +16,11 @@ import {
   secondaryButtonClassName,
   textareaClassName,
 } from "@/components/styles";
+import { useCurrency } from "@/components/currency-provider";
 import { useI18n } from "@/components/i18n/locale-provider";
 import { fill } from "@/lib/i18n/config";
 import type { BookingRow } from "@/lib/bookings";
+import { displayAmount } from "@/lib/pricing";
 
 export function BookingActions({
   booking,
@@ -88,14 +90,15 @@ function PaymentForm({ bookingId, totalEur }: { bookingId: string; totalEur: num
     confirmPayment,
     null,
   );
-  const { copy } = useI18n();
+  const { locale, copy } = useI18n();
+  const { currency, rate } = useCurrency();
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="bookingId" value={bookingId} />
       <p className="text-sm text-muted">{copy.simulatedPay}</p>
       <button type="submit" disabled={pending} className={`${primaryButtonClassName} w-fit`}>
-        {pending ? copy.saving : fill(copy.confirmPay, { total: totalEur })}
+        {pending ? copy.saving : fill(copy.confirmPay, { price: displayAmount(totalEur, currency, rate, locale) })}
       </button>
       <StatusMessage state={state} />
     </form>

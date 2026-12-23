@@ -11,9 +11,12 @@ import {
   surfaceClassName,
   textareaClassName,
 } from "@/components/styles";
+import { CurrencySwitch } from "@/components/currency-switch";
+import { useCurrency } from "@/components/currency-provider";
+import { FxNote } from "@/components/fx-note";
 import { useI18n } from "@/components/i18n/locale-provider";
 import { fill } from "@/lib/i18n/config";
-import { forFourLabel, priceForGuests, priceWithYuan } from "@/lib/pricing";
+import { displayAmount, displayForFour, priceForGuests } from "@/lib/pricing";
 import { bookingServices, mealTimes } from "@/lib/bookings";
 
 export function RequestForm({
@@ -21,13 +24,11 @@ export function RequestForm({
   cookZone,
   today,
   dishes,
-  rate,
 }: {
   cookId: string;
   cookZone: string;
   today: string;
   dishes: { id: string; name: string; priceEur: number }[];
-  rate: number | null;
 }) {
   const [state, formAction, pending] = useActionState<BookingState | null, FormData>(
     createBooking,
@@ -38,6 +39,7 @@ export function RequestForm({
   const [guests, setGuests] = useState(4);
   const [service, setService] = useState<(typeof bookingServices)[number]["value"]>("cooking_only");
   const { locale, copy } = useI18n();
+  const { currency, rate } = useCurrency();
   const dish = dishes.find((item) => item.id === dishId);
   const groceries = service === "cooking_and_groceries" ? 15 : 0;
   const total = dish ? priceForGuests(dish.priceEur, guests) + groceries : 0;
@@ -72,7 +74,7 @@ export function RequestForm({
           >
             {dishes.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name} · {priceWithYuan(forFourLabel(item.priceEur, locale), item.priceEur, rate, locale)}
+                {item.name} · {displayForFour(item.priceEur, currency, rate, locale)}
               </option>
             ))}
           </select>
@@ -130,18 +132,17 @@ export function RequestForm({
           {copy.note}
           <textarea id="note" name="note" maxLength={500} className={textareaClassName} />
         </label>
-        <p className="text-sm font-medium text-navy">
-          {priceWithYuan(
-            fill(copy.totalForGuests, {
-              total,
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-medium text-navy">
+            {fill(copy.totalForGuests, {
+              price: displayAmount(total, currency, rate, locale),
               count: guests,
               guests: guests === 1 ? copy.guestOne : copy.guestMany,
-            }),
-            total,
-            rate,
-            locale,
-          )}
-        </p>
+            })}
+          </p>
+          <CurrencySwitch tone="price" />
+        </div>
+        <FxNote />
         {state?.message ? (
           <p className={state.ok ? "text-sm text-ink" : alertClassName} role="status">
             {state.message}

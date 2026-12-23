@@ -1,10 +1,8 @@
 import "server-only";
 
-export type EuroCnyRate = {
-  rate: number;
-  rateDate: string;
-  fetchedAt: string;
-};
+import type { EuroCnyRate } from "@/lib/currency";
+
+export type { EuroCnyRate };
 
 const endpoint = "https://api.frankfurter.dev/v2/rate/eur/cny";
 const cacheMs = 60 * 60 * 1000;
@@ -39,9 +37,6 @@ export async function readEuroCnyRate(): Promise<EuroCnyRate | null> {
   }
 }
 
-export function yuanAmount(amountEur: number, rate: number) {
-  return Math.round(amountEur * rate);
-}
 
 function readRate(payload: unknown): EuroCnyRate | null {
   if (!payload || typeof payload !== "object") {

@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { RequestForm } from "@/components/bookings/request-form";
+import { CurrencySwitch } from "@/components/currency-switch";
 import { FxNote } from "@/components/fx-note";
 import { LoadingText } from "@/components/loading-text";
 import { PageHeader, PageMain } from "@/components/page-header";
@@ -17,8 +18,8 @@ import { fill } from "@/lib/i18n/config";
 import { cuisineLabelFor, getCopy } from "@/lib/i18n/copy";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { localizedText } from "@/lib/localized-text";
-import { readEuroCnyRate } from "@/lib/fx-api";
-import { forFourLabel, priceWithYuan } from "@/lib/pricing";
+import { getPriceView } from "@/lib/price-view";
+import { displayForFour } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
 
 export default function PublicCookPage({
@@ -119,21 +120,23 @@ async function PublicCook({
   });
   const total = count ?? dishes.length;
   const hasNext = from + dishes.length < total;
-  const fx = await readEuroCnyRate();
-  const rate = fx?.rate ?? null;
+  const { currency, rate } = await getPriceView();
 
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title={profile.fullName} description={cuisineLabelFor(copy, profile.cuisineOrigin)} />
       <p className="text-sm text-muted">{profile.zone}</p>
-      <p className="text-sm font-medium text-copper">
-        {priceWithYuan(forFourLabel(profile.basePriceEur, locale), profile.basePriceEur, rate, locale)}
-      </p>
-      <FxNote copy={copy} rate={fx} />
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-medium text-copper">
+          {displayForFour(profile.basePriceEur, currency, rate, locale)}
+        </p>
+        <CurrencySwitch tone="price" />
+      </div>
+      <FxNote />
       <p className="whitespace-pre-wrap">{localizedText(locale, profile.bio, profile.bioZh)}</p>
       <p>{localizedText(locale, profile.specialties, profile.specialtiesZh)}</p>
       {account.status === "ok" && account.profile.role === "host" ? (
-        <RequestForm cookId={profile.id} cookZone={profile.zone} today={today} dishes={menu} rate={rate} />
+        <RequestForm cookId={profile.id} cookZone={profile.zone} today={today} dishes={menu} />
       ) : account.status === "anonymous" ? (
         <section className={`flex flex-col gap-3 ${surfaceClassName} p-6`}>
           <h2 className="text-xl font-semibold text-navy">{copy.requestThisCook}</h2>
@@ -200,7 +203,7 @@ async function PublicCook({
                   ) : null}
                   <h3 className="text-lg font-semibold text-navy">{dishName}</h3>
                   <p className="text-sm font-medium text-copper">
-                    {priceWithYuan(forFourLabel(dish.priceEur, locale), dish.priceEur, rate, locale)}
+                    {displayForFour(dish.priceEur, currency, rate, locale)}
                   </p>
                 </li>
               );

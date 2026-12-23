@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { CurrencySwitch } from "@/components/currency-switch";
+import { useCurrency } from "@/components/currency-provider";
+import { FxNote } from "@/components/fx-note";
 import { useI18n } from "@/components/i18n/locale-provider";
 import { BookingPanel, type BookingViewer } from "@/components/home/booking-panel";
 import { DishGallery } from "@/components/home/dish-gallery";
@@ -12,7 +15,7 @@ import { fill } from "@/lib/i18n/config";
 import { cityLabel, cuisineLabelFor } from "@/lib/i18n/copy";
 import { localizeCook, localizeReview } from "@/lib/i18n/samples-zh";
 import { catalogReviewPageSize, type SampleCook, type SampleReview } from "@/lib/sample-cooks";
-import { forFourLabel } from "@/lib/pricing";
+import { displayForFour } from "@/lib/pricing";
 
 export function CookDetail({
   today,
@@ -30,6 +33,7 @@ export function CookDetail({
   reviewTotal: number;
 }) {
   const { locale, copy } = useI18n();
+  const { currency, rate } = useCurrency();
   const shown = localizeCook(cook, locale);
   const shownReviews = reviews.map((review) => localizeReview(review, locale));
   const [dish, setDish] = useState(shown.dishes[0]?.name ?? "");
@@ -67,7 +71,11 @@ export function CookDetail({
             onIndex={(next) => setDish(shown.dishes[next]?.name ?? dish)}
           />
           <div className="flex flex-col gap-2">
-            <h2 className="text-sm font-medium text-navy">{copy.dishes}</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-sm font-medium text-navy">{copy.dishes}</h2>
+              <CurrencySwitch tone="price" />
+            </div>
+            <FxNote />
             <div className="flex flex-col gap-2">
               {shown.dishes.map((item) => (
                 <button
@@ -81,7 +89,7 @@ export function CookDetail({
                 >
                   <span>{item.name}</span>
                   <span className={item.name === dish ? "text-paper" : "font-medium text-copper"}>
-                    {forFourLabel(item.priceEur, locale)}
+                    {displayForFour(item.priceEur, currency, rate, locale)}
                   </span>
                 </button>
               ))}

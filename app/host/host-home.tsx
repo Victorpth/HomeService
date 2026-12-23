@@ -10,8 +10,8 @@ import { dateKeyInParis } from "@/lib/calendar";
 import { isCuisineOrigin, storagePublicUrl } from "@/lib/cook-application";
 import { readPage } from "@/lib/cook-profile";
 import { cuisineLabelFor, getCopy } from "@/lib/i18n/copy";
-import { getLocale } from "@/lib/i18n/get-locale";
-import { forFourLabel } from "@/lib/pricing";
+import { getPriceView } from "@/lib/price-view";
+import { displayForFour } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
 
 export async function HostHome({
@@ -26,7 +26,7 @@ export async function HostHome({
     return null;
   }
 
-  const locale = await getLocale();
+  const { locale, currency, rate } = await getPriceView();
   const copy = getCopy(locale);
   const page = readPage((await searchParams).page);
   const supabase = await createClient();
@@ -126,7 +126,7 @@ export async function HostHome({
                       {cook.cuisine} · {cook.zone}
                     </span>
                     {cook.price ? (
-                      <span className="text-sm font-medium text-copper">{forFourLabel(cook.price, locale)}</span>
+                      <span className="text-sm font-medium text-copper">{displayForFour(cook.price, currency, rate, locale)}</span>
                     ) : null}
                   </span>
                   <span className={`shrink-0 text-sm ${textLinkClassName}`}>{copy.request}</span>

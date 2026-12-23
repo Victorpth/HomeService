@@ -9,10 +9,13 @@ import {
   type BookingService,
   type BookingStatus,
 } from "@/lib/bookings";
+import { CurrencySwitch } from "@/components/currency-switch";
+import { FxNote } from "@/components/fx-note";
 import { fill } from "@/lib/i18n/config";
 import { getCopy, type Copy } from "@/lib/i18n/copy";
-import { getLocale } from "@/lib/i18n/get-locale";
 import { localizedText } from "@/lib/localized-text";
+import { getPriceView } from "@/lib/price-view";
+import { displayAmount } from "@/lib/pricing";
 
 export async function BookingList({
   side,
@@ -27,7 +30,7 @@ export async function BookingList({
   page: number;
   pageParam: string;
 }) {
-  const locale = await getLocale();
+  const { locale, currency, rate } = await getPriceView();
   const copy = getCopy(locale);
   const hasNext = page * bookingPageSize < total;
 
@@ -37,6 +40,10 @@ export async function BookingList({
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-col items-end gap-2">
+        <CurrencySwitch tone="price" />
+        <FxNote />
+      </div>
       {rows.map((booking) => {
         const step = stepIndex(booking.status);
         return (
@@ -68,8 +75,11 @@ export async function BookingList({
             {booking.note ? <p className="text-sm text-muted">{booking.note}</p> : null}
             <p className="text-sm font-medium text-navy">
               {side === "cook"
-                ? fill(copy.youKeep, { net: booking.netEur, total: booking.totalEur })
-                : fill(copy.totalEur, { total: booking.totalEur })}
+                ? fill(copy.youKeep, {
+                    net: displayAmount(booking.netEur, currency, rate, locale),
+                    total: displayAmount(booking.totalEur, currency, rate, locale),
+                  })
+                : fill(copy.totalEur, { price: displayAmount(booking.totalEur, currency, rate, locale) })}
             </p>
             <BookingActions booking={booking} side={side} />
           </article>

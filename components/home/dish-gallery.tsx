@@ -3,9 +3,10 @@
 import Image from "next/image";
 import { useLayoutEffect, useRef } from "react";
 
+import { useCurrency } from "@/components/currency-provider";
 import { useI18n } from "@/components/i18n/locale-provider";
 import { fill } from "@/lib/i18n/config";
-import { euroLabel } from "@/lib/pricing";
+import { displayAmount } from "@/lib/pricing";
 import type { SampleDish } from "@/lib/sample-cooks";
 
 export function DishGallery({
@@ -20,6 +21,7 @@ export function DishGallery({
   onIndex: (index: number) => void;
 }) {
   const { locale, copy } = useI18n();
+  const { currency, rate } = useCurrency();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const scrolled = useRef(-1);
   const moving = useRef(false);
@@ -186,7 +188,7 @@ export function DishGallery({
       </div>
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium text-navy" aria-live="polite">
-          {dish.name} · {euroLabel(dish.priceEur, locale)}
+          {dish.name} · {displayAmount(dish.priceEur, currency, rate, locale)}
         </p>
         <div className="flex gap-2" aria-label={copy.chooseDishPhoto}>
           {dishes.map((item, itemIndex) => (

@@ -27,7 +27,7 @@ export function HostKpiPanel({
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard featured label={copy.spentAll} value={euroLabel(data.spentAll, locale)} hint={copy.spentAllHint} />
-        <KpiCard label={copy.spentMonth} value={euroLabel(data.spentMonth, locale)} hint={copy.thisMonth} />
+        <KpiCard label={copy.spentMonth} value={euroLabel(data.spentMonth, locale)} hint={copy.spentMonthHint} />
         <KpiCard
           label={copy.mealsBooked}
           value={data.meals === 1 ? copy.mealOne : fill(copy.mealMany, { count: data.meals })}

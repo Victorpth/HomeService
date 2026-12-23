@@ -1,4 +1,4 @@
-import { addMonthsKey, dateKeyInParis } from "@/lib/calendar";
+import { addDaysKey, addMonthsKey, dateKeyInParis } from "@/lib/calendar";
 import { catalogZones, type SampleCook } from "@/lib/sample-cooks";
 
 export type ChartPoint = {
@@ -73,14 +73,18 @@ export function readHostKpis(
 ): HostKpis {
   const paid = rows.filter((row) => row.status === "paid" || row.status === "fulfilled" || row.status === "finished");
   const monthStart = `${today.slice(0, 7)}-01`;
+  const nextMonthStart = addMonthsKey(monthStart, 1);
   const spentAll = paid.reduce((sum, row) => sum + row.total_eur, 0);
   const spentMonth = paid
-    .filter((row) => row.starts_at.slice(0, 10) >= monthStart)
+    .filter((row) => {
+      const day = mealDay(row.starts_at);
+      return day >= monthStart && day < nextMonthStart;
+    })
     .reduce((sum, row) => sum + row.total_eur, 0);
   const next = rows
     .filter(
       (row) =>
-        row.starts_at.slice(0, 10) >= today &&
+        mealDay(row.starts_at) >= today &&
         (row.status === "requested" ||
           row.status === "accepted" ||
           row.status === "paid" ||
@@ -93,7 +97,7 @@ export function readHostKpis(
     spentMonth,
     meals: paid.length,
     nextMeal: next?.starts_at ?? null,
-    weeks: weekSpend(paid, today),
+    weeks: weekSpend(paid, today, monthStart, nextMonthStart),
   };
 }
 
@@ -118,15 +122,24 @@ function cookGrowth(
   }));
 }
 
-function weekSpend(rows: { total_eur: number; starts_at: string }[], today: string): ChartPoint[] {
-  const end = startOfWeek(today);
+function weekSpend(
+  rows: { total_eur: number; starts_at: string }[],
+  today: string,
+  monthStart: string,
+  nextMonthStart: string,
+): ChartPoint[] {
+  const monthEnd = addDaysKey(nextMonthStart, -1);
+  const currentWeek = startOfWeek(today);
+  const monthEndWeek = startOfWeek(monthEnd);
+  const end = monthEndWeek > currentWeek ? monthEndWeek : currentWeek;
+
   return Array.from({ length: 8 }, (_, index) => {
-    const start = addDays(end, (index - 7) * 7);
-    const stop = addDays(start, 7);
+    const start = addDaysKey(end, (index - 7) * 7);
+    const stop = addDaysKey(start, 7);
     const value = rows
       .filter((row) => {
-        const day = row.starts_at.slice(0, 10);
-        return day >= start && day < stop;
+        const day = mealDay(row.starts_at);
+        return day >= start && day < stop && day >= monthStart && day < nextMonthStart;
       })
       .reduce((sum, row) => sum + row.total_eur, 0);
 
@@ -134,15 +147,13 @@ function weekSpend(rows: { total_eur: number; starts_at: string }[], today: stri
   });
 }
 
+function mealDay(startsAt: string) {
+  return dateKeyInParis(new Date(startsAt));
+}
+
 function startOfWeek(day: string) {
   const date = new Date(`${day}T00:00:00Z`);
   const weekday = date.getUTCDay() || 7;
   date.setUTCDate(date.getUTCDate() - weekday + 1);
-  return date.toISOString().slice(0, 10);
-}
-
-function addDays(day: string, count: number) {
-  const date = new Date(`${day}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + count);
   return date.toISOString().slice(0, 10);
 }

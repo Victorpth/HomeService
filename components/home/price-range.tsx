@@ -1,7 +1,10 @@
 "use client";
 
+import { CurrencySwitch } from "@/components/currency-switch";
+import { useCurrency } from "@/components/currency-provider";
+import { FxNote } from "@/components/fx-note";
 import { useI18n } from "@/components/i18n/locale-provider";
-import { euroLabel, euroRangeLabel } from "@/lib/pricing";
+import { displayAmount, displayRange } from "@/lib/pricing";
 import type { PriceBounds } from "@/lib/cook-filters";
 
 export function PriceRange({
@@ -16,6 +19,7 @@ export function PriceRange({
   onChange: (minPrice: number, maxPrice: number) => void;
 }) {
   const { locale, copy } = useI18n();
+  const { currency, rate } = useCurrency();
   const span = Math.max(1, bounds.max - bounds.min);
   const start = ((minPrice - bounds.min) / span) * 100;
   const end = ((maxPrice - bounds.min) / span) * 100;
@@ -23,11 +27,14 @@ export function PriceRange({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <span className="text-sm text-ink">{copy.priceForFour}</span>
-        <span className="text-sm font-medium text-navy">
-          {fullRange ? copy.anyPrice : euroRangeLabel(minPrice, maxPrice, locale)}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-medium text-navy">
+            {fullRange ? copy.anyPrice : displayRange(minPrice, maxPrice, currency, rate, locale)}
+          </span>
+          <CurrencySwitch tone="price" />
+        </div>
       </div>
       <div className="relative h-11">
         <div className="absolute top-1/2 right-0 left-0 h-1 -translate-y-1/2 rounded-full bg-navy/15" />
@@ -65,9 +72,10 @@ export function PriceRange({
         />
       </div>
       <div className="flex justify-between text-xs text-muted">
-        <span>{euroLabel(bounds.min, locale)}</span>
-        <span>{euroLabel(bounds.max, locale)}</span>
+        <span>{displayAmount(bounds.min, currency, rate, locale)}</span>
+        <span>{displayAmount(bounds.max, currency, rate, locale)}</span>
       </div>
+      <FxNote />
     </div>
   );
 }
